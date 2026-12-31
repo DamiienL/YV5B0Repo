@@ -1,1 +1,5 @@
-{"name": "Tweaks FR", "description": "Horloge FR, BatteryBuddy FR, Heure et Date FR."}
+{
+ "name": "Tweaks FR",
+ "description": "Horloge FR, BatteryBuddy FR, Heure et Date FR.",
+ "icon": "icon.png"
+}
