@@ -1,0 +1,52 @@
+{
+ "id": "fr.yv5b0.themeneo",
+ "name": "Thème Néo FR",
+ "version": "1.0",
+ "author": "YV5B0",
+ "section": "Écran d'accueil",
+ "description": "Des icônes originales au trait pour l'écran d'accueil et le dock, en 4 styles : Nuit, Vif, Pastel, Noir et blanc.",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "Style",
+   "kind": "choice",
+   "default": "Nuit",
+   "options": [
+    "Nuit",
+    "Vif",
+    "Pastel",
+    "Noir et blanc"
+   ]
+  },
+  {
+   "key": "dock",
+   "title": "Changer aussi le dock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "initiales",
+   "title": "Une lettre pour les apps sans dessin",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "vivantes",
+   "title": "Garder Horloge et Calendrier d'origine",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Les dossiers, la bibliothèque d'apps et les widgets gardent leurs icônes. L'icône d'origine peut réapparaître un instant à l'ouverture d'une app."
+  },
+  {
+   "kind": "note",
+   "title": "Désactivez SnowBoard Lite et les autres thèmes avant."
+  },
+  {
+   "kind": "note",
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}

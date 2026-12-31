@@ -19,6 +19,7 @@ https://raw.githubusercontent.com/DamiienL/TweakFR/main/repo.json
 | Heure et Date FR | La date en français sous l'heure, dans la barre d'état | 2nd, 2nd Clock Fix |
 | Horloge FR | Date, heure et batterie en français sur l'écran verrouillé | Lunajin |
 | BatteryBuddy FR | Un visage coloré dans la batterie, selon la charge | BatteryBuddy |
+| Thème Néo FR | Des icônes originales au trait, en 4 styles | SnowBoard Lite et les autres thèmes |
 | Icônes Rondes FR | Des icônes rondes ou plus arrondies sur l'écran d'accueil | Circle Icons (Cyanide), Round Icons |
 | ArcDock FR | Plus d'apps dans le dock, avec formes, fonds et animations | ArcDock, DockMotion, DockPlus, Dock5 |
 | DockMotion FR | Une légère animation du dock | DockMotion, ArcDock |
