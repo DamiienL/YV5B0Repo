@@ -1,8 +1,8 @@
 {
  "id": "fr.perso.batterybuddy",
  "name": "BatteryBuddy FR",
- "version": "1.1",
- "author": "Alexandra (Traurige), Neil Sardesai ; port : Skylo",
+ "version": "1.1.1",
+ "author": "Alexandra (Traurige), Neil Sardesai ; port : Skylo ; version FR : YV5B0",
  "section": "Barre d'état",
  "description": "Un petit visage dans la batterie : content, neutre ou triste, et une prise pendant la charge.",
  "prefs": [
@@ -55,6 +55,10 @@
   {
    "kind": "note",
    "title": "Logiciel libre sous GPLv3 : github.com/kissalexandra/BatteryBuddy"
+  },
+  {
+   "kind": "note",
+   "title": "Version française par YV5B0 · Twitter/X : @YV5B0"
   }
  ]
 }

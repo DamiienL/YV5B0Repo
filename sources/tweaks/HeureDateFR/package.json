@@ -1,8 +1,8 @@
 {
  "id": "fr.perso.heuredate",
  "name": "Heure et Date FR",
- "version": "1.0",
- "author": "Perso",
+ "version": "1.0.1",
+ "author": "YV5B0",
  "section": "Barre d'état",
  "description": "La date en français sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. Remplace 2nd et 2nd Clock Fix.",
  "prefs": [
@@ -38,6 +38,10 @@
   {
    "kind": "note",
    "title": "Désactivez 2nd et 2nd Clock Fix : ce tweak remplace les deux."
+  },
+  {
+   "kind": "note",
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
   }
  ]
 }

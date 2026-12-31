@@ -1,8 +1,8 @@
 {
  "id": "fr.perso.horloge",
  "name": "Horloge FR",
- "version": "1.1",
- "author": "Perso",
+ "version": "1.1.1",
+ "author": "YV5B0",
  "section": "Écran verrouillé",
  "description": "Date, heure et batterie en français sur l'écran verrouillé. Inspiré de Lunajin (Skylo).",
  "prefs": [
@@ -93,6 +93,10 @@
   {
    "kind": "note",
    "title": "Ne pas activer en même temps que Lunajin."
+  },
+  {
+   "kind": "note",
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
   }
  ]
 }

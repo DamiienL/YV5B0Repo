@@ -2,6 +2,8 @@
 
 Tweaks jinsb en français pour iOS 27, utilisés sur iPhone 14 Plus (iOS 27.0).
 
+Par **YV5B0** · Twitter/X : [@YV5B0](https://x.com/YV5B0)
+
 ## Installation
 
 Dans [jinsb](https://github.com/34306/jinsb), ouvrez **Sources**, touchez **+** et collez :
