@@ -9,7 +9,7 @@ Par **YV5B0** · Twitter/X : [@YV5B0](https://x.com/YV5B0)
 Dans [jinsb](https://github.com/34306/jinsb), ouvrez **Sources**, touchez **+** et collez :
 
 ```
-https://raw.githubusercontent.com/DamiienL/TweakFR/main/repo.json
+https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 ```
 
 ## Tweaks
