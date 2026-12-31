@@ -1,9 +1,0 @@
-{"id":"fr.yv5b0.iconesrondes","name":"Icônes Rondes FR","version":"1.0","author":"Cyanide (kolbicz) ; port jinsb et version FR : YV5B0","section":"Écran d'accueil",
-"description":"Des icônes rondes, ou plus arrondies, sur l'écran d'accueil et dans le dock. Port de Circle Icons, de Cyanide.",
-"prefs":[
-{"key":"arrondi","title":"Arrondi (%)","kind":"slider","default":100,"min":60,"max":100,"step":5},
-{"key":"dock","title":"Arrondir aussi le dock","kind":"switch","default":true},
-{"kind":"note","title":"100 % donne un cercle. Les widgets et les apps dans un dossier ouvert gardent leur forme."},
-{"kind":"note","title":"N'activez pas Circle Icons dans Cyanide, Round Icons ou la forme des icônes d'ArcDock en même temps."},
-{"kind":"note","title":"Logiciel libre sous AGPLv3 : github.com/kolbicz/Cyanide-terminus"},
-{"kind":"note","title":"Version française par YV5B0 · Twitter/X : @YV5B0"}]}
