@@ -20,6 +20,7 @@ https://raw.githubusercontent.com/DamiienL/TweakFR/main/repo.json
 | Horloge FR | Date, heure et batterie en français sur l'écran verrouillé | Lunajin |
 | BatteryBuddy FR | Un visage coloré dans la batterie, selon la charge | BatteryBuddy |
 | Thème Néo FR | Des icônes originales au trait, en 4 styles | SnowBoard Lite et les autres thèmes |
+| test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | Thème Néo FR, SnowBoard Lite |
 | Icônes Rondes FR | Des icônes rondes ou plus arrondies sur l'écran d'accueil | Circle Icons (Cyanide), Round Icons |
 | ArcDock FR | Plus d'apps dans le dock, avec formes, fonds et animations | ArcDock, DockMotion, DockPlus, Dock5 |
 | DockMotion FR | Une légère animation du dock | DockMotion, ArcDock |
@@ -38,4 +39,4 @@ Le code lisible de chaque tweak est dans `sources/tweaks`.
 - Horloge FR s'inspire de Lunajin, de Skylo.
 - Heure et Date FR s'inspire de 2nd, de 34306, et de 2nd Clock Fix, de Lober26.
 
-Licence GPLv3 (voir `LICENSE`), sauf pour Icônes Rondes FR (AGPLv3) et les tweaks d'Alaaaya.
+Licence GPLv3 (voir `LICENSE`), sauf pour Icônes Rondes FR (AGPLv3), les tweaks d'Alaaaya et les icônes de test thème (pack de YV5B0). Les logos et marques appartiennent à leurs propriétaires.
