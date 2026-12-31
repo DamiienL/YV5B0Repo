@@ -19,6 +19,7 @@ https://raw.githubusercontent.com/DamiienL/TweakFR/main/repo.json
 | Heure et Date FR | La date en français sous l'heure, dans la barre d'état | 2nd, 2nd Clock Fix |
 | Horloge FR | Date, heure et batterie en français sur l'écran verrouillé | Lunajin |
 | BatteryBuddy FR | Un visage coloré dans la batterie, selon la charge | BatteryBuddy |
+| Icônes Rondes FR | Des icônes rondes ou plus arrondies sur l'écran d'accueil | Circle Icons (Cyanide), Round Icons |
 | ArcDock FR | Plus d'apps dans le dock, avec formes, fonds et animations | ArcDock, DockMotion, DockPlus, Dock5 |
 | DockMotion FR | Une légère animation du dock | DockMotion, ArcDock |
 | MilkyWay Pro FR | 15 thèmes pour les fenêtres flottantes de MilkyWay | MilkyWay Pro |
@@ -32,7 +33,8 @@ Le code lisible de chaque tweak est dans `sources/tweaks`.
 
 - BatteryBuddy FR est adapté de [BatteryBuddy](https://github.com/kissalexandra/BatteryBuddy), par Alexandra (Traurige) et Neil Sardesai, et du port jinsb de Skylo.
 - ArcDock FR, DockMotion FR, MilkyWay Pro FR, HideBar FR, IslandPets FR et SwitcherStyle FR sont les tweaks d'[Alaaaya](https://github.com/Alaaaya/jinsb), traduits et publiés avec son accord. Ils restent sa propriété et ne sont pas couverts par la licence GPLv3 de ce dépôt.
+- Icônes Rondes FR est un port de Circle Icons, de [Cyanide](https://github.com/kolbicz/Cyanide-terminus) (kolbicz et contributeurs), sous licence AGPLv3 : voir `LICENSE-AGPL-3.0`.
 - Horloge FR s'inspire de Lunajin, de Skylo.
 - Heure et Date FR s'inspire de 2nd, de 34306, et de 2nd Clock Fix, de Lober26.
 
-Licence GPLv3 (voir `LICENSE`), sauf pour les tweaks d'Alaaaya.
+Licence GPLv3 (voir `LICENSE`), sauf pour Icônes Rondes FR (AGPLv3) et les tweaks d'Alaaaya.
