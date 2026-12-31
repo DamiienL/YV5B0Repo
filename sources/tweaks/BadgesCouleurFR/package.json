@@ -1,10 +1,46 @@
-{"id":"fr.yv5b0.badges","name":"Badges Couleur FR","version":"1.0","author":"YV5B0","section":"Écran d'accueil",
-"description":"Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook...",
-"prefs":[
-{"key":"auto","title":"Trouver la couleur d'après l'icône","kind":"switch","default":true},
-{"key":"lisible","title":"Assombrir les couleurs trop claires","kind":"switch","default":true},
-{"key":"dossiers","title":"Colorer aussi les dossiers","kind":"switch","default":false},
-{"key":"couleurDossiers","title":"Couleur des dossiers (hexadécimal)","kind":"text","default":"5E6AD2"},
-{"kind":"note","title":"Les apps courantes ont une couleur déjà choisie. Pour les autres, elle est lue dans l'icône. Si ce n'est pas possible, le badge reste rouge."},
-{"kind":"note","title":"Le chiffre reste blanc : gardez « Assombrir » activé pour bien le lire sur le jaune."},
-{"kind":"note","title":"Par YV5B0 · Twitter/X : @YV5B0"}]}
+{
+ "id": "fr.yv5b0.badges",
+ "name": "Badges Couleur FR",
+ "version": "1.1",
+ "author": "YV5B0",
+ "section": "Écran d'accueil",
+ "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook...",
+ "prefs": [
+  {
+   "key": "lisible",
+   "title": "Assombrir les couleurs trop claires",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "autres",
+   "title": "Couleur des autres apps (vide = rouge)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "dossiers",
+   "title": "Colorer aussi les dossiers",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "couleurDossiers",
+   "title": "Couleur des dossiers (hexadécimal)",
+   "kind": "text",
+   "default": "5E6AD2"
+  },
+  {
+   "kind": "note",
+   "title": "La couleur est connue pour plus de 300 apps. Les autres gardent le rouge, ou la couleur de votre choix."
+  },
+  {
+   "kind": "note",
+   "title": "Le chiffre reste blanc : gardez « Assombrir » activé pour bien le lire sur le jaune."
+  },
+  {
+   "kind": "note",
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}

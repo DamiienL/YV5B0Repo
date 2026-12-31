@@ -1,172 +1,22 @@
 // Badges Couleur FR : chaque badge de notification prend la couleur de son app.
 // Une pastille colorée est glissée entre le fond rouge d'iOS et le chiffre, puis retirée quand on désactive.
 // Licence GPLv3.
-const CONNUES = {
-  "com.apple.mobilephone": "30D158", "com.apple.MobileSMS": "30D158", "com.apple.facetime": "30D158", "com.apple.mobilemail": "1E8DF5",
-  "com.apple.AppStore": "1E8DF5", "com.apple.Preferences": "8E8E93", "com.apple.reminders": "FF9500", "com.apple.mobilecal": "FF3B30",
-  "com.apple.Health": "FF2D55", "com.apple.Home": "FF9500", "com.apple.Passbook": "3A3A3C", "com.apple.mobileslideshow": "BF5AF2",
-  "net.whatsapp.WhatsApp": "25D366", "net.whatsapp.WhatsAppSMB": "25D366", "com.facebook.Facebook": "1877F2", "com.facebook.Messenger": "0A7CFF",
-  "com.burbn.instagram": "E1306C", "com.google.ios.youtube": "FF0033", "com.google.ios.youtubemusic": "FF0033", "com.zhiliaoapp.musically": "111111",
-  "com.atebits.Tweetie2": "1C1C1E", "com.toyopagroup.picaboo": "FFD500", "ph.telegra.Telegraph": "2AABEE", "com.hammerandchisel.discord": "5865F2",
-  "com.reddit.Reddit": "FF4500", "com.google.Gmail": "EA4335", "com.google.Maps": "34A853", "com.google.chrome.ios": "4285F4", "com.spotify.client": "1DB954",
-  "com.netflix.Netflix": "E50914", "com.amazon.Amazon": "FF9900", "com.openai.chat": "10A37F", "com.anthropic.claude": "D97757", "tv.twitch": "9146FF",
-  "com.waze.iphone": "33CCFF", "com.linkedin.LinkedIn": "0A66C2", "ch.protonmail.protonmail": "6D4AFF", "com.github.stormbreaker.prod": "24292F"
-};
+const CONNUES = {"com.apple.mobilephone":"30D158","com.apple.MobileSMS":"30D158","com.apple.facetime":"30D158","com.apple.mobilemail":"1E8DF5","com.apple.AppStore":"1E8DF5","com.apple.Preferences":"8E8E93","com.apple.reminders":"FF9500","com.apple.mobilecal":"FF3B30","com.apple.Health":"FF2D55","com.apple.Home":"FF9500","com.apple.Passbook":"3A3A3C","com.apple.mobileslideshow":"BF5AF2","net.whatsapp.WhatsApp":"25D366","net.whatsapp.WhatsAppSMB":"25D366","com.facebook.Facebook":"1877F2","com.facebook.Messenger":"0A7CFF","com.burbn.instagram":"E1306C","com.google.ios.youtube":"FF0033","com.google.ios.youtubemusic":"FF0033","com.zhiliaoapp.musically":"111111","com.atebits.Tweetie2":"1C1C1E","com.toyopagroup.picaboo":"FFD500","ph.telegra.Telegraph":"2AABEE","com.hammerandchisel.discord":"5865F2","com.reddit.Reddit":"FF4500","com.google.Gmail":"EA4335","com.google.Maps":"34A853","com.google.chrome.ios":"4285F4","com.spotify.client":"1DB954","com.netflix.Netflix":"E50914","com.amazon.Amazon":"FF9900","com.openai.chat":"10A37F","com.anthropic.claude":"D97757","tv.twitch":"9146FF","com.waze.iphone":"33CCFF","com.linkedin.LinkedIn":"0A66C2","ch.protonmail.protonmail":"6D4AFF","com.github.stormbreaker.prod":"24292F","app.nicegram":"46B7FD","app.vyn":"6DE2B1","au.com.metro.DumbWaysToDie":"8CC85C","be.kyuran.kypass4":"FE3939","co.byte.video":"4C31C2","co.myki.Mykir":"0BB99E","com.1conan.tsssaver":"A555F7","com.8bit.bitwarden":"19A1F5","com.9gag.ios.mobile":"48484A","com.PD49T6ZZ98.com.rileytestut.AltStore":"23A6AA","com.Trabal.VideoResizer":"48484A","com.abnamro.nl.bankieren":"26B0A0","com.activision.callofduty.shooter":"48484A","com.adidas.app":"48484A","com.adobe.PSMobile":"1A92E4","com.agilebits.onepassword-ios":"1974FC","com.amazon.AmazonDE":"48484A","com.amazon.aiv.AIVApp":"198BD3","com.amazon.echo":"0EABF9","com.andreasilliger.tinywings":"EFE12D","com.anz.ANZGrow":"3B8BBC","com.apple.Bridge":"48484A","com.apple.DocumentsApp":"17AFF9","com.apple.Fitness":"9DDF14","com.apple.Keynote":"0E96F7","com.apple.Maps":"73DB49","com.apple.MobileAddressBook":"BE8F4E","com.apple.MobileStore":"D549DA","com.apple.Music":"FD4F4F","com.apple.News":"FE524F","com.apple.Numbers":"1DDC79","com.apple.Pages":"F88D10","com.apple.Photo-Booth":"FD3737","com.apple.TVRemote":"48484A","com.apple.TestFlight":"1DA4F5","com.apple.Translate":"65B7D7","com.apple.VoiceMemos":"FC4F4F","com.apple.appleseed.FeedbackAssistant":"B85BE1","com.apple.calculator":"F69D04","com.apple.camera":"48484A","com.apple.clips":"1D95F4","com.apple.compass":"48484A","com.apple.findmy":"24B4F6","com.apple.iBooks":"F79E04","com.apple.iMovie":"6634AA","com.apple.itunesu":"FBA344","com.apple.measure":"E5BD16","com.apple.mobilegarageband":"F9A145","com.apple.mobileme.fmf1":"FAA00D","com.apple.mobileme.fmip1":"389D49","com.apple.mobilenotes":"FFD015","com.apple.mobilesafari":"1DADF5","com.apple.news":"FA576F","com.apple.podcasts":"CB6EE5","com.apple.shortcuts":"C671FD","com.apple.stocks":"48484A","com.apple.store.Jolly":"2DB1F3","com.apple.supportapp":"246EF9","com.apple.tips":"FEB733","com.apple.tv":"76E8E6","com.apple.videos":"3EB1F8","com.apple.weather-2large":"0869FD","com.apple.weather":"67BCFD","com.arat.Vacuum":"783DCE","com.aspiro.TIDAL":"48484A","com.authy":"FD3939","com.barclaycardus.iphonesvc":"0CBAFF","com.betternet":"1B65FC","com.blinkslabs.Blinkist":"39DC87","com.blizzard.wtcg.hearthstone":"87642D","com.bunq.ios":"48484A","com.camerasideas.InstaShot":"CE0F0F","com.chairentertainment.Fortnite":"C98856","com.chase":"1975FE","com.christianselig.Apollo":"2FA5FE","com.coinmarketcap.CoinMarketCap":"0F88EE","com.cokepokes.AppStorePlus":"48484A","com.crunchyroll.iphone":"F88A38","com.culturedcode.ThingsiPhone":"4A7FDC","com.czzhao.binance":"EEC022","com.deutschebahn.navigator":"FE3B3B","com.deviantart.DeviantArt":"0BC069","com.dji.go":"48484A","com.dreamteam.sdsign":"5EC6FA","com.drrrible.ios":"FB57A3","com.duolingo.DuolingoMobile":"55F083","com.ea.pvzfree.bv":"48484A","com.ea.tetris2011.inc":"073776","com.ea.tetris2011free.bv":"073776","com.ebay.iphone":"48484A","com.eeenmachine.tinytowers":"2A8E64","com.eifrig.blitzerde":"1ADA77","com.electrateam.chimera":"1AB8BE","com.evernote.iPhone.Evernote":"4FEC7D","com.exile90.icleanerpro":"1875FE","com.fiverr.fiverr":"1BDB77","com.flipboard.flipboard-ipad":"FD1B24","com.gameloft.disneykingdom":"48484A","com.gccnum2":"1AB46D","com.getdropbox.Dropbox":"2F9CE9","com.getsetgames.megajump":"E23C1C","com.getsetgames.megajump2":"E0391B","com.google.Chromecast":"48484A","com.google.Drive":"0D87FD","com.google.GoogleDigitalEditions":"6294F2","com.google.GoogleMobile":"48484A","com.google.OPA":"319EFF","com.google.Translate":"119DFB","com.google.Wallet":"48484A","com.google.ios.youtubeunplugged":"F21720","com.google.ios.ytcreator":"FF1E1E","com.google.paisa":"48484A","com.google.photos":"FEBC35","com.google.podcasts":"48484A","com.groupme.iphone-app":"35C4F9","com.groupon.grouponapp":"9BD866","com.halfbrick.FruitNinjaLite":"689A21","com.halfbrick.jetpack":"C19168","com.hopper.flights":"FE6868","com.hulu.plus":"48484A","com.ideashower.ReadItLaterPro":"EE4F63","com.itaysoft.wifilist":"246ED8","com.jackadam.darksky":"0088D7","com.jonny.spring":"5AA0E1","com.jonny.spring-lite":"D27A3D","com.junesiphone.colorpicker":"E85787","com.kik.chat":"1FCC5C","com.kiloo.subwaysurfers":"C37F3D","com.kleientertainment.hotlava":"CB691C","com.lastpass.ilastpass":"FE3939","com.lego.games.brawls":"D9A043","com.libretro.RetroArch":"48484A","com.limasky.doodlejumpfree":"DAD22D","com.marktplaats.iphone":"F88834","com.microblink.PhotoMath":"FC3939","com.microsoft.Office.Excel":"3D9E6F","com.microsoft.Office.Outlook":"3594DE","com.microsoft.Office.Powerpoint":"DE7053","com.microsoft.Office.Word":"4783C9","com.microsoft.azureauthenticator":"1774FD","com.microsoft.msedge":"2A85C7","com.microsoft.onenote":"D684EF","com.microsoft.skydrive":"119EF7","com.microsoft.skype.teams":"821BFD","com.microsoft.smartglass":"117E10","com.microsoft.to-do":"3498F3","com.miniclip.8ballpoolmult":"48484A","com.mojang.minecraftearthtf":"2198D3","com.mojang.minecraftpe":"8E5034","com.muirey03.cr4shedgui":"48484A","com.mx.MxBrowser-iPhone":"0478FC","com.newtoyinc.NewWordsWithFriendsFree":"EAA85E","com.newtoyinc.WordsWithFriendsFree":"EAA85E","com.nianticlabs.pokemongo":"F84E6D","com.nicegram.Telegram-iOS":"46B7FD","com.ninjakiwi.bloonstd5":"9C6122","com.ninjakiwi.bloonstd6":"B26225","com.ninjakiwi.bloonstdbattles":"BD190E","com.nintendo.zaka":"CE2A2B","com.nintendo.zara":"D22121","com.nintendo.znca":"E50514","com.nordea.mobilebank.se":"262BC0","com.nordvpn.NordVPN":"5F98FE","com.odysseyteam.taurine":"5B42E4","com.officialscheduler.mterminal":"48484A","com.opera.OperaTouch":"E41B2D","com.picsart.studio":"54E3FD","com.playrix.gardenscapes-m3-ios":"48484A","com.playstation.eu.mobilemessages":"01398F","com.playstation.eu.playstationadhoc":"0456EC","com.plusblog.smpro":"DB3633","com.popcap.ios.PvZ2":"E67005","com.provenance-emu.provenance":"3EA5F8","com.quizlet.quizlet":"1E3CB7","com.quoord.Tapatalk":"F97C38","com.rapgenius.RapGenius":"F8F879","com.readdle.ReaddleDocsIPad":"48484A","com.revolut.revolut":"2468BD","com.rileytestut.Delta":"5835E1","com.rileytestut.gba4ios":"7050E7","com.roku.ios.roku":"48484A","com.rovio.baba":"D48F1F","com.samgisaninja.SuccessionRestore":"08D268","com.samvermette.Transit":"1ADA77","com.saurik.Cydia":"B56D4A","com.shazam.Shazam":"0490FB","com.shazam.encore.Shazam":"0D7AF8","com.skype.skype":"1FA0E4","com.soundcloud.TouchApp":"FD7D1A","com.spark.snowboardapplication":"299CEC","com.sprint.drive":"48484A","com.squareup.cash":"1ADA77","com.suntrust.mobilemoney":"EB7740","com.supercell.laser":"E3933B","com.supercell.magic":"D89C43","com.supercell.reef":"A06536","com.supercell.scroll":"BF8A45","com.synsion.Newsify":"19A1F5","com.tapbots.Tweetbot6":"D2830B","com.tencent.ig":"48484A","com.tencent.xin":"32D950","com.tesla.inside":"D1182A","com.teslamotors.TeslaApp":"E50A14","com.tigisoftware.ADManager":"FC8937","com.tigisoftware.Filza":"0C95F4","com.tinyspeck.chatlyio":"48484A","com.trueaxis.jetcarstuntstwo":"C78923","com.trueaxis.skate":"48484A","com.tumblr.tumblr":"011935","com.ubercab.UberClient":"48484A","com.ubisoft.raymanair":"D59232","com.viber":"8816EA","com.vimeo":"18ADFD","com.vk.vkclient":"2986DA","com.wavelink.bundleidsxi":"DB3532","com.wb.Scribblenauts":"9D3526","com.wb.scribblenauts3":"BA3126","com.wearezeta.zclient.ios":"48484A","com.webex.meeting":"2BC8DA","com.wf.mobilebanking":"BC302A","com.windscribe":"0569FB","com.xdg.ios.wll":"CF3447","com.yahoo.flickr":"2E68FF","com.yourcompany.DoodleJump":"D6CE2D","com.yourcompany.PPClient":"1266CF","com.zeptolab.ctr2.f2p":"7AB708","com.zeptolab.ctrexperimentslite":"79AA15","com.zeptolab.cuttheropelite":"739E18","com.zeptolab.timetravel.free":"C42517","com.zynga.WordsWithFriends3":"EAA85E","de.no26.Number26":"4CB29D","de.starfinanz.Finanzstatus":"FD3838","eu.unicredit.internet.buddybank":"48484A","jp.naver.line":"1CDA78","jp.shunsuke-osawa.PhotoEnhancer":"E22D2E","kjc.loader":"48484A","me.apptapp.installer":"3CA4F8","mega.ios":"FD3838","mobi.mobilejump.freevpn":"0E88EE","net.box.BoxNet":"0E8EFD","net.kortina.labs.Venmo":"19A1F5","net.nerd.iNDS":"FF6060","net.sourceloc.Picasso":"3097E2","nl.tele2.mijntele2app":"5837E0","org.coolstar.SileoNightly":"11B290","org.coolstar.SileoStore":"11B290","org.coolstar.libhooker":"853EEB","org.dolphin-emu.DolphiniOS":"2FA8F5","org.infinidev.nds4ios":"60D2FF","org.mozilla.ios.Firefox":"FAA543","org.videolan.vlc-ios":"F58E27","org.wikimedia.wikipedia":"48484A","ru.yandex.mobile.search":"FF4F55","sa.com.stc.MySTC":"8D42FC","science.xnu.undecimus":"48484A","se.ozymandias.heartfeed":"FA9F42","uk.co.barclays.bmbappstore":"0CBAFF","uk.co.bbc.news":"E50C15","us.zoom.videomeetings":"1774FE","ws.hbang.Terminal":"48484A","ws.hbang.newterm2":"48484A"};
+// D'après le nom affiché, sans accents ni majuscules
+const NOMS = {"airbnb":"FF385C","aliexpress":"E62E04","dealabs":"0B7A75","banxo":"E3000F","la banque":"E3000F","caisse d'epargne":"E3000F","begone":"D7001A","roborock":"D7001A","yt kids":"D7001A","youtube kids":"D7001A","granboard":"D7001A","grandarts":"D7001A","lg thinq":"D7001A","tonies":"D7001A","winamax":"D7001A","free":"D7001A","free tv":"D7001A","burger king":"D62300","mcdo+":"2E8B2E","dnsecure":"2E8B2E","localdevvpn":"2E8B2E","enki":"2E8B2E","carrefour":"1463B8","mon e.leclerc":"1463B8","leboncoin":"1463B8","parions sport":"1463B8","fdj®":"1463B8","smartlife":"1463B8","wansview cloud":"1463B8","isoft":"1463B8","maaf et moi":"1463B8","ten'up":"1463B8","ten’up":"1463B8","doctolib":"107ACA","ebay":"0064D2","ey interact payroll":"3A3A3C","flashscore":"1E9E4A","grand frais":"1E9E4A","joko":"1E9E4A","pronosoft":"1E9E4A","widgy":"1E9E4A","fuites infos":"1EA0E6","hjm":"F26522","nfc tools":"F26522","numerama":"F26522","ma mutuelle mieux-etre":"C2185B","mieux etre":"C2185B","magimix":"48484A","myra":"48484A","sonos":"48484A","spliiit":"3B3F9F","steam":"1B4B72","swile":"E0337F","vinted":"09717A","meteo&radar":"1F78B4","zeus":"C2379A","zeus installer":"C2379A","jinsb":"3E4A89","cyanide":"00A6B8","whatsapp":"25D366","facebook":"1877F2","messenger":"0A7CFF","instagram":"E1306C","youtube":"FF0033","youtube music":"FF0033","tiktok":"111111","x":"1C1C1E","snapchat":"FFD500","telegram":"2AABEE","discord":"5865F2","reddit":"FF4500","gmail":"EA4335","google":"4285F4","chrome":"4285F4","google traduction":"4285F4","google maps":"34A853","google photos":"F4A300","googlephotos":"F4A300","amazon":"FF9900","chatgpt":"10A37F","claude":"D97757","twitch":"9146FF","waze":"33CCFF","proton mail":"6D4AFF","brave":"FB542B","bitwarden":"175DDC","ps app":"0070D1","telephone":"30D158","messages":"30D158","facetime":"30D158","mail":"1E8DF5","app store":"1E8DF5","safari":"1E8DF5","fichiers":"1E8DF5","files":"1E8DF5","reglages":"8E8E93","rappels":"FF9500","maison":"FF9500","calendrier":"FF3B30","news":"FF3B30","musique":"FF3B30","sante":"FF2D55","health":"FF2D55","photos":"BF5AF2","raccourcis":"BF5AF2"};
+const simple = nom => nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const PASTILLE = 730400;
-let actif = true, enCours = false, avertis = {};
-const couleurs = {};                 // identifiant -> [r, v, b] de 0 à 1, ou null si inconnue
+let actif = true, avertis = {};
 function noter(m) { if (!avertis[m]) { avertis[m] = true; log(m); } }
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 const rvb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
-// ======== lire une petite image PNG ========
-function depuisBase64(t) {
-  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", s = [];
-  let n = 0, b = 0;
-  for (const c of t) {
-    const v = A.indexOf(c);
-    if (v < 0) continue;
-    n = (n << 6) | v; b += 6;
-    if (b >= 8) { b -= 8; s.push((n >> b) & 255); n &= (1 << b) - 1; }
-  }
-  return s;
-}
-// Décompression « deflate » (RFC 1951)
-function decompresser(d, p) {
-  const s = [];
-  let bit = 0;
-  const lire = n => { let v = 0; for (let i = 0; i < n; i++) { if (p >= d.length) throw Error("PNG coupé"); v |= ((d[p] >> bit) & 1) << i; if (++bit === 8) { bit = 0; p++; } } return v; };
-  const table = longueurs => {
-    const nb = Array(16).fill(0), debut = Array(16).fill(0), t = {};
-    for (const l of longueurs) if (l) nb[l]++;
-    for (let i = 1, c = 0; i < 16; i++) { c = (c + (i > 1 ? nb[i - 1] : 0)) << 1; debut[i] = c; }
-    longueurs.forEach((l, i) => { if (l) t[l * 65536 + debut[l]++] = i; });
-    return t;
-  };
-  const symbole = t => { let c = 0; for (let l = 1; l < 16; l++) { c = (c << 1) | lire(1); const v = t[l * 65536 + c]; if (v !== undefined) return v; } throw Error("PNG illisible"); };
-  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
-  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
-  let fin = 0;
-  while (!fin) {
-    fin = lire(1);
-    const type = lire(2);
-    if (type === 0) {
-      if (bit) { bit = 0; p++; }
-      const n = d[p] | (d[p + 1] << 8);
-      p += 4;
-      for (let i = 0; i < n; i++) s.push(d[p++]);
-      continue;
-    }
-    let tl, td;
-    if (type === 1) {
-      tl = table([...Array(144).fill(8), ...Array(112).fill(9), ...Array(24).fill(7), ...Array(8).fill(8)]);
-      td = table(Array(30).fill(5));
-    } else if (type === 2) {
-      const nl = lire(5) + 257, nd = lire(5) + 1, nc = lire(4) + 4, cl = Array(19).fill(0), l = [];
-      for (let i = 0; i < nc; i++) cl[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]] = lire(3);
-      const tc = table(cl);
-      while (l.length < nl + nd) {
-        const v = symbole(tc);
-        if (v < 16) l.push(v);
-        else { const x = v === 16 ? l[l.length - 1] : 0, n = v === 16 ? 3 + lire(2) : v === 17 ? 3 + lire(3) : 11 + lire(7); for (let i = 0; i < n; i++) l.push(x); }
-      }
-      tl = table(l.slice(0, nl)); td = table(l.slice(nl));
-    } else throw Error("PNG illisible");
-    for (;;) {
-      const v = symbole(tl);
-      if (v === 256) break;
-      if (v < 256) { s.push(v); continue; }
-      const n = LB[v - 257] + lire(LE[v - 257]), x = symbole(td), recul = DB[x] + lire(x < 4 ? 0 : (x >> 1) - 1);
-      for (let i = 0; i < n; i++) s.push(s[s.length - recul]);
-    }
-  }
-  return s;
-}
-// Les points [r, v, b, opacité] de 0 à 255 du premier PNG trouvé dans `d`
-function pointsPNG(d) {
-  let i = 0;
-  while (i < d.length && !(d[i] === 137 && d[i + 1] === 80 && d[i + 2] === 78 && d[i + 3] === 71)) i++;
-  if (i >= d.length) throw Error("pas de PNG");
-  i += 8;
-  const nombre = a => d[a] * 16777216 + d[a + 1] * 65536 + d[a + 2] * 256 + d[a + 3];
-  let l = 0, h = 0, prof = 0, type = 0, palette = [], z = [];
-  while (i + 8 <= d.length) {
-    const n = nombre(i), nom = String.fromCharCode(d[i + 4], d[i + 5], d[i + 6], d[i + 7]), a = i + 8;
-    if (nom === "IHDR") { l = nombre(a); h = nombre(a + 4); prof = d[a + 8]; type = d[a + 9]; if (d[a + 12]) throw Error("PNG entrelacé"); }
-    if (nom === "PLTE") palette = d.slice(a, a + n);
-    if (nom === "IDAT") z = z.concat(d.slice(a, a + n));
-    if (nom === "IEND") break;
-    i = a + n + 4;
-  }
-  const canaux = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type];
-  if (!canaux || (prof !== 8 && prof !== 16) || l * h > 4096) throw Error("PNG non pris en charge");
-  const brut = decompresser(z, 2), o = prof / 8, pas = canaux * o, ligne = l * pas, sortie = [];
-  let avant = Array(ligne).fill(0);
-  for (let y = 0, p = 0; y < h; y++) {
-    const f = brut[p++], c = brut.slice(p, p + ligne);
-    p += ligne;
-    for (let x = 0; x < ligne; x++) {
-      const a = x >= pas ? c[x - pas] : 0, b = avant[x], e = x >= pas ? avant[x - pas] : 0;
-      let v = 0;
-      if (f === 1) v = a; else if (f === 2) v = b; else if (f === 3) v = (a + b) >> 1;
-      else if (f === 4) { const q = a + b - e, A = Math.abs(q - a), B = Math.abs(q - b), E = Math.abs(q - e); v = A <= B && A <= E ? a : B <= E ? b : e; }
-      c[x] = (c[x] + v) & 255;
-    }
-    for (let x = 0; x < l; x++) {
-      const v = k => c[x * pas + k * o];
-      if (type === 3) { const k = v(0) * 3; sortie.push([palette[k], palette[k + 1], palette[k + 2], 255]); }
-      else if (type === 0 || type === 4) sortie.push([v(0), v(0), v(0), type === 4 ? v(1) : 255]);
-      else sortie.push([v(0), v(1), v(2), type === 6 ? v(3) : 255]);
-    }
-    avant = c;
-  }
-  return sortie;
-}
-
-// ======== choisir la couleur ========
-// La teinte la plus présente, en comptant davantage les couleurs vives ; le gris foncé si l'icône n'en a pas.
-function dominante(points) {
-  const cases = Array.from({ length: 12 }, () => [0, 0, 0, 0]);
-  let gris = 0, sombre = 0;
-  for (const [R, V, B, op] of points) {
-    if (op < 128) continue;
-    const r = R / 255, v = V / 255, b = B / 255, haut = Math.max(r, v, b), bas = Math.min(r, v, b), e = haut - bas, sat = haut ? e / haut : 0;
-    if (sat < 0.25 || haut < 0.2) { gris++; if (haut < 0.35) sombre++; continue; }
-    const t = haut === r ? ((v - b) / e + 6) % 6 : haut === v ? (b - r) / e + 2 : (r - v) / e + 4;
-    const poids = sat * sat * haut, k = cases[Math.round(t * 2) % 12];
-    k[0] += r * poids; k[1] += v * poids; k[2] += b * poids; k[3] += poids;
-  }
-  const k = cases.reduce((a, b) => b[3] > a[3] ? b : a), total = points.length || 1;
-  if (k[3] > total * 0.03) return [k[0] / k[3], k[1] / k[3], k[2] / k[3]];
-  return gris ? (sombre * 2 > gris ? [0.17, 0.17, 0.18] : [0.42, 0.42, 0.45]) : null;
-}
 function lisible(c) {
   if (!pref("lisible")) return c;
   const lin = x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
   for (let i = 0; i < 30 && 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) > 0.36; i++) c = c.map(x => x * 0.96);
   return c;
 }
-function imageDe(vue, icone) {
-  for (const s of ["iconImageWithInfo:traitCollection:options:", "generateIconImageWithInfo:"]) try {
-    if (!connait(icone, s)) continue;
-    const info = [60, 60, 2, 13], im = s[0] === "i" ? icone.call(s, info, vue.traitCollection(), 0) : icone.call(s, info);
-    if (im) return im;
-  } catch (e) { noter("image " + s + " " + e); }
-  const v = vue._iconImageView();
-  for (const s of ["contentsImage", "displayedImage", "image"]) if (connait(v, s)) { const im = v[s](); if (im) return im; }
-  return null;
-}
-function calculer(vue, icone, id) {
-  const image = imageDe(vue, icone);
-  if (!connait(image, "imageByPreparingThumbnailOfSize:")) { noter("pas d'image pour " + id); return null; }
-  const petite = image.imageByPreparingThumbnailOfSize_([16, 16]);
-  const archive = petite && cls("NSKeyedArchiver").call("archivedDataWithRootObject:requiringSecureCoding:error:", petite, false, 0);
-  if (!archive || archive.length() > 40000) { noter("image illisible pour " + id); return null; }
-  const c = dominante(pointsPNG(depuisBase64(archive.base64EncodedStringWithOptions_(0))));
-  log("couleur de " + id + " : " + (c ? c.map(x => Math.round(x * 255).toString(16).padStart(2, "0")).join("") : "aucune"));
-  return c;
-}
-
 // ======== badges ========
 function enlever(badge) { const v = badge.viewWithTag_(PASTILLE); if (v) v.removeFromSuperview(); }
 function vueIcone(badge) {
@@ -176,31 +26,25 @@ function vueIcone(badge) {
   return null;
 }
 function hexa(cle) { const h = String(pref(cle) || "").replace("#", "").trim(); return /^[0-9a-f]{6}$/i.test(h) ? rvb(h) : null; }
-// undefined : à calculer plus tard ; null : garder le rouge
-function couleurPour(vue, calcul) {
+// null : garder le rouge
+function couleurPour(vue) {
   const icone = vue.icon(), app = connait(icone, "application") ? icone.application() : null;
   if (!app) return pref("dossiers") && icone ? hexa("couleurDossiers") : null;
   const id = String(app.bundleIdentifier());
-  const connue = CONNUES[id] || CONNUES[Object.keys(CONNUES).find(k => id.startsWith(k + "."))];
-  if (connue) return rvb(connue);
-  if (!pref("auto")) return null;
-  if (id in couleurs) return couleurs[id];
-  if (!calcul) return undefined;
-  couleurs[id] = null;
-  try { couleurs[id] = calculer(vue, icone, id); } catch (e) { noter(id + " : " + e); }
-  return couleurs[id];
+  const c = CONNUES[id] || CONNUES[Object.keys(CONNUES).find(k => id.startsWith(k + "."))]
+    || (connait(icone, "displayName") ? NOMS[simple(String(icone.displayName()))] : null);
+  return c ? rvb(c) : hexa("autres");
 }
-function colorer(badge, calcul) {
-  const vue = vueIcone(badge), c0 = vue ? couleurPour(vue, calcul) : null;
-  if (c0 === undefined) return false;
-  if (!c0) { enlever(badge); return true; }
+function colorer(badge) {
+  const vue = vueIcone(badge), c0 = vue ? couleurPour(vue) : null;
+  if (!c0) { enlever(badge); return; }
   const c = lisible(c0), b = badge.bounds();
-  if (!(b[2] > 4 && b[3] > 4)) return true;
+  if (!(b[2] > 4 && b[3] > 4)) return;
   let p = badge.viewWithTag_(PASTILLE);
   if (!p) {
     const dedans = badge.subviews();
     noter("vues d'un badge : " + dedans.map(v => String(v.class())).join(", "));
-    if (dedans.length < 2) { noter("badge dessiné d'un seul bloc : laissé en rouge"); return true; }     // la pastille cacherait le chiffre
+    if (dedans.length < 2) { noter("badge dessiné d'un seul bloc : laissé en rouge"); return; }     // la pastille cacherait le chiffre
     p = cls("UIView").alloc().init();
     p.setTag_(PASTILLE);
     p.setUserInteractionEnabled_(false);
@@ -217,25 +61,30 @@ function colorer(badge, calcul) {
     p.setBackgroundColor_(cls("UIColor").call("colorWithRed:green:blue:alpha:", c[0], c[1], c[2], 1));
     p.setAccessibilityIdentifier_(cle);
   }
-  return true;
+  return;
 }
-function essayer(badge, calcul) {
-  if (enCours) return true;                             // ajouter la pastille relance la mise en place du badge
-  enCours = true;
-  try { return colorer(badge, calcul); } catch (e) { noter("badge : " + e); return true; } finally { enCours = false; }
+// Rien n'est fait pendant qu'iOS dessine : les badges sont notés, puis colorés quelques-uns à la fois.
+let file = [], prevu = false;
+function suite() {
+  prevu = false;
+  if (!actif) { file = []; return; }
+  for (const badge of file.splice(0, 6)) try { if (badge.window()) colorer(badge); } catch (e) { noter("badge : " + e); }
+  if (file.length) prevoir(0.1);
 }
-function tout() { if (actif) for (const badge of views("SBIconBadgeView")) essayer(badge, true); }
+function prevoir(delai) { if (!prevu) { prevu = true; after(delai, suite); } }
+function plusTard(badge) { if (file.length < 200) file.push(badge); prevoir(0.15); }
+function tout() { if (actif) for (const badge of views("SBIconBadgeView")) plusTard(badge); }
 
-function crochet(badge, orig) {
-  orig();
-  if (actif && !essayer(badge, false)) after(0.1, () => { if (actif) essayer(badge, true); });
+function demarrer() {
+  hook("SBIconBadgeView", "layoutSubviews", (badge, orig) => { orig(); if (actif) plusTard(badge); });
+  const liste = views("SBIconBadgeView");
+  log("badges trouvés :", liste.length);
+  for (const badge of liste) plusTard(badge);
 }
-hook("SBIconBadgeView", "layoutSubviews", crochet);
-hook("SBIconBadgeView", "didMoveToWindow", crochet);
 onPrefs(tout);
 onSwitch(etat => {
   actif = etat; avertis = {};
   if (etat) tout(); else for (const badge of views("SBIconBadgeView")) try { enlever(badge); } catch (e) { noter("retour : " + e); }
 });
-tout();
-log("badges trouvés :", views("SBIconBadgeView").length);
+log("Badges Couleur FR 1.1 : départ dans 4 secondes");
+after(4, demarrer);                                       // laisse l'injection se terminer
