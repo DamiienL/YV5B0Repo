@@ -1,0 +1,136 @@
+{
+ "id": "fr.yv5b0.milkywaypro",
+ "name": "MilkyWay Pro FR",
+ "version": "1.2",
+ "author": "Alaaaya ; version FR : YV5B0",
+ "section": "Multitâche",
+ "description": "15 thèmes complets pour les fenêtres flottantes de MilkyWay, dont Stage Manager, Polaroid, Windows 11, Cyber et Autocollant.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Activer",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "theme",
+   "title": "Thème",
+   "kind": "choice",
+   "default": "Verre liquide",
+   "options": [
+    "Verre liquide",
+    "Verre transparent",
+    "Verre sombre",
+    "Mac",
+    "Néon",
+    "Minimal",
+    "Pastel",
+    "Uni",
+    "Personnalisé",
+    "Stage Manager",
+    "Dynamic Island",
+    "Polaroid",
+    "Windows 11",
+    "Cyber",
+    "Autocollant"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "Chaque thème est un design complet. Les réglages ci-dessous ne comptent que si le thème est sur Personnalisé."
+  },
+  {
+   "key": "glassStyle",
+   "title": "Style de verre / flou",
+   "kind": "choice",
+   "default": "Verre liquide",
+   "options": [
+    "Verre liquide",
+    "Verre transparent",
+    "Flou léger",
+    "Flou sombre",
+    "Flou clair",
+    "Aucun"
+   ]
+  },
+  {
+   "key": "cornerRadius",
+   "title": "Arrondi des coins",
+   "kind": "slider",
+   "default": 30,
+   "min": 0,
+   "max": 40,
+   "step": 2
+  },
+  {
+   "key": "shadowOn",
+   "title": "Ombre douce",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "borderWidth",
+   "title": "Épaisseur du contour",
+   "kind": "slider",
+   "default": 0.5,
+   "min": 0,
+   "max": 3,
+   "step": 0.5
+  },
+  {
+   "key": "borderColor",
+   "title": "Couleur du contour (hexa RRVVBBAA)",
+   "kind": "text",
+   "default": "FFFFFF55"
+  },
+  {
+   "key": "titleBarStyle",
+   "title": "Barre de titre",
+   "kind": "choice",
+   "default": "Pilule en verre",
+   "options": [
+    "Pilule en verre",
+    "Minimale",
+    "Masquée"
+   ]
+  },
+  {
+   "key": "accentColor",
+   "title": "Couleur d'accent (hexa RRVVBBAA)",
+   "kind": "text",
+   "default": "0A84FFCC"
+  },
+  {
+   "key": "animStyle",
+   "title": "Animation d'ouverture",
+   "kind": "choice",
+   "default": "Ressort",
+   "options": [
+    "Ressort",
+    "Fondu",
+    "Aucune"
+   ]
+  },
+  {
+   "key": "windowOpacity",
+   "title": "Opacité de la fenêtre",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.5,
+   "max": 1,
+   "step": 0.05
+  },
+  {
+   "kind": "note",
+   "title": "Activez MilkyWay dans l'onglet Tweaks, puis restez appuyé sur la carte d'une app dans le sélecteur d'apps."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que MilkyWay Pro d'origine."
+  },
+  {
+   "kind": "note",
+   "title": "Créé par Alaaaya. Version française par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}

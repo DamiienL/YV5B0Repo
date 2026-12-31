@@ -1,0 +1,243 @@
+{
+ "id": "fr.yv5b0.arcdock",
+ "name": "ArcDock FR",
+ "version": "1.15",
+ "author": "Alaaaya ; version FR : YV5B0",
+ "section": "Dock",
+ "description": "Plus d'apps dans le dock, avec plusieurs formes, fonds et animations, et un défilement au doigt.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Activer",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "iconsOn",
+   "title": "Plus d'icônes dans le dock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "icons",
+   "title": "Nombre d'icônes",
+   "kind": "slider",
+   "default": 10,
+   "min": 4,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "key": "shape",
+   "title": "Forme du dock",
+   "kind": "choice",
+   "default": "Barre",
+   "options": [
+    "Barre",
+    "Pilule",
+    "Arc",
+    "Éventail",
+    "Pile 3D",
+    "Étagère",
+    "Cercle",
+    "Grille"
+   ]
+  },
+  {
+   "key": "arcDeg",
+   "title": "Courbure de l'arc (degrés)",
+   "kind": "slider",
+   "default": 6,
+   "min": 1,
+   "max": 20,
+   "step": 1
+  },
+  {
+   "key": "iconScale",
+   "title": "Agrandissement de l'icône centrale",
+   "kind": "slider",
+   "default": 1.0,
+   "min": 1.0,
+   "max": 1.4,
+   "step": 0.05
+  },
+  {
+   "key": "allIconScale",
+   "title": "Taille de toutes les icônes",
+   "kind": "slider",
+   "default": 1.0,
+   "min": 0.6,
+   "max": 1.4,
+   "step": 0.05
+  },
+  {
+   "key": "iconSpacing",
+   "title": "Espace entre les icônes",
+   "kind": "slider",
+   "default": 0,
+   "min": -6,
+   "max": 16,
+   "step": 1
+  },
+  {
+   "key": "iconMask",
+   "title": "Forme des icônes",
+   "kind": "choice",
+   "default": "Normale",
+   "options": [
+    "Normale",
+    "Ronde",
+    "Carré arrondi",
+    "Carrée"
+   ]
+  },
+  {
+   "key": "iconFade",
+   "title": "Opacité des icônes",
+   "kind": "slider",
+   "default": 1.0,
+   "min": 0.3,
+   "max": 1.0,
+   "step": 0.05
+  },
+  {
+   "key": "backgroundMode",
+   "title": "Fond du dock",
+   "kind": "choice",
+   "default": "Verre",
+   "options": [
+    "Verre",
+    "Transparent",
+    "Couleur",
+    "Dégradé",
+    "Image"
+   ]
+  },
+  {
+   "key": "bgColor",
+   "title": "Couleur (hexa RRVVBBAA)",
+   "kind": "text",
+   "default": "202020CC"
+  },
+  {
+   "key": "bgColor2",
+   "title": "Fin du dégradé (hexa RRVVBBAA)",
+   "kind": "text",
+   "default": "404040CC"
+  },
+  {
+   "key": "cornerRadius",
+   "title": "Arrondi des coins",
+   "kind": "slider",
+   "default": 0,
+   "min": 0,
+   "max": 60,
+   "step": 2
+  },
+  {
+   "key": "shadowOn",
+   "title": "Ombre / lueur",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideLabels",
+   "title": "Masquer le nom des icônes",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hidePageDots",
+   "title": "Masquer les points de page",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "motion",
+   "title": "Animation",
+   "kind": "choice",
+   "default": "Aucune",
+   "options": [
+    "Flottement",
+    "Pulsation",
+    "Oscillation",
+    "Arc",
+    "Glissement",
+    "Rebond",
+    "Parallaxe",
+    "Aucune"
+   ]
+  },
+  {
+   "key": "duration",
+   "title": "Durée (secondes)",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.4,
+   "max": 2.0,
+   "step": 0.1
+  },
+  {
+   "key": "amplitude",
+   "title": "Intensité du mouvement",
+   "kind": "slider",
+   "default": 8,
+   "min": 1,
+   "max": 14,
+   "step": 1
+  },
+  {
+   "key": "fxBreath",
+   "title": "Dock qui respire",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fxCarousel",
+   "title": "Carrousel 3D",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fxParticles",
+   "title": "Étincelles à l'ouverture d'une app",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fxFrost",
+   "title": "Givre / verre brisé",
+   "kind": "choice",
+   "default": "Aucun",
+   "options": [
+    "Aucun",
+    "Givre",
+    "Verre brisé"
+   ]
+  },
+  {
+   "key": "fxGravity",
+   "title": "Balancement selon l'inclinaison",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fxBattery",
+   "title": "Remplissage selon la batterie",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Faites glisser le dock sur le côté pour atteindre les icônes qui ne tiennent pas : il s'arrête à l'emplacement le plus proche. Les formes Arc, Éventail, Pile 3D et Cercle sont expérimentales. Opacité des icônes : 1 = normale. Le carrousel 3D remplace la forme tant qu'il est actif. Activez un seul nouvel effet à la fois."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que ArcDock d'origine."
+  },
+  {
+   "kind": "note",
+   "title": "Créé par Alaaaya. Version française par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}

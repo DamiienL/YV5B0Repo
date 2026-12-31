@@ -1,0 +1,58 @@
+{
+ "id": "fr.yv5b0.dockmotion",
+ "name": "DockMotion FR",
+ "version": "1.0",
+ "author": "Alaaaya ; version FR : YV5B0",
+ "section": "Dock",
+ "description": "Une légère animation du dock : flottement, pulsation ou oscillation. Rien n'est enregistré, un respring l'annule.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Activer",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "motion",
+   "title": "Animation",
+   "kind": "choice",
+   "default": "Flottement",
+   "options": [
+    "Flottement",
+    "Pulsation",
+    "Oscillation",
+    "Aucune"
+   ]
+  },
+  {
+   "key": "duration",
+   "title": "Durée (secondes)",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.4,
+   "max": 2.0,
+   "step": 0.1
+  },
+  {
+   "key": "amplitude",
+   "title": "Intensité du mouvement",
+   "kind": "slider",
+   "default": 8,
+   "min": 1,
+   "max": 14,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "Flottement : l'intensité est en points (1 à 14). Pulsation : grossit de intensité/100. Oscillation : penche de intensité/100 radian."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que DockMotion d'origine."
+  },
+  {
+   "kind": "note",
+   "title": "Créé par Alaaaya. Version française par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "id": "fr.yv5b0.switcherstyle",
+ "name": "SwitcherStyle FR",
+ "version": "1.2",
+ "author": "Alaaaya ; version FR : YV5B0",
+ "section": "Multitâche",
+ "description": "Dix styles pour les cartes du sélecteur d'apps : arrondi, couleur, contour, ombre et fond.",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Activer",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "style",
+   "title": "Style",
+   "kind": "choice",
+   "default": "Atelier",
+   "options": [
+    "Atelier",
+    "Noir",
+    "Verre",
+    "Folio",
+    "Orbite",
+    "Floraison",
+    "Terminal",
+    "Cobalt",
+    "Argile",
+    "Contour"
+   ]
+  },
+  {
+   "key": "layoutOn",
+   "title": "Disposition des cartes (éventail, pile, étalée, orbite)",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "radiusScale",
+   "title": "Arrondi des coins (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 50,
+   "max": 200,
+   "step": 5
+  },
+  {
+   "key": "rotationScale",
+   "title": "Rotation / inclinaison (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 0,
+   "max": 200,
+   "step": 5
+  },
+  {
+   "key": "gapScale",
+   "title": "Espace entre les cartes (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 50,
+   "max": 200,
+   "step": 5
+  },
+  {
+   "key": "rim",
+   "title": "Contour coloré",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "shadow",
+   "title": "Ombre",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "tintOn",
+   "title": "Fond aux couleurs du style",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "La disposition tourne, soulève et écarte les cartes. Le fond aux couleurs du style recolore l'arrière-plan du sélecteur."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que SwitcherStyle d'origine."
+  },
+  {
+   "kind": "note",
+   "title": "Créé par Alaaaya. Version française par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}
