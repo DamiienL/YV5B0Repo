@@ -19,6 +19,7 @@ https://raw.githubusercontent.com/DamiienL/TweakFR/main/repo.json
 | Heure et Date FR | La date en français sous l'heure, dans la barre d'état | 2nd, 2nd Clock Fix |
 | Horloge FR | Date, heure et batterie en français sur l'écran verrouillé | Lunajin |
 | BatteryBuddy FR | Un visage coloré dans la batterie, selon la charge | BatteryBuddy |
+| Badges Couleur FR | Chaque badge de notification prend la couleur de son app | Les autres tweaks de badges |
 | Thème Néo FR | Des icônes originales au trait, en 4 styles | SnowBoard Lite et les autres thèmes |
 | test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | Thème Néo FR, SnowBoard Lite |
 | Icônes Rondes FR | Des icônes rondes ou plus arrondies sur l'écran d'accueil | Circle Icons (Cyanide), Round Icons |
