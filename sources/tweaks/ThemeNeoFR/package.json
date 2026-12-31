@@ -1,7 +1,7 @@
 {
  "id": "fr.yv5b0.themeneo",
  "name": "Thème Néo FR",
- "version": "1.1",
+ "version": "1.2",
  "author": "YV5B0",
  "section": "Écran d'accueil",
  "description": "Des icônes originales au trait pour l'écran d'accueil et le dock, en 4 styles : Nuit, Vif, Pastel, Noir et blanc.",
@@ -25,6 +25,12 @@
    "default": true
   },
   {
+   "key": "biblio",
+   "title": "Changer aussi la bibliothèque et les dossiers ouverts",
+   "kind": "switch",
+   "default": true
+  },
+  {
    "key": "initiales",
    "title": "Une lettre pour les apps sans dessin",
    "kind": "switch",
@@ -38,7 +44,7 @@
   },
   {
    "kind": "note",
-   "title": "Les dossiers, la bibliothèque d'apps et les widgets gardent leurs icônes. L'icône d'origine peut réapparaître un instant à l'ouverture d'une app."
+   "title": "Les widgets et les miniatures (dossiers fermés, petits groupes de la bibliothèque) gardent leurs icônes. L'icône d'origine peut réapparaître un instant à l'ouverture d'une app."
   },
   {
    "kind": "note",
