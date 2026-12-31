@@ -1,0 +1,98 @@
+{
+ "id": "fr.perso.horloge",
+ "name": "Horloge FR",
+ "version": "1.1",
+ "author": "Perso",
+ "section": "Écran verrouillé",
+ "description": "Date, heure et batterie en français sur l'écran verrouillé. Inspiré de Lunajin (Skylo).",
+ "prefs": [
+  {
+   "key": "position",
+   "title": "Alignement",
+   "kind": "choice",
+   "default": "Gauche",
+   "options": [
+    "Gauche",
+    "Centre",
+    "Droite"
+   ]
+  },
+  {
+   "key": "voirDate",
+   "title": "Afficher la date",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "voirBatterie",
+   "title": "Afficher la batterie",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "batterieCentree",
+   "title": "Centrer la batterie sous l'heure",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "tailleHeure",
+   "title": "Taille de l'heure",
+   "kind": "slider",
+   "default": 72,
+   "min": 40,
+   "max": 110,
+   "step": 1
+  },
+  {
+   "key": "tailleTexte",
+   "title": "Taille de la date et de la batterie",
+   "kind": "slider",
+   "default": 22,
+   "min": 12,
+   "max": 34,
+   "step": 1
+  },
+  {
+   "key": "haut",
+   "title": "Décalage vertical",
+   "kind": "slider",
+   "default": 0,
+   "min": -40,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "marge",
+   "title": "Marge sur les côtés",
+   "kind": "slider",
+   "default": 24,
+   "min": 0,
+   "max": 80,
+   "step": 1
+  },
+  {
+   "key": "opacite",
+   "title": "Opacité (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 10,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "couleur",
+   "title": "Couleur (hexadécimal)",
+   "kind": "text",
+   "default": "FFFFFF"
+  },
+  {
+   "kind": "note",
+   "title": "Les widgets liés à l'horloge d'origine sont masqués avec elle."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que Lunajin."
+  }
+ ]
+}
