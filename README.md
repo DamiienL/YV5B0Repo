@@ -27,6 +27,7 @@ https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 | CloseMultitâche | Un bouton dans le sélecteur d'apps pour tout fermer d'un coup, en 17 langues | CloseAll |
 | MiniBar | Réduit la barre d'iOS en bas de l'écran, en longueur et en épaisseur | BatteryBar |
 | DockBounce | Une app du dock sautille quand elle reçoit une notification | |
+| iPad Dock | Le dock de l'iPad sur iPhone, avec les apps récentes | ArcDock, ClearDock et autres tweaks de dock |
 | HideBar | Masque la barre en bas de l'écran | Le HideBar d'origine |
 
 Le code lisible de chaque tweak est dans `sources/tweaks`.
@@ -34,7 +35,8 @@ Le code lisible de chaque tweak est dans `sources/tweaks`.
 ## Crédits et licence
 
 - HideBar est le tweak d'[Alaaaya](https://github.com/Alaaaya/jinsb), traduit et publié avec son accord. Il reste sa propriété et n'est pas couvert par la licence GPLv3 de ce dépôt.
+- iPad Dock est une adaptation pour jinsb du tweak « iPad Dock » de [Cyanide-terminus](https://github.com/kolbicz/Cyanide-terminus) (kolbicz), porté de [hxhlb/cyanide](https://github.com/hxhlb/cyanide) (Banana). Il reste sous licence GNU AGPL v3 : voir `sources/tweaks/IPadDock/LICENSE`.
 - Horloge s'inspire de Lunajin, de Skylo.
 - Heure et Date s'inspire de 2nd, de 34306, et de 2nd Clock Fix, de Lober26.
 
-Licence GPLv3 (voir `LICENSE`), sauf pour HideBar (Alaaaya) et les icônes de test thème (pack de YV5B0). Les logos et marques appartiennent à leurs propriétaires.
+Licence GPLv3 (voir `LICENSE`), sauf pour iPad Dock (AGPL v3), HideBar (Alaaaya) et les icônes de test thème (pack de YV5B0). Les logos et marques appartiennent à leurs propriétaires.
