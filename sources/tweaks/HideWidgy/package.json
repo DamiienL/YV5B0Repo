@@ -1,0 +1,9 @@
+{
+ "id": "com.yv5b0.hidewidgy",
+ "name": "HideWidgy",
+ "version": "1.0",
+ "author": "YV5B0",
+ "section": "Home Screen",
+ "description": "Hides the name under Widgy widgets only. Other widgets, apps and folders keep theirs. No settings.",
+ "prefs": []
+}

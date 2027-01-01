@@ -50,5 +50,9 @@
  "com.yv5b0.colorbattery": {
   "section": "Barre d'état",
   "description": "La batterie de la barre d'état passe au vert, à l'orange ou au rouge selon son niveau. Aucun réglage."
+ },
+ "com.yv5b0.hidewidgy": {
+  "section": "Écran d'accueil",
+  "description": "Retire le nom sous les widgets Widgy, et seulement ceux-là. Aucun réglage."
  }
 }

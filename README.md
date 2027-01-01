@@ -30,6 +30,7 @@ https://damiienl.github.io/YV5B0Repo/
 | MiniBar | Réduit la barre d'iOS en bas de l'écran, en longueur et en épaisseur | BatteryBar |
 | DockBounce | Une app du dock sautille quand elle reçoit une notification | |
 | iPad Dock | Le dock de l'iPad sur iPhone, avec les apps récentes. Bibliothèque d'apps désactivée dans le dock, car elle ne fonctionne pas | ArcDock, ClearDock et autres tweaks de dock |
+| HideWidgy | Retire le nom sous les widgets Widgy, et seulement ceux-là, sans réglage | |
 | HideBar | Masque la barre en bas de l'écran | Le HideBar d'origine |
 
 Le code lisible de chaque tweak est dans `sources/tweaks`.
