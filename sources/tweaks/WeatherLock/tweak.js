@@ -1,9 +1,8 @@
-// WeatherTime : la météo, la batterie, l'heure et la date, en quatre styles, sur l'écran verrouillé. Aperçu en direct pendant les réglages.
+// WeatherTime : la météo, la batterie, l'heure et la date, placées librement sur l'écran verrouillé et l'accueil.
 // Par YV5B0. Licence GPLv3. Météo : Open-Meteo.com (CC BY 4.0), à partir de la ville écrite dans les réglages.
-const CLASSE = "SBFLockScreenDateView", TAG = 731000;      // le bloc ; ses lignes portent TAG+1 à TAG+6
+const CLASSE = "SBFLockScreenDateView", TAG = 731000;      // le bloc qui porte tous les éléments
 const W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
 let actif = true, enCours = false, avertis = {}, dernier = "";
-const nombre = cle => Number(pref(cle)) || 0;
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 function noter(m) { if (!avertis[m]) { avertis[m] = true; log("WeatherTime : " + m); } }
 
@@ -110,7 +109,7 @@ function fahrenheit() {
 function echec(m) { occupe = false; prochaine = Date.now() + 300000; noter(m + ", nouvel essai dans 5 minutes"); }
 function chercherMeteo() {
   const v = ville();
-  if (!actif || occupe || !v || !pref("voirMeteo")) return;
+  if (!actif || occupe || !v || !/[ITCFGVAOW]/.test(lirePlan().map(e => e.q).join(""))) return;
   if (endroit && endroit.demande === v) { lireMeteo(); return; }
   occupe = true;
   telecharger("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=" + langue().slice(0, 2) + "&name=" + encodeURIComponent(v), r => {
@@ -145,7 +144,7 @@ function details(c, j) {
 }
 function textesMeteo(exemple) {
   const m = meteoValable(), d = m ? m.plus : exemple ? { max: 24, min: 15, pluie: 40, vent: 12, eau: 65, lever: "08:42", coucher: "17:05" } : null;
-  if (!d || !pref("voirMeteo")) return ["", "", "", "", ""];
+  if (!d) return ["", "", "", "", ""];
   const f = fahrenheit(), deg = x => (Math.round(f ? x * 9 / 5 + 32 : x) || 0) + "°", pc = /^(fr|es|de|ru|uk)$/.test(langue()) ? " %" : "%";
   return [d.max === null || d.min === null ? "" : "↑" + deg(d.max) + " ↓" + deg(d.min), d.pluie === null ? "" : Math.round(d.pluie) + pc, d.vent === null ? "" : Math.round(f ? d.vent * 0.6214 : d.vent) + (f ? " mph" : " km/h"), d.eau === null ? "" : Math.round(d.eau) + pc, d.lever && d.coucher ? d.lever + " – " + d.coucher : ""];
 }
@@ -153,22 +152,23 @@ const meteoValable = () => meteo && meteo.ville === ville() && Date.now() - mete
 // [symbole, température, ciel], ou des vides quand la météo manque ou date de plus de 6 heures
 function temps(exemple) {
   let m = meteoValable();
-  if (!pref("voirMeteo")) return ["", "", ""];
   if (!m && exemple) m = { degres: 21, code: 1, jour: true };
   if (!m) return ["", "", ""];
   const g = genre(m.code, m.jour), t = Math.round(fahrenheit() ? m.degres * 9 / 5 + 32 : m.degres);
   return [SYMBOLES[g], (t === 0 ? 0 : t) + "°", CIEL[langue()].split("|")[g]];
 }
+// Tout ce qui s'affiche, dans l'ordre : symbole, température, ciel, batterie, heure, date, date courte, charge, lampe, niveau, météo détaillée
 function lignes(exemple) {
-  const d = new Date(), t = [...temps(exemple), pref("voirBatterie") ? texteBatterie() : "", texteHeure(d), texteDate(d)], s = style();
-  if (s === 3) {
-    t[3] = texteBatterie();
-    return [...t, 3, enCharge(), lampe() ? 1 : 0, niveau(), ...textesMeteo(exemple)];
-  }
-  return s ? [...t, s, s === 1 && pref("voirBatterie") ? enCharge() : -1, s === 1 && lampe() ? 1 : 0] : t;
+  const d = new Date();
+  return [...temps(exemple), texteBatterie(), texteHeure(d), texteDate(d), dateCourte(d), enCharge(), lampe() ? 1 : 0, niveau(), ...textesMeteo(exemple)];
 }
-// « Classic » (0), « Lines » (1), « Big » (2) ou « Custom » (3)
-const style = () => { const s = String(pref("style") || ""); return /^Lines/.test(s) ? 1 : /^Big/.test(s) ? 2 : /^Custom/.test(s) ? 3 : 0; };
+// [aujourd'hui, humidité, batterie, en charge]
+const MOTS = {
+  fr: "Aujourd'hui|humidité|Batterie|en charge", en: "Today|humidity|Battery|charging", es: "Hoy|humedad|Batería|cargando", de: "Heute|Luftfeuchtigkeit|Akku|wird geladen", it: "Oggi|umidità|Batteria|in carica", pt: "Hoje|umidade|Bateria|carregando",
+  nl: "Vandaag|luchtvochtigheid|Batterij|wordt opgeladen", pl: "Dzisiaj|wilgotność|Bateria|ładowanie", tr: "Bugün|nem|Pil|şarj oluyor", ru: "Сегодня|влажность|Батарея|заряжается", uk: "Сьогодні|вологість|Батарея|заряджається", ar: "اليوم|الرطوبة|البطارية|قيد الشحن",
+  vi: "Hôm nay|độ ẩm|Pin|đang sạc", zh: "今天|湿度|电池|充电中", "zh-Hant": "今天|濕度|電池|充電中", ja: "今日|湿度|バッテリー|充電中", ko: "오늘|습도|배터리|충전 중"
+};
+const mots = () => MOTS[langue()].split("|");
 // le niveau pendant la charge, -1 sinon
 function enCharge() {
   const a = cls("UIDevice").currentDevice();
@@ -190,71 +190,14 @@ function creerBloc() {
   return bloc;
 }
 const vider = bloc => { for (const v of bloc.subviews()) v.removeFromSuperview(); };
-// les six éléments du style Classic
-function classique(bloc) {
-  for (let i = 1; i <= 6; i++) {
-    const v = cls(i === 1 ? "UIImageView" : "UILabel").alloc().init();
-    v.setTag_(TAG + i);
-    if (i === 1) v.setContentMode_(1); else { v.setAdjustsFontSizeToFitWidth_(true); v.setMinimumScaleFactor_(0.5); }
-    bloc.addSubview_(v);
-  }
-}
-function code(cle, secours) { const c = String(pref(cle) || "").replace("#", "").trim(); return /^[0-9a-f]{6}$/i.test(c) ? parseInt(c, 16) : secours; }
-function teinte(alpha, autre) {
-  const v = autre === undefined ? code("couleur", 0xffffff) : autre;
+function teinte(alpha, v) {
   return cls("UIColor").call("colorWithRed:green:blue:alpha:", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, alpha);
 }
-function police(taille, graisse) {
-  const f = cls("UIFont").call("systemFontOfSize:weight:", taille, graisse);
-  const d = pref("ronde") ? f.fontDescriptor().fontDescriptorWithDesign_("NSCTFontUIFontDesignRounded") : null;
-  return d ? cls("UIFont").fontWithDescriptor_size_(d, taille) : f;
-}
-const hauteurBloc = () => style() === 3 ? H : style() === 1 ? Math.ceil(corps() * 7.4) : style() === 2 ? Math.ceil(nombre("tailleGrand") * 6.6 + corps() * 4.1) : Math.ceil(nombre("taillePetit") * 1.35) * 2 + Math.ceil(nombre("tailleGrand") * 1.2);
-// trois rangées : batterie ; température et heure ; ciel et date
-function remplir(bloc, t, largeur) {
-  if (style()) { vider(bloc); (style() === 3 ? libre : composer)(bloc, t, largeur); return; }
-  if (!bloc.viewWithTag_(TAG + 1)) { vider(bloc); classique(bloc); }
-  const grand = nombre("tailleGrand"), petit = nombre("taillePetit"), hp = Math.ceil(petit * 1.35), hg = Math.ceil(grand * 1.2);
-  const seul = !pref("voirMeteo"), gauche = Math.floor(largeur * 0.44), droite = seul ? largeur : largeur - gauche - 8, meteoADroite = pref("inverser");
-  const xM = meteoADroite ? largeur - gauche : 0, xH = meteoADroite ? 0 : largeur - droite, coteM = meteoADroite ? 2 : 0, coteH = seul ? 1 : meteoADroite ? 0 : 2;
-  const mettre = (i, texte, x, y, l, h, taille, graisse, cote) => {
-    const v = bloc.viewWithTag_(TAG + i);
-    v.setHidden_(!texte);
-    if (!texte) return;
-    v.setText_(texte);
-    v.setFont_(police(taille, graisse));
-    v.setTextColor_(teinte(1));
-    v.setTextAlignment_(cote);
-    v.setFrame_([x, y, l, h]);
-  };
-  mettre(4, t[3], xH, 0, droite, hp, petit, 0, coteH);
-  mettre(5, t[4], xH, hp, droite, hg, grand, 0.4, coteH);
-  mettre(6, t[5], xH, hp + hg, droite, hp, petit, 0, coteH);
-  const image = bloc.viewWithTag_(TAG + 1), cote = t[0] ? Math.round(grand * 0.95) : 0;
-  image.setHidden_(!t[0]);
-  mettre(2, t[1], 0, hp, gauche, hg, grand, 0.4, 0);
-  mettre(3, t[2], xM, hp + hg, gauche, hp, petit, 0, coteM);
-  if (!t[0]) return;
-  const nom = bloc.viewWithTag_(TAG + 2), l = Math.min(gauche - cote - 6, Math.ceil(nom.intrinsicContentSize()[0]) + 1);
-  const debut = meteoADroite ? largeur - l - cote - 6 : 0;
-  image.setImage_(cls("UIImage").systemImageNamed_(t[0]));
-  image.setTintColor_(teinte(1));
-  image.setFrame_([debut, hp + (hg - cote) / 2, cote, cote]);
-  nom.setFrame_([debut + cote + 6, hp, l, hg]);
-}
-
-// ======== styles Lines et Big ========
-// Des rangées de textes, de pastilles et d'icônes. Idée : les horloges à pictogrammes ; dessins et chiffres originaux.
-const corps = () => nombre("taillePetit") * 1.55;
+// ======== textes courts ========
 const ENCRE = 0x14141c;
 const sombre = v => ((v >> 16) & 255) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11 < 128;
 const chasse = (taille, graisse) => cls("UIFont").call("monospacedSystemFontOfSize:weight:", taille, graisse);
-let regle = null, noms = {};
-function largeurDe(texte, police) {
-  regle = regle || cls("UILabel").alloc().init();
-  regle.setFont_(police); regle.setText_(texte);
-  return Math.ceil(regle.intrinsicContentSize()[0]);
-}
+let noms = {};
 // noms courts du jour et du mois, dans la langue choisie
 function courts(d) {
   const l = langue();
@@ -271,60 +214,20 @@ function courts(d) {
   }
   return [noms[l][0][d.getDay()], String(d.getDate()).padStart(2, "0"), noms[l][1][d.getMonth()]];
 }
-// [sorte, contenu, en couleur ?] ; sortes : t texte, p pastille pleine, o pastille vide, i icône, b jauge
-function rangees(t) {
-  const [jour, date, mois] = courts(new Date()), un = style() === 1;
-  const r = [[["t", jour], ["p", date], ["o", mois], ...(un ? [["t", t[4]]] : [])]];
-  if (t[1]) r.push([...(un ? [["i", "thermometer.medium"], ["t", t[1] + (fahrenheit() ? "F" : "C")], ["i", t[0], 1]] : [["i", t[0], 1], ["t", t[1] + (fahrenheit() ? "F" : "C")]]), ["p", t[2].toUpperCase(), 1]]);
-  if (t[7] >= 0) r.push([["i", "bolt.fill", 1], ["t", t[7] + "%"], ["b", t[7]]]);
-  if (t[8]) r.push([["i", "flashlight.on.fill", 1], ["o", "ON"]]);
-  return r;
+// « Ven. 1 janv. »
+function dateCourte(d) {
+  const l = langue();
+  try {
+    const f = cls("NSDateFormatter").alloc().init();
+    f.setLocale_(cls("NSLocale").call("localeWithLocaleIdentifier:", l === "zh" ? "zh-Hans" : l));
+    f.setLocalizedDateFormatFromTemplate_("EEEdMMM");
+    const t = String(f.stringFromDate_(cls("NSDate").date()) || "");
+    if (t) return t.charAt(0).toUpperCase() + t.slice(1);
+  } catch (e) { noter("date courte : " + e); }
+  return courts(d).join(" ");
 }
-function mesurer(r, s) {
-  const normal = chasse(s, 0), gras = chasse(s * 0.87, 0.3), l = r.map(([k, x]) => k === "t" ? largeurDe(x, normal) : k === "i" ? s * 1.15 : k === "b" ? s * 3.55 : largeurDe(x, gras) + s * 0.72);
-  return { l, total: l.reduce((a, b) => a + b, 0) + s * 0.36 * (r.length - 1), normal, gras };
-}
-function rangee(bloc, r, y, h, largeur) {
-  let s = corps(), m = mesurer(r, s);
-  if (m.total > largeur) { s *= largeur / m.total * 0.99; m = mesurer(r, s); }      // un mot trop long : la rangée rétrécit
-  const encre = code("couleur", 0xffffff), accent = code("accent", 0xffb25c);
-  let X = style() === 2 ? (largeur - m.total) / 2 : 0;
-  r.forEach(([k, contenu, fort], i) => {
-    const c = fort ? accent : encre, l = m.l[i];
-    if (k === "b") {
-      for (let n = 0; n < 10; n++) {
-        const v = cls("UIView").alloc().init();
-        v.setBackgroundColor_(teinte(n < Math.round(contenu / 10) ? 1 : 0.28, n < Math.round(contenu / 10) ? accent : encre));
-        v.setFrame_([X + n * s * 0.36, y + (h - s * 0.85) / 2, s * 0.26, s * 0.85]);
-        v.layer().setCornerRadius_(s * 0.12);
-        bloc.addSubview_(v);
-      }
-    } else if (k === "i") {
-      const v = cls("UIImageView").alloc().init();
-      v.setContentMode_(1);
-      v.setImage_(cls("UIImage").systemImageNamed_(contenu));
-      v.setTintColor_(teinte(1, c));
-      v.setFrame_([X, y + (h - s * 1.15) / 2, s * 1.15, s * 1.15]);
-      bloc.addSubview_(v);
-    } else {
-      const v = cls("UILabel").alloc().init(), pastille = k !== "t", hp = pastille ? s * 1.28 : h;
-      v.setText_(contenu);
-      v.setFont_(pastille ? m.gras : m.normal);
-      v.setTextAlignment_(1);
-      v.setTextColor_(k === "p" ? teinte(1, sombre(c) ? 0xffffff : ENCRE) : teinte(1, c));
-      if (pastille) {
-        const couche = v.layer();
-        couche.setCornerRadius_(s * 0.4);
-        if (k === "p") v.setBackgroundColor_(teinte(1, c));
-        else { couche.setBorderWidth_(Math.max(1, s * 0.07)); couche.setBorderColor_(teinte(1, c).CGColor()); }
-        v.setClipsToBounds_(true);
-      }
-      v.setFrame_([X, y + (h - hp) / 2, l, hp]);
-      bloc.addSubview_(v);
-    }
-    X += l + s * 0.36;
-  });
-}
+
+// ======== dessins ========
 // Les gros chiffres : un seul trait épais et rond, sur une grille de 60 x 90. 2 nombres : aller à ou tracer droit ; 6 : courbe
 const CHIFFRES = [
   [[30, 15], [15, 15, 13, 27, 13, 45], [13, 63, 15, 75, 30, 75], [45, 75, 47, 63, 47, 45], [47, 27, 45, 15, 30, 15]],
@@ -338,41 +241,26 @@ const CHIFFRES = [
   [[30, 15], [40, 15, 44, 21, 44, 28], [44, 36, 38, 42, 30, 43], [20, 44, 13, 50, 13, 59], [13, 69, 20, 75, 30, 75], [40, 75, 47, 69, 47, 59], [47, 50, 40, 44, 30, 43], [22, 42, 16, 36, 16, 28], [16, 21, 20, 15, 30, 15]],
   [[20, 75], [38, 72, 47, 54, 47, 35], [47, 22, 40, 15, 30, 15], [19, 15, 13, 22, 13, 32], [13, 42, 20, 48, 29, 48], [37, 48, 44, 43, 46, 36]]
 ];
-function chiffre(bloc, n, x, y, u, couleur) {
+function chiffre(vue, n, x, u, couleur) {
   const p = cls("UIBezierPath").bezierPath();
   CHIFFRES[n].forEach((q, i) => {
     const z = q.map((v, j) => v * u);
     if (q.length === 6) p.addCurveToPoint_controlPoint1_controlPoint2_([z[4], z[5]], [z[0], z[1]], [z[2], z[3]]);
     else if (i) p.addLineToPoint_(z); else p.moveToPoint_(z);
   });
-  const v = cls("UIView").alloc().init(), c = cls("CAShapeLayer").layer();
-  v.setFrame_([x, y, 60 * u, 90 * u]);
-  c.setFrame_([0, 0, 60 * u, 90 * u]);
-  c.setContentsScale_(3);
-  c.setPath_(p.CGPath());
-  c.setFillColor_(null);
-  c.setStrokeColor_(couleur.CGColor());
-  c.setLineWidth_(22 * u);
-  c.setLineCap_("round");
-  c.setLineJoin_("round");
-  v.layer().addSublayer_(c);
-  bloc.addSubview_(v);
+  trait(vue, p, [x, 0, 60 * u, 90 * u], couleur, 22 * u);
 }
-function composer(bloc, t, largeur) {
-  const s = corps(), h = Math.ceil(s * 1.5), pas = h + Math.round(s * 0.35);
-  let y = 0;
-  if (style() === 2) {
-    const u = Math.min(nombre("tailleGrand") * 4.4, largeur) / 120, x = (largeur - 120 * u) / 2;
-    [...t[4].replace(/\D/g, "")].forEach((n, i) => chiffre(bloc, Number(n), x + (i % 2) * 60 * u, (i > 1 ? 88 : 0) * u, u, teinte(1, i > 1 ? code("accent", 0xffb25c) : undefined)));
-    y = 178 * u + s * 0.5;
-  }
-  for (const r of rangees(t)) { rangee(bloc, r, y, h, largeur); y += pas; }
+function trait(vue, chemin, cadre, couleur, epais, plein) {
+  const c = cls("CAShapeLayer").layer();
+  c.setFrame_(cadre); c.setContentsScale_(3); c.setPath_(chemin.CGPath());
+  c.setFillColor_(plein ? couleur.CGColor() : null);
+  if (!plein) { c.setStrokeColor_(couleur.CGColor()); c.setLineWidth_(epais); c.setLineCap_("round"); c.setLineJoin_("round"); }
+  vue.layer().addSublayer_(c);
 }
-
-// ======== style Custom ========
+// ======== la mise en page ========
 // La mise en page vient d'un code fait avec l'éditeur : https://damiienl.github.io/YV5B0Repo/weathertime/
-// WT1|élément,taille,x,y,police ou style,couleur,côté,texte|… ; x et y en % de l'écran, côté : g, c ou d
-const DEPART = "WT1|D,20,50,11,s,FFFFFF,c|H,92,50,17.5,r,FFFFFF,c|I,26,41,25,s,FFB25C,c|T,26,55,25,r,FFFFFF,c";
+// WT1|élément,taille,x,y,police ou style,couleur,côté,texte,rotation,espacement,majuscules,cadre|… ; x et y en % de l'écran, côté : g, c ou d, cadre : p plein, o contour
+const DEPART = "WT1|B,18,91.5,9.5,r,FFFFFF,d|I,42,8.5,14,p,FFFFFF,g|T,48,22.5,14,r,FFFFFF,g|H,50,91.5,14,r,FFFFFF,d|C,18,8.5,18.5,r,FFFFFF,g|D,18,91.5,18.5,r,FFFFFF,d";
 const POLICES = { av: "AvenirNext-Bold", fu: "Futura-Medium", di: "Didot-Bold", ba: "Baskerville-SemiBold", ty: "AmericanTypewriter-Bold", co: "Copperplate-Bold", ch: "Chalkduster", ma: "MarkerFelt-Wide", no: "Noteworthy-Bold", sn: "SnellRoundhand-Bold", br: "BradleyHandITCTT-Bold", dc: "DINCondensed-Bold", he: "HelveticaNeue-UltraLight", op: "Optima-Bold" };
 let planLu = "", plan = [];
 const decoder = m => { try { return decodeURIComponent(m || "").slice(0, 60); } catch (e) { return ""; } };
@@ -382,9 +270,9 @@ function lirePlan() {
   planLu = brut; plan = [];
   const [tete, ...reste] = brut.split("|");
   if (tete === "WT1") for (const e of reste.slice(0, 40)) {
-    const [q, taille, x, y, f, c, cote, mot] = e.split(","), n = [taille, x, y].map(Number);
-    if (!/^[HhmDJNMITCBPRKLZQXFGVAO]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
-    plan.push({ q, taille: Math.min(400, Math.max(6, n[0])), x: Math.min(120, Math.max(-20, n[1])), y: Math.min(120, Math.max(-20, n[2])), f, c: parseInt(c, 16), cote: cote === "g" ? 0 : cote === "d" ? 2 : 1, mot: decoder(mot) });
+    const [q, taille, x, y, f, c, cote, mot, rot, esp, maj, cadre] = e.split(","), n = [taille, x, y].map(Number);
+    if (!/^[HhmDJNMITCBPRKLZQXFGVAOSEWYU]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
+    plan.push({ q, taille: Math.min(400, Math.max(6, n[0])), x: Math.min(120, Math.max(-20, n[1])), y: Math.min(120, Math.max(-20, n[2])), f, c: parseInt(c, 16), cote: cote === "g" ? 0 : cote === "d" ? 2 : 1, mot: decoder(mot), rot: Math.min(180, Math.max(-180, Number(rot) || 0)), esp: Math.min(100, Math.max(0, Number(esp) || 0)), maj: maj === "1", cadre: cadre === "p" || cadre === "o" ? cadre : "" });
   }
   if (!plan.length) noter("code de mise en page illisible : refaites-le avec l'éditeur");
   return plan;
@@ -401,7 +289,8 @@ const EMOJIS = ["☀️", "🌙", "⛅️", "☁️", "🌫️", "🌧️", "❄
 const SIGNES = { ha: "heart", st: "star", sp: "sparkles", fl: "flame", dr: "drop", um: "umbrella", lo: "location", ca: "calendar", cl: "clock", be: "bell", mu: "music.note", le: "leaf" };
 const LUNES = ["new.moon", "waxing.crescent", "first.quarter", "waxing.gibbous", "full.moon", "waning.gibbous", "last.quarter", "waning.crescent"];
 // la phase de la lune, comptée depuis la nouvelle lune du 6 janvier 2000
-const lune = () => "moonphase." + LUNES[Math.round(((Date.now() - 947182440000) / 2551442877 % 1) * 8) % 8];
+const age = () => (Date.now() - 947182440000) / 2551442877 % 1;
+const lune = () => "moonphase." + LUNES[Math.round(age() * 8) % 8];
 // Le nom du symbole à dessiner, ou "" pour ne rien montrer
 function signe(e, t) {
   if (e.q === "I") return e.f === "t" ? t[0].replace(/\.fill$/, "") : t[0];
@@ -411,66 +300,134 @@ function signe(e, t) {
   if (e.q === "Z") return lune();
   return (SIGNES[e.f] || "heart") + (/^(calendar|music\.note|sparkles)$/.test(SIGNES[e.f]) ? "" : ".fill");
 }
-function boite(bloc, x, y, l, h, couleur, rond) {
+// Une vue vide, son point d'ancrage en [e.x, e.y] : la rotation tourne autour de lui
+function poser(bloc, e, v, l, h, largeur) {
+  const a = e.rot * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), d = l * (1 - e.cote) / 2, cx = e.x / 100 * largeur + d * c, cy = e.y / 100 * H + d * n;
+  v.setFrame_([cx - l / 2, cy - h / 2, l, h]);
+  if (e.rot) v.setTransform_([c, n, -n, c, 0, 0]);
+  bloc.addSubview_(v);
+  return v;
+}
+const vide = (bloc, e, l, h, largeur) => poser(bloc, e, cls("UIView").alloc().init(), l, h, largeur);
+function boite(vue, x, y, l, h, couleur, rond) {
   const v = cls("UIView").alloc().init();
   v.setFrame_([x, y, l, h]);
   if (couleur) v.setBackgroundColor_(couleur);
   if (rond) v.layer().setCornerRadius_(rond);
-  bloc.addSubview_(v);
+  vue.addSubview_(v);
   return v;
 }
-function arc(v, c, rayon, part, epais, couleur) {
-  const a = cls("CAShapeLayer").layer(), p = cls("UIBezierPath").bezierPathWithArcCenter_radius_startAngle_endAngle_clockwise_([c, c], rayon, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part, true);
-  a.setFrame_([0, 0, c * 2, c * 2]); a.setContentsScale_(3); a.setPath_(p.CGPath()); a.setFillColor_(null); a.setStrokeColor_(couleur.CGColor()); a.setLineWidth_(epais); a.setLineCap_("round");
-  v.layer().addSublayer_(a);
+// de l'angle a à l'angle b, en degrés, 0 en haut
+function arc(vue, c, rayon, a, b, epais, couleur) {
+  const r = d => (d - 90) * Math.PI / 180;
+  trait(vue, cls("UIBezierPath").bezierPathWithArcCenter_radius_startAngle_endAngle_clockwise_([c, c], rayon, r(a), r(b), true), [0, 0, c * 2, c * 2], couleur, epais);
 }
-// La batterie dessinée : p pile, v pile colorée, a anneau, w anneau coloré, g jauge
-const largeurPile = e => e.taille * (e.f === "a" || e.f === "w" ? 1 : e.f === "g" ? 4.1 : 2.1);
-function pile(bloc, e, t, x, y) {
-  const n = Math.min(100, t[9]), h = e.taille, charge = t[7] >= 0, couleur = e.f === "v" || e.f === "w" ? (charge || n > 50 ? 0x30d158 : n > 20 ? 0xff9f0a : 0xff453a) : e.c;
-  if (e.f === "a" || e.f === "w") {
-    const v = boite(bloc, x, y, h, h);
-    arc(v, h / 2, h * 0.43, 1, h * 0.12, teinte(0.25, e.c));
-    if (n > 0) arc(v, h / 2, h * 0.43, n / 100, h * 0.12, teinte(1, couleur));
-  } else if (e.f === "g") {
-    for (let i = 0; i < 10; i++) boite(bloc, x + i * h * 0.42, y, h * 0.3, h, teinte(i < Math.round(n / 10) ? 1 : 0.28, i < Math.round(n / 10) ? couleur : e.c), h * 0.13);
-  } else {
-    const c = boite(bloc, x, y, h * 1.9, h, null, h * 0.3).layer(), b = h * 0.08, l = h * 1.9 - b * 4;
-    c.setBorderWidth_(b); c.setBorderColor_(teinte(0.6, e.c).CGColor());
-    boite(bloc, x + h * 1.96, y + h * 0.32, h * 0.1, h * 0.36, teinte(0.6, e.c), h * 0.05);
-    if (n > 0) boite(bloc, x + b * 2, y + b * 2, Math.max(h * 0.12, l * n / 100), h - b * 4, teinte(1, couleur), h * 0.16);
+// La batterie dessinée : p pile, v pile colorée, a anneau, w anneau coloré, g jauge, c compteur
+const largeurPile = e => e.taille * (/[awc]/.test(e.f) ? 1 : e.f === "g" ? 4.1 : 2.1);
+function pile(vue, e, t) {
+  const n = Math.min(100, t[9]), h = e.taille, charge = t[7] >= 0, rond = /[awc]/.test(e.f), couleur = e.f === "v" || e.f === "w" ? (charge || n > 50 ? 0x30d158 : n > 20 ? 0xff9f0a : 0xff453a) : e.c;
+  if (e.f === "c") {
+    arc(vue, h / 2, h * 0.43, -120, 120, h * 0.12, teinte(0.25, e.c));
+    if (n > 0) arc(vue, h / 2, h * 0.43, -120, -120 + 2.4 * n, h * 0.12, teinte(1, e.c));
+    boite(vue, h * 0.39, h * 0.31, h * 0.22, h * 0.31, teinte(1, e.c), h * 0.05);
+    const v = cls("UILabel").alloc().init();
+    v.setText_(String(n)); v.setFont_(policeLibre("s", h * 0.24)); v.setTextColor_(teinte(1, e.c)); v.setTextAlignment_(1);
+    v.setFrame_([0, h * 0.7, h, h * 0.3]);
+    vue.addSubview_(v);
+    return;
   }
-  if (charge && e.f !== "g") symbole(bloc, "bolt.fill", x + (e.f === "a" || e.f === "w" ? h / 2 : h * 0.95) - h * 0.28, y + h * 0.22, h * 0.56, teinte(1, 0xffffff), false);
+  if (rond) {
+    arc(vue, h / 2, h * 0.43, 0, 360, h * 0.12, teinte(0.25, e.c));
+    if (n > 0) arc(vue, h / 2, h * 0.43, 0, 3.6 * n, h * 0.12, teinte(1, couleur));
+  } else if (e.f === "g") {
+    for (let i = 0; i < 10; i++) boite(vue, i * h * 0.42, 0, h * 0.3, h, teinte(i < Math.round(n / 10) ? 1 : 0.28, e.c), h * 0.13);
+  } else {
+    const c = boite(vue, 0, 0, h * 1.9, h, null, h * 0.3).layer(), b = h * 0.08, l = h * 1.9 - b * 4;
+    c.setBorderWidth_(b); c.setBorderColor_(teinte(0.6, e.c).CGColor());
+    boite(vue, h * 1.96, h * 0.32, h * 0.1, h * 0.36, teinte(0.6, e.c), h * 0.05);
+    if (n > 0) boite(vue, b * 2, b * 2, Math.max(h * 0.12, l * n / 100), h - b * 4, teinte(1, couleur), h * 0.16);
+  }
+  if (charge && e.f !== "g") symbole(vue, "bolt.fill", (rond ? h / 2 : h * 0.95) - h * 0.28, h * 0.22, h * 0.56, teinte(1, 0xffffff), false);
 }
-function symbole(bloc, nom, x, y, cote, couleur, multi) {
+// La lune en grand : un disque sombre, quelques mers, et la partie éclairée
+function grandeLune(vue, e) {
+  const d = e.taille, r = d / 2, p = age(), k = Math.cos(p * 2 * Math.PI), cote = p < 0.5 ? 1 : -1, n = 20, chemin = cls("UIBezierPath").bezierPath();
+  boite(vue, 0, 0, d, d, teinte(0.2, e.c), r);
+  for (let i = 0; i <= n; i++) { const a = Math.PI * i / n, q = [r + cote * r * Math.sin(a), r - r * Math.cos(a)]; if (i) chemin.addLineToPoint_(q); else chemin.moveToPoint_(q); }
+  for (let i = n; i >= 0; i--) { const a = Math.PI * i / n; chemin.addLineToPoint_([r + cote * r * k * Math.sin(a), r - r * Math.cos(a)]); }
+  trait(vue, chemin, [0, 0, d, d], teinte(0.95, e.c), 0, true);
+  // au-dessus du calque : des vues, donc ajoutées dans une vue de plus
+  for (const [x, y, q] of [[0.3, 0.3, 0.24], [0.52, 0.24, 0.14], [0.24, 0.56, 0.17], [0.62, 0.52, 0.2], [0.44, 0.74, 0.12]]) boite(vue, d * (x - q / 2), d * (y - q / 2), d * q, d * q, teinte(0.13, 0), d * q / 2);
+}
+// t trait, f flèche, r rond plein, a rond vide ; la taille est leur longueur
+function forme(bloc, e, largeur) {
+  const l = e.taille, c = teinte(1, e.c);
+  if (e.f === "r" || e.f === "a") {
+    const v = vide(bloc, e, l, l, largeur), q = v.layer();
+    q.setCornerRadius_(l / 2);
+    if (e.f === "r") v.setBackgroundColor_(c); else { q.setBorderWidth_(Math.max(1.5, l * 0.045)); q.setBorderColor_(c.CGColor()); }
+    return;
+  }
+  const v = vide(bloc, e, l, 12, largeur), p = cls("UIBezierPath").bezierPath();
+  p.moveToPoint_([1, 6]); p.addLineToPoint_([l - 1, 6]);
+  if (e.f === "f") { p.moveToPoint_([l - 6, 1]); p.addLineToPoint_([l - 1, 6]); p.addLineToPoint_([l - 6, 11]); }
+  trait(v, p, [0, 0, l, 12], c, e.f === "f" ? 1.4 : 2);
+}
+function symbole(vue, nom, x, y, cote, couleur, multi) {
   const v = cls("UIImageView").alloc().init();
   v.setContentMode_(1);
   v.setImage_(cls("UIImage").systemImageNamed_(nom));
   v.setTintColor_(couleur);
   if (multi) try { v.setPreferredSymbolConfiguration_(cls("UIImageSymbolConfiguration").configurationPreferringMulticolor()); } catch (e) { noter("couleurs d'Apple : " + e); }
   v.setFrame_([x, y, cote, cote]);
-  bloc.addSubview_(v);
+  vue.addSubview_(v);
 }
-function libre(bloc, t, largeur) {
-  const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":");
-  const textes = { H: t[4], h, m, D: t[5], J: jour, N: date, M: mois, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14] };
-  for (const e of lirePlan()) {
-    const x = e.x / 100 * largeur, y = e.y / 100 * H;
-    if (e.q === "P") { if (t[9] >= 0) { const l = largeurPile(e); pile(bloc, e, t, x - l * e.cote / 2, y - e.taille / 2); } continue; }
+function ecrire(bloc, e, texte, f, largeur) {
+  // la police Gonflée n'a que des chiffres
+  if (f === "g" && /^[\d:]+$/.test(texte)) {
+    const u = e.taille / 90, pas = c => (c === ":" ? 30 : 60) * u, v = vide(bloc, e, [...texte].reduce((a, c) => a + pas(c), 0), e.taille, largeur), c = teinte(1, e.c);
+    let x = 0;
+    for (const n of texte) {
+      if (n === ":") for (const y of [0.32, 0.68]) boite(v, x + 4 * u, (90 * y - 11) * u, 22 * u, 22 * u, c, 11 * u); else chiffre(v, Number(n), x, u, c);
+      x += pas(n);
+    }
+    return;
+  }
+  const v = cls("UILabel").alloc().init();
+  let ecrit = false;
+  if (e.esp) try { v.setAttributedText_(cls("NSAttributedString").alloc().call("initWithString:attributes:", texte, { NSKern: e.taille * e.esp / 100 })); ecrit = true; } catch (x) { noter("espacement : " + x); }
+  if (!ecrit) v.setText_(texte);
+  if (texte.includes("\n")) v.setNumberOfLines_(0);
+  v.setFont_(policeLibre(f, e.taille)); v.setTextColor_(teinte(1, e.cadre === "p" ? (sombre(e.c) ? 0xffffff : ENCRE) : e.c)); v.setTextAlignment_(e.cadre ? 1 : e.cote);
+  const n = v.intrinsicContentSize(), lignes = texte.split("\n").length;
+  let l = Math.ceil(n[0]) + 4, h = Math.ceil(Math.max(n[1], e.taille * 1.3 * lignes));
+  if (e.cadre) {
+    l = Math.ceil(n[0] + e.taille * 0.83); h = e.taille * (1.47 + 1.3 * (lignes - 1));
+    const q = v.layer();
+    q.setCornerRadius_(e.taille * 0.46);
+    if (e.cadre === "p") v.setBackgroundColor_(teinte(1, e.c)); else { q.setBorderWidth_(Math.max(1, e.taille * 0.08)); q.setBorderColor_(teinte(1, e.c).CGColor()); }
+    v.setClipsToBounds_(true);
+  }
+  poser(bloc, e, v, l, h, largeur);
+}
+function remplir(bloc, t, largeur) {
+  vider(bloc);
+  const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":"), [auj, eau, bat, charge] = mots();
+  const textes = { H: t[4], h, m, D: t[5], S: t[6], J: jour, N: date, M: mois, E: auj, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14],
+    W: t[1] ? t[2] + ", " + t[1] + (t[13] ? "\n" + eau + " " + t[13] : "") : "", Y: t[9] >= 0 ? bat + " " + t[3].replace(/^\S*⚡\S*\s*/, "") + (t[7] >= 0 ? "\n" + charge : "") : "" };
+  for (const e of lirePlan()) try {
+    if (e.q === "P") { if (t[9] >= 0) pile(vide(bloc, e, largeurPile(e), e.taille, largeur), e, t); continue; }
+    if (e.q === "U") { forme(bloc, e, largeur); continue; }
+    if (e.q === "Z" && e.f === "d") { grandeLune(vide(bloc, e, e.taille, e.taille, largeur), e); continue; }
     const emoji = e.q === "I" && e.f === "j";
     if (/[IRLKZQ]/.test(e.q) && !emoji) {
       const nom = signe(e, t), l = e.taille * 1.2;
-      if (nom) symbole(bloc, nom, x - l * e.cote / 2, y - l / 2, l, teinte(1, e.c), e.q === "I" && e.f === "k");
+      if (nom) symbole(vide(bloc, e, l, l, largeur), nom, 0, 0, l, teinte(1, e.c), e.q === "I" && e.f === "k");
       continue;
     }
     const texte = emoji ? EMOJIS[SYMBOLES.indexOf(t[0])] : e.q === "X" ? e.mot : textes[e.q];
-    if (!texte) continue;
-    const v = cls("UILabel").alloc().init();
-    v.setText_(texte); v.setFont_(policeLibre(emoji ? "s" : e.f, e.taille)); v.setTextColor_(teinte(1, e.c)); v.setTextAlignment_(e.cote);
-    const n = v.intrinsicContentSize(), l = Math.ceil(n[0]) + 4, haut = Math.ceil(Math.max(n[1], e.taille * 1.3));
-    v.setFrame_([x - l * e.cote / 2, y - haut / 2, l, haut]);
-    bloc.addSubview_(v);
-  }
+    if (texte) ecrire(bloc, e, e.maj ? texte.toUpperCase() : texte, emoji ? "s" : e.f, largeur);
+  } catch (x) { noter("élément " + e.q + " : " + x); }
 }
 function masquer(hote, oui) {
   for (const v of hote.subviews()) {
@@ -483,8 +440,7 @@ function afficher(hote, t, refaire) {
   const neuf = !bloc;
   if (neuf) { bloc = creerBloc(); hote.addSubview_(bloc); }
   const parent = hote.superview(), cadre = hote.frame(), largeur = parent ? parent.bounds()[2] : hote.bounds()[2];
-  const f = hote.window(), encoche = Math.max(20, f ? f.safeAreaInsets()[0] : 47), marge = nombre("marge");
-  const voulu = style() === 3 ? [parent ? -cadre[0] : 0, -cadre[1], largeur, H] : [marge - (parent ? cadre[0] : 0), Math.max(0, encoche + 24 - cadre[1]) + nombre("haut"), Math.max(200, largeur - 2 * marge), hauteurBloc()];
+  const voulu = [parent ? -cadre[0] : 0, -cadre[1], largeur, H];      // tout l'écran
   const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);
   if (bouge) bloc.setFrame_(voulu);
   if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);
@@ -512,10 +468,10 @@ function accueil(t, refaire) {
       if (!premiere || !(partout || l.isEqual_(premiere))) { if (bloc) bloc.removeFromSuperview(); continue; }
       const neuf = !bloc;
       if (neuf) { bloc = creerBloc(); l.insertSubview_atIndex_(bloc, 0); }
-      const marge = nombre("marge"), largeur = l.bounds()[2], vu = l.call("convertRect:toView:", l.bounds(), null);
+      const largeur = l.bounds()[2], vu = l.call("convertRect:toView:", l.bounds(), null);
       // pendant un zoom d'iOS (app ouverte, sélecteur), la page n'est pas à sa taille : on garde la dernière bonne mesure
       if (Math.abs(vu[2] - largeur) < 1 && vu[1] >= 0 && vu[1] < 200) hautPage = vu[1];
-      const voulu = style() === 3 ? [(largeur - W) / 2, -hautPage, W, H] : [marge, 67 - hautPage + nombre("hautAccueil"), Math.max(200, largeur - 2 * marge), hauteurBloc()];
+      const voulu = [(largeur - W) / 2, -hautPage, W, H];
       const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);
       if (bouge) bloc.setFrame_(voulu);
       if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);
@@ -544,7 +500,7 @@ function scene() {
 }
 function fermerApercu() { if (carte) { carte.setHidden_(true); carte = null; } }
 function apercu() {
-  const U = cls("UIColor"), haut = hauteurBloc(), e = Math.min((W - 24) / W, 280 / haut), h = Math.round(haut * e + 52);
+  const U = cls("UIColor"), haut = H, e = 300 / haut, h = Math.round(haut * e + 52);
   if (!carte) {
     const s = scene();
     if (!s) return;
@@ -565,7 +521,7 @@ function apercu() {
     carte.addSubview_(creerBloc());
   }
   carte.setFrame_([12, H - 104 - h, W - 24, h]);
-  const b = carte.viewWithTag_(TAG), m = nombre("marge"), l = style() === 3 ? W : Math.max(200, W - 2 * m);
+  const b = carte.viewWithTag_(TAG), l = W;
   b.setTransform_([1, 0, 0, 1, 0, 0]);
   b.setFrame_([0, 0, l, haut]);
   remplir(b, lignes(true), l);

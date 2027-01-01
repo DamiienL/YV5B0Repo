@@ -45,7 +45,7 @@
  },
  "com.yv5b0.weatherlock": {
   "section": "Écran verrouillé",
-  "description": "La météo, l'heure, la date et la batterie sur l'écran verrouillé, l'écran d'accueil ou les deux. Trois styles prêts à l'emploi, ou Custom : placez chaque élément au doigt avec l'éditeur, en choisissant sa taille, sa police et sa couleur. 17 langues.",
+  "description": "L'heure, la date, la météo, la batterie, la lune et vos textes, placés où vous voulez sur l'écran verrouillé et l'accueil. Créez votre mise en page au doigt avec l'éditeur, puis collez son code. 17 langues.",
   "lien": [
    "weathertime/",
    "Ouvrir l'éditeur"

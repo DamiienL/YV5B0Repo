@@ -1,23 +1,11 @@
 {
  "id": "com.yv5b0.weatherlock",
  "name": "WeatherTime",
- "version": "1.5",
+ "version": "2.0",
  "author": "YV5B0",
  "section": "Lock Screen",
- "description": "Weather, time, date and battery on the Lock Screen, the Home Screen or both, in 17 languages. Styles: Classic, Lines, Big, or Custom: place every item, size, font and color yourself with the online editor.",
+ "description": "Time, date, weather, battery, moon and your own text, wherever you want on the Lock Screen and the Home Screen. Design your layout with the online editor, then paste its code. 17 languages.",
  "prefs": [
-  {
-   "key": "style",
-   "title": "Style",
-   "kind": "choice",
-   "default": "Classic",
-   "options": [
-    "Classic",
-    "Lines",
-    "Big",
-    "Custom"
-   ]
-  },
   {
    "key": "editeur",
    "title": "Open the layout editor (tap the switch)",
@@ -26,7 +14,13 @@
   },
   {
    "key": "plan",
-   "title": "Layout code (Custom)",
+   "title": "Layout code",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "ville",
+   "title": "City",
    "kind": "text",
    "default": ""
   },
@@ -50,18 +44,6 @@
     "First page",
     "All pages"
    ]
-  },
-  {
-   "key": "voirMeteo",
-   "title": "Show the weather",
-   "kind": "switch",
-   "default": true
-  },
-  {
-   "key": "ville",
-   "title": "City",
-   "kind": "text",
-   "default": ""
   },
   {
    "key": "unite",
@@ -101,81 +83,6 @@
    ]
   },
   {
-   "key": "inverser",
-   "title": "Weather on the right (Classic)",
-   "kind": "switch",
-   "default": false
-  },
-  {
-   "key": "voirBatterie",
-   "title": "Show the battery",
-   "kind": "switch",
-   "default": true
-  },
-  {
-   "key": "ronde",
-   "title": "Rounded font (Classic)",
-   "kind": "switch",
-   "default": true
-  },
-  {
-   "key": "tailleGrand",
-   "title": "Time size",
-   "kind": "slider",
-   "default": 50,
-   "min": 30,
-   "max": 70,
-   "step": 1
-  },
-  {
-   "key": "taillePetit",
-   "title": "Text size",
-   "kind": "slider",
-   "default": 18,
-   "min": 12,
-   "max": 26,
-   "step": 1
-  },
-  {
-   "key": "haut",
-   "title": "Lock Screen offset",
-   "kind": "slider",
-   "default": 0,
-   "min": -40,
-   "max": 300,
-   "step": 1
-  },
-  {
-   "key": "hautAccueil",
-   "title": "Home Screen offset",
-   "kind": "slider",
-   "default": 0,
-   "min": -20,
-   "max": 640,
-   "step": 5
-  },
-  {
-   "key": "marge",
-   "title": "Side margin",
-   "kind": "slider",
-   "default": 36,
-   "min": 8,
-   "max": 70,
-   "step": 1
-  },
-  {
-   "key": "couleur",
-   "title": "Color (like #FFFFFF)",
-   "kind": "text",
-   "default": "#FFFFFF"
-  },
-  {
-   "key": "accent",
-   "title": "Accent color (Lines, Big)",
-   "kind": "text",
-   "default": "#FFB25C"
-  },
-  {
    "key": "apercu",
    "title": "Live preview",
    "kind": "switch",
@@ -183,7 +90,7 @@
   },
   {
    "kind": "note",
-   "title": "Custom style: 1. Tap “Open the layout editor”. 2. Place your items and tap Copy. 3. Come back, set Style to Custom and paste the code in “Layout code”. Editor: damiienl.github.io/YV5B0Repo/weathertime\n\nLines shows the battery while charging and the flashlight while it is on. On the Home Screen it sits under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
+   "title": "1. Write your city. 2. Tap “Open the layout editor”. 3. Place your items and tap Copy. 4. Come back and paste the code in “Layout code”. Editor: damiienl.github.io/YV5B0Repo/weathertime\n\nOn the Home Screen it sits under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
   },
   {
    "kind": "note",
