@@ -80,8 +80,65 @@ function ranger(c) {
   if (vue) { vue.setNeedsLayout(); vue.layoutIfNeeded(); }
 }
 
+// ======== le sélecteur d'apps (repris de CloseMultitâche) ========
+const CARTE = "SBFluidSwitcherItemContainer", LARGE = Math.min(device.width, device.height), HAUT = Math.max(device.width, device.height);
+let cartes = [], vus = 0;
+let chef = null;
+function selecteur() {
+  if (chef) return chef;
+  for (const nom of ["SBMainSwitcherControllerCoordinator", "SBMainSwitcherViewController"]) {
+    const c = cls(nom);
+    if (!c) continue;
+    // « IfExists » d'abord : l'autre peut lancer une longue préparation
+    for (const s of ["sharedInstanceIfExists", "sharedInstance"]) if (connait(c, s)) { chef = c.call(s); if (chef) return chef; break; }
+  }
+  return null;
+}
+// Ce que dit iOS : true, false, ou null s'il ne répond pas à cette question
+function annonce() {
+  const s = selecteur();
+  for (const q of ["isAnySwitcherVisible", "isMainSwitcherVisible", "isSwitcherVisible"]) if (connait(s, q)) return !!s.call(q);
+  return null;
+}
+// Ce que montrent les cartes : une app ouverte remplit l'écran, une carte du sélecteur est plus petite
+function pageDe(carte) {
+  let etage = [carte];
+  for (let i = 0; i < 3; i++) {
+    const suite = [];
+    for (const v of etage) for (const e of v.subviews()) { if (/PageView/.test(String(e))) return e; suite.push(e); }
+    etage = suite.slice(0, 12);
+  }
+  return carte;
+}
+function regard() {
+  cartes = cartes.filter(c => !!c.vue.window());
+  if (!cartes.length) return null;
+  for (const c of cartes.slice(-5)) {
+    if (!c.page) c.page = pageDe(c.vue);
+    const b = c.page.bounds(), r = c.page.convertRect_toView_(b, null), large = Math.min(r[2], r[3]), part = large / LARGE;
+    if (!(part > 0.25 && part < 0.96)) continue;
+    if (r[0] + r[2] < 20 || r[0] > HAUT || r[1] + r[3] < 20 || r[1] > HAUT) continue;
+    let v = c.vue, montre = true;
+    for (let i = 0; v && i < 12 && montre; i++, v = v.superview()) if (v.isHidden() || v.alpha() < 0.05) montre = false;
+    if (montre) return true;
+  }
+  return false;
+}
+function ouvert() {
+  const a = annonce();
+  if (a === false) return false;
+  const r = regard();
+  if (a && r === false) noter("iOS dit ouvert, les cartes disent non");
+  return a === null ? r === true : r !== false;
+}
+function retenir(vue) { if (!cartes.some(c => c.vue.isEqual_(vue))) cartes.push({ vue, page: null }); if (cartes.length > 40) cartes.shift(); }
+function guetterCartes() {
+  for (const v of views(CARTE)) retenir(v);
+  if (!hook(CARTE, "didMoveToWindow", (vue, orig) => { const x = orig(); after(0, () => { try { if (actif && vue.window()) retenir(vue); } catch (e) { noter("carte : " + e); } }); return x; })) noter("cartes du sélecteur introuvables");
+}
+
 // ======== hauteur, et page Bibliothèque d'apps ========
-// À l'accueil le dock est un peu relevé, pour laisser la place de la barre du bas. Il s'efface sur la page Bibliothèque.
+// À l'accueil le dock est un peu relevé, pour laisser la place de la barre du bas. Il s'efface sur la page Bibliothèque et dans le sélecteur d'apps.
 // Quand une app est ouverte, iOS le place et le cache lui-même : on ne change rien.
 const HAUSSE = 14, W = Math.min(device.width, device.height);
 let page = null, tour = 0, hausse = 0, alpha = 1, dedans = false;
@@ -128,11 +185,14 @@ function mettre(y, a, duree) {
 }
 function suivre() {
   tour++;
-  if (!pose || !pose.controleur || !actif || (dedans && tour % 3)) return;
+  if (!pose || !pose.controleur || !actif || (dedans && !vus && tour % 2)) return;
   try {
+    vus = ouvert() ? vus + 1 : 0;
+    if (vus >= 3) { noter("sélecteur d'apps ouvert, dock caché"); mettre(hausse, 0, 0.15); return; }      // pas pendant un simple retour à l'accueil
     dedans = appOuverte();
     if (dedans) { mettre(0, 1, 0.2); return; }
     const p = part();
+    if (p > 0.9) noter("page Bibliothèque affichée, dock caché");
     mettre(HAUSSE, p > 0.9 ? 0 : p < 0.1 ? 1 : Math.max(0, 1 - p * 1.4), 0.15);
   } catch (x) { page = null; noter("suivi : " + x); }
 }
@@ -176,4 +236,5 @@ function retirer() {
 function essayer() { try { poser(); } catch (x) { log("iPad Dock : " + x); } }
 onSwitch(etat => { actif = etat; avertis = {}; if (etat) essayer(); else { retirer(); log("iPad Dock : dock d'origine remis"); } });
 every(0.15, suivre);
+after(3, () => { try { guetterCartes(); } catch (x) { noter("sélecteur : " + x); } });
 after(4, essayer);                                                   // laisse l'injection se terminer

@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.ipaddock",
  "name": "iPad Dock",
- "version": "1.5",
+ "version": "1.6",
  "author": "kolbicz, Banana ; jinsb : YV5B0",
  "section": "Dock",
  "description": "Le dock de l'iPad sur votre iPhone, avec les apps récentes. Bibliothèque d'apps désactivée dans le dock : elle ne fonctionne pas. Adapté de Cyanide-terminus. / The iPad Dock on your iPhone, with recent apps. App Library disabled in the Dock: it does not work. Adapted from Cyanide-terminus.",
