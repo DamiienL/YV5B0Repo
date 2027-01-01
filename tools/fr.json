@@ -37,7 +37,7 @@
  },
  "com.yv5b0.labelbadge": {
   "section": "Écran d'accueil",
-  "description": "Remplace les badges par une étiquette de couleur sous l'icône (« 3 messages », « 1 appel »), ou par une petite barre de couleur sans aucun nom. Inspiré de CozyBadges (NoisyFlake)."
+  "description": "Remplace les badges par une étiquette de couleur sous l'icône (« 3 messages », « 1 appel »), ou par une petite barre ou un simple point de couleur, sans aucun nom. Inspiré de CozyBadges (NoisyFlake)."
  },
  "com.yv5b0.minibar": {
   "section": "Barre d'accueil",

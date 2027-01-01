@@ -1,10 +1,10 @@
 {
  "id": "com.yv5b0.labelbadge",
  "name": "LabelBadge",
- "version": "1.2",
+ "version": "1.3",
  "author": "YV5B0",
  "section": "Home Screen",
- "description": "Replaces badges with a colored label under the icon, like “3 messages”, or with a small bar and no names. Inspired by CozyBadges (NoisyFlake).",
+ "description": "Replaces badges with a colored label under the icon, like “3 messages”, or with a small bar or a single dot and no names. Inspired by CozyBadges (NoisyFlake).",
  "prefs": [
   {
    "key": "style",
@@ -13,7 +13,8 @@
    "default": "Label",
    "options": [
     "Label",
-    "Bar"
+    "Bar",
+    "Dot"
    ]
   },
   {
@@ -29,7 +30,7 @@
   },
   {
    "key": "taille",
-   "title": "Bar size (%)",
+   "title": "Bar and dot size (%)",
    "kind": "slider",
    "default": 100,
    "min": 50,
@@ -77,7 +78,7 @@
   },
   {
    "kind": "note",
-   "title": "“Bar” hides all app names and draws a small line under apps with a notification. The Dock is only for the bar."
+   "title": "“Bar” and “Dot” hide all app names and mark only apps with a notification. The Dock setting is only for these two styles."
   },
   {
    "kind": "note",
