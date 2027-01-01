@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>WEN ETA · YV5B0</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- WEN ETA, thème pour LockHTML Reborn (jinsb). Par YV5B0. Licence GPLv3. -->
+<style>html,body{margin:0;height:100%;background:#05060a;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),D=Math.min(2,devicePixelRatio||1),R=Math.random,S=Math.sin,C=Math.cos,T=Math.PI*2;let W,H,bg,b;
+const grad=(g,y0,y1,...s)=>{const r=g.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>r.addColorStop(i/(s.length-1),v));return r};
+const disc=(g,X,Y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,r,0,T);g.fill()};
+const glow=(g,X,Y,r,rgb,a)=>{const q=g.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)};
+const noise=(v,k)=>S(v*1.7+k)*.5+S(v*3.9+k*2.1)*.3+S(v*9.1+k*.7)*.12;
+let K;const F=s=>`900 ${s}px -apple-system,"Inter Display",Inter,"Helvetica Neue",sans-serif`,AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789?'.split('');
+const toile=(w,h)=>{const k=document.createElement('canvas');k.width=Math.ceil(w*D);k.height=Math.ceil(h*D);const g=k.getContext('2d');g.scale(D,D);return[k,g]};
+// une lettre en relief : des tranches empilées vers le bas à droite, puis la face
+function lettre(g,c,X,Y,s,a,p,cote,face,ombre){g.font=F(s);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const f=(k,col)=>{g.save();g.translate(X+k*.55,Y+k);g.rotate(a);g.fillStyle=col;g.fillText(c,0,0);g.restore()};if(ombre){g.shadowColor='rgba(0,0,0,.85)';g.shadowBlur=s*.16*D;g.shadowOffsetX=s*.05*D;g.shadowOffsetY=s*.08*D;f(p,cote(1));g.shadowColor='transparent'}for(let k=p;k>0;k-=.7)f(k,cote(k/p));g.save();g.translate(X,Y);g.rotate(a);g.fillStyle=face(g,s);g.fillText(c,0,0);g.restore()}
+const gris=v=>u=>`rgb(${v*(.5-.3*u)},${v*(.55-.32*u)},${v*(.72-.4*u)})`;
+function init(){b.fillStyle='#030408';b.fillRect(0,0,W,H);const N=Math.round(330*(H/W)/2.16);for(let i=0;i<N;i++){const s=W*(.13+.13*R()),v=(24+22*R())*(.55+.6*i/N);lettre(b,AZ[Math.floor(R()*AZ.length)],R()*W*1.1-W*.05,R()*H*1.06-H*.03,s,(R()-.5)*2.6,s*.16,gris(v),(g,q)=>grad(g,-q*.5,q*.5,`rgb(${v*1.15},${v*1.22},${v*1.5})`,`rgb(${v*.7},${v*.75},${v*.98})`),1)}
+const o=toile(W,H),base=(g,c,X,Y,s,a,p)=>lettre(g,c,X,Y,s,a,p,gris(44),(g,q)=>grad(g,-q*.5,q*.5,'#343a4b','#1d212d'),1);
+K=[['W',.215,.475,-.07,0],['E',.535,.462,.06,0],['N',.81,.48,-.04,0],['E',.2,.665,.07,1],['T',.49,.678,-.06,1],['A',.79,.662,.05,1]].map(([c,X,Y,a,m])=>{X*=W;Y*=H;const s=W*(c=='W'?.33:.37),p=s*.15,w=W*1.05,t=m?['255,60,150','255,190,225','120,8,60']:['30,205,255','205,246,255','0,62,120'];base(b,c,X,Y,s,a,p);return{c,X,Y,s,a,p,w,t}});o[1].drawImage(bg,0,0,W,H);
+K=K.map(({c,X,Y,s,a,p,w,t})=>{
+// la lettre allumée
+const[on,g]=toile(w,w);g.translate(w/2-X,w/2-Y);lettre(g,c,X,Y,s,a,p,u=>`rgb(${t[2].split(',').map((q,i)=>q*u+t[0].split(',')[i]*.75*(1-u))})`,(g,q)=>grad(g,-q*.5,q*.5,`rgb(${t[1]})`,`rgb(${t[0]})`),0);
+// le tas de lettres, éclairé par elle
+const[li,h]=toile(w,w);h.translate(w/2-X,w/2-Y);h.filter='none';h.drawImage(o[0],0,0,W,H);h.globalCompositeOperation='lighter';for(let i=0;i<2;i++)h.drawImage(o[0],0,0,W,H);h.globalCompositeOperation='multiply';h.fillStyle=`rgb(${t[0]})`;h.fillRect(X-w/2,Y-w/2,w,w);h.globalCompositeOperation='destination-in';const q=h.createRadialGradient(X,Y,s*.1,X,Y,w/2);q.addColorStop(0,'#000');q.addColorStop(.45,'rgba(0,0,0,.42)');q.addColorStop(1,'rgba(0,0,0,0)');h.fillStyle=q;h.fillRect(X-w/2,Y-w/2,w,w);return{X,Y,w,s,on,li,rgb:t[0]}});
+b.fillStyle=grad(b,0,H,'rgba(3,4,8,.7)','rgba(3,4,8,.45)','rgba(3,4,8,0)','rgba(3,4,8,0)','rgba(3,4,8,.35)');b.fillRect(0,0,W,H)}
+// W-E-N puis E-T-A s'allument une à une, restent, puis s'éteignent ensemble
+function draw(t){const q=t%14,e=K.map((l,i)=>{const d=1+i*.65+(i>2?.5:0),u=Math.min(1,Math.max(0,(q-d)/.55)),v=Math.min(1,Math.max(0,(12.8-q)/1.3));return u*u*(3-2*u)*v*v*(3-2*v)*(.93+.07*S(t*1.7+i))});
+x.globalCompositeOperation='lighter';K.forEach((l,i)=>{if(e[i]<.01)return;x.globalAlpha=e[i];x.drawImage(l.li,l.X-l.w/2,l.Y-l.w/2,l.w,l.w);x.globalAlpha=1;glow(x,l.X,l.Y,l.s*1.15,l.rgb,.17*e[i])});x.globalCompositeOperation='source-over';K.forEach((l,i)=>{if(e[i]<.01)return;x.globalAlpha=e[i];x.drawImage(l.on,l.X-l.w/2,l.Y-l.w/2,l.w,l.w)});x.globalAlpha=1}
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;b=bg.getContext('2d');b.scale(D,D);init()}
+size();addEventListener('resize',size);
+// 30 images par seconde suffisent, et rien ne tourne quand la page est cachée
+let last=0;const show=t=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(bg,0,0);x.scale(D,D);draw(t/1000)};
+function loop(t){requestAnimationFrame(loop);if(document.hidden||t-last<32)return;last=t;show(t)}requestAnimationFrame(loop);
+</script></body></html>

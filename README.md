@@ -48,6 +48,6 @@ Licence GPLv3 (voir `LICENSE`), sauf pour iPad Dock (AGPL v3) et HideBar (Alaaay
 
 ## Thèmes LockHTML
 
-Dix-sept fonds animés pour LockHTML Reborn (de jxyytf) : https://damiienl.github.io/YV5B0Repo/lockhtml/
+Dix-huit fonds animés pour LockHTML Reborn (de jxyytf) : https://damiienl.github.io/YV5B0Repo/lockhtml/
 
 LS0 est un thème de Toqozz (https://github.com/Toqozz/LockHTML-Themes), réécrit et publié avec son accord.
