@@ -80,6 +80,63 @@ function ranger(c) {
   if (vue) { vue.setNeedsLayout(); vue.layoutIfNeeded(); }
 }
 
+// ======== hauteur, et page Bibliothèque d'apps ========
+// À l'accueil le dock est un peu relevé, pour laisser la place de la barre du bas. Il s'efface sur la page Bibliothèque.
+// Quand une app est ouverte, iOS le place et le cache lui-même : on ne change rien.
+const HAUSSE = 14, W = Math.min(device.width, device.height);
+let page = null, tour = 0, hausse = 0, alpha = 1, dedans = false;
+const decale = y => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, y, 0, 1];
+function appOuverte() {
+  const a = cls("UIApplication").sharedApplication();
+  const s = ["sb_frontmostApplication", "_accessibilityFrontMostApplication"].find(x => connait(a, x)), app = s ? a.call(s) : null;
+  return !!app && String(app.bundleIdentifier()) !== "com.apple.springboard";
+}
+// La vue de la page Bibliothèque : celle, large comme l'écran, qui contient ses groupes
+function trouverPage() {
+  const F = cls("SBFloatingDockWindow");
+  for (const l of views("SBIconListView")) {
+    if (!/^SBIconLocationAppLibrary/.test(String(l.iconLocation() || ""))) continue;
+    const f = l.window();
+    if (!f || (F && f.isKindOfClass_(F))) continue;
+    for (let v = l, i = 0; v && i < 16; v = v.superview(), i++) if (v.bounds()[2] >= W * 0.9) return v;
+  }
+  return null;
+}
+// Part visible de la page : 0 à l'accueil, 1 quand elle est affichée en entier
+function part() {
+  if (page && !page.window()) page = null;
+  if (!page && tour % 6 === 0) page = trouverPage();
+  if (!page) return 0;
+  for (let v = page, i = 0; v && i < 16; v = v.superview(), i++) if (v.isHidden() || v.alpha() < 0.05) return 0;
+  const b = page.bounds(), c = page.call("convertRect:toView:", b, null);
+  return Math.max(0, Math.min(1, 1 - Math.abs(c[0] + c[2] / 2 - W / 2) / W));
+}
+function support(c) {
+  const vue = lire(vueDe(c), "view"), f = lire(vue, "window"), F = cls("SBFloatingDockWindow");
+  return { calque: vue && vue.superview() ? vue.superview().layer() : null, voile: f && F && f.isKindOfClass_(F) ? f : vue };
+}
+function mettre(y, a, duree) {
+  if (y === hausse && Math.abs(a - alpha) < 0.02) return;
+  const s = support(pose.controleur), V = cls("UIView");
+  if (!s.calque || !s.voile) { noter("vue du dock introuvable"); return; }
+  hausse = y; alpha = a;
+  V.beginAnimations_context_(null, null);
+  V.setAnimationDuration_(duree);
+  s.calque.setSublayerTransform_(decale(-y));
+  s.voile.setAlpha_(a);
+  V.commitAnimations();
+}
+function suivre() {
+  tour++;
+  if (!pose || !pose.controleur || !actif || (dedans && tour % 3)) return;
+  try {
+    dedans = appOuverte();
+    if (dedans) { mettre(0, 1, 0.2); return; }
+    const p = part();
+    mettre(HAUSSE, p > 0.9 ? 0 : p < 0.1 ? 1 : Math.max(0, 1 - p * 1.4), 0.15);
+  } catch (x) { page = null; noter("suivi : " + x); }
+}
+
 // ======== poser et retirer ========
 function poser() {
   if (pose || !actif) return;
@@ -107,6 +164,7 @@ function poser() {
 function retirer() {
   const p = pose;
   if (!p) return;
+  if (p.controleur) try { mettre(0, 1, 0); } catch (x) { noter("retour : " + x); }
   pose = null;
   const essai = f => { try { f(); } catch (x) { noter("retour : " + x); } };
   essai(() => p.e.origine.setHidden_(false));                         // d'abord le dock d'origine, quoi qu'il arrive
@@ -117,4 +175,5 @@ function retirer() {
 }
 function essayer() { try { poser(); } catch (x) { log("iPad Dock : " + x); } }
 onSwitch(etat => { actif = etat; avertis = {}; if (etat) essayer(); else { retirer(); log("iPad Dock : dock d'origine remis"); } });
+every(0.15, suivre);
 after(4, essayer);                                                   // laisse l'injection se terminer
