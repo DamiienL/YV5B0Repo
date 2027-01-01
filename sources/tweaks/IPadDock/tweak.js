@@ -88,7 +88,6 @@ function bibliotheque(e, c) {
     if (!m) { noter("iOS n'a pas créé la bibliothèque du dock"); return; }
     e.contexte.setModalLibraryController_(m);
   }
-  pose.modale = m;
   const b = lire(m, "libraryViewController");
   if (b && connait(v, "configureForPresentingLibraryViewController:")) v.configureForPresentingLibraryViewController_(b);
 }
@@ -107,9 +106,8 @@ function ranger(c) {
 }
 
 // ======== la page Bibliothèque d'apps ========
-// Avec le dock d'iPad, ses groupes ne s'ouvraient plus. Tant que cette page est affichée (le dock y est caché),
-// iOS retrouve donc ses réponses d'iPhone : pas de dock flottant, pas de bibliothèque à part.
-let surPage = false, decrit = false;
+// Ses groupes peuvent ne plus s'ouvrir avec ce dock. Rien n'est changé ici : on note seulement, une fois, comment iOS les ouvre.
+let decrit = false;
 function pageVisible() {
   const F = cls("SBFloatingDockWindow"), W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
   const A = cls("UIApplication").sharedApplication(), devant = lire(A, ["sb_frontmostApplication", "_accessibilityFrontMostApplication"].find(x => connait(A, x)) || "sb_frontmostApplication");
@@ -123,14 +121,6 @@ function pageVisible() {
   }
   return false;
 }
-function pageBibliotheque(oui) {
-  if (!pose || oui === surPage) return;
-  surPage = oui;
-  for (const t of portes) t(!oui);
-  if (pose.modale) pose.e.contexte.setModalLibraryController_(oui ? null : pose.modale);
-  noter(oui ? "page Bibliothèque : réponses d'iPhone" : "page quittée : réponses d'iPad");
-  if (oui && !decrit) { decrit = true; decrire(); }
-}
 // Pour corriger la suite si besoin : ce que cette version d'iOS propose pour ouvrir un groupe
 function decrire() {
   for (const nom of ["SBLibraryViewController", "SBHLibraryViewController", "SBHLibraryCategoriesRootFolderController", "SBHLibraryPodFolderController", "SBHLibraryCategoryFolderController"]) try {
@@ -141,8 +131,8 @@ function decrire() {
   } catch (x) { noter(nom + " : " + x); }
 }
 function suivre() {
-  if (!pose || !actif) return;
-  try { pageBibliotheque(!!pref("reparer") && pageVisible()); } catch (x) { noter("page Bibliothèque : " + x); }
+  if (!pose || !actif || decrit) return;
+  try { if (pageVisible()) { decrit = true; decrire(); } } catch (x) { decrit = true; noter("page Bibliothèque : " + x); }
 }
 
 // ======== poser et retirer ========
@@ -172,7 +162,6 @@ function poser() {
 function retirer() {
   const p = pose;
   if (!p) return;
-  try { pageBibliotheque(false); } catch (x) { noter("retour : " + x); }
   pose = null;
   const essai = f => { try { f(); } catch (x) { noter("retour : " + x); } };
   essai(() => p.e.origine.setHidden_(false));                         // d'abord le dock d'origine, quoi qu'il arrive
@@ -193,5 +182,5 @@ onPrefs(() => {
   } catch (x) { noter("réglages : " + x); }
 });
 onSwitch(etat => { actif = etat; avertis = {}; if (etat) essayer(); else { retirer(); log("iPad Dock : dock d'origine remis"); } });
-every(0.3, suivre);
+every(1, suivre);
 after(4, essayer);                                                   // laisse l'injection se terminer
