@@ -126,20 +126,33 @@ function lireMeteo() {
   if (occupe || !endroit) return;
   occupe = true;
   const pour = endroit.demande;
-  telecharger("https://api.open-meteo.com/v1/forecast?latitude=" + endroit.lat.toFixed(2) + "&longitude=" + endroit.lon.toFixed(2) + "&current=temperature_2m,weather_code,is_day", r => {
+  telecharger("https://api.open-meteo.com/v1/forecast?latitude=" + endroit.lat.toFixed(2) + "&longitude=" + endroit.lon.toFixed(2) + "&timezone=auto&forecast_days=1&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset", r => {
     const c = r && r.current;
     if (!c || !Number.isFinite(Number(c.temperature_2m))) { echec("météo non reçue"); return; }
     occupe = false;
     if (pour !== ville()) { prochaine = 0; return; }                // la ville a changé entre-temps
-    meteo = { degres: Number(c.temperature_2m), code: Number(c.weather_code), jour: !!Number(c.is_day), lue: Date.now(), ville: pour };
+    meteo = { degres: Number(c.temperature_2m), code: Number(c.weather_code), jour: !!Number(c.is_day), plus: details(c, r.daily || {}), lue: Date.now(), ville: pour };
     prochaine = Date.now() + 1800000;
     noter("météo reçue");
     toutAfficher();
   });
 }
+// max, min, pluie, vent, humidité, lever et coucher ; null pour ce qui manque
+function details(c, j) {
+  const un = x => x && x.length && Number.isFinite(Number(x[0])) ? Number(x[0]) : null, nb = x => x !== undefined && x !== null && Number.isFinite(Number(x)) ? Number(x) : null;
+  const heure = x => x && /T\d\d:\d\d/.test(String(x[0])) ? String(x[0]).slice(11, 16) : null;
+  return { max: un(j.temperature_2m_max), min: un(j.temperature_2m_min), pluie: un(j.precipitation_probability_max), vent: nb(c.wind_speed_10m), eau: nb(c.relative_humidity_2m), lever: heure(j.sunrise), coucher: heure(j.sunset) };
+}
+function textesMeteo(exemple) {
+  const m = meteoValable(), d = m ? m.plus : exemple ? { max: 24, min: 15, pluie: 40, vent: 12, eau: 65, lever: "08:42", coucher: "17:05" } : null;
+  if (!d || !pref("voirMeteo")) return ["", "", "", "", ""];
+  const f = fahrenheit(), deg = x => (Math.round(f ? x * 9 / 5 + 32 : x) || 0) + "°", pc = /^(fr|es|de|ru|uk)$/.test(langue()) ? " %" : "%";
+  return [d.max === null || d.min === null ? "" : "↑" + deg(d.max) + " ↓" + deg(d.min), d.pluie === null ? "" : Math.round(d.pluie) + pc, d.vent === null ? "" : Math.round(f ? d.vent * 0.6214 : d.vent) + (f ? " mph" : " km/h"), d.eau === null ? "" : Math.round(d.eau) + pc, d.lever && d.coucher ? d.lever + " – " + d.coucher : ""];
+}
+const meteoValable = () => meteo && meteo.ville === ville() && Date.now() - meteo.lue < 21600000 ? meteo : null;
 // [symbole, température, ciel], ou des vides quand la météo manque ou date de plus de 6 heures
 function temps(exemple) {
-  let m = meteo && meteo.ville === ville() && Date.now() - meteo.lue < 21600000 ? meteo : null;
+  let m = meteoValable();
   if (!pref("voirMeteo")) return ["", "", ""];
   if (!m && exemple) m = { degres: 21, code: 1, jour: true };
   if (!m) return ["", "", ""];
@@ -148,7 +161,10 @@ function temps(exemple) {
 }
 function lignes(exemple) {
   const d = new Date(), t = [...temps(exemple), pref("voirBatterie") ? texteBatterie() : "", texteHeure(d), texteDate(d)], s = style();
-  if (s === 3) t[3] = texteBatterie();
+  if (s === 3) {
+    t[3] = texteBatterie();
+    return [...t, 3, enCharge(), lampe() ? 1 : 0, niveau(), ...textesMeteo(exemple)];
+  }
   return s ? [...t, s, s === 1 && pref("voirBatterie") ? enCharge() : -1, s === 1 && lampe() ? 1 : 0] : t;
 }
 // « Classic » (0), « Lines » (1), « Big » (2) ou « Custom » (3)
@@ -160,6 +176,7 @@ function enCharge() {
   const n = Math.round(a.batteryLevel() * 100);
   return a.batteryState() >= 2 && n >= 0 ? n : -1;
 }
+const niveau = () => Math.round(cls("UIDevice").currentDevice().batteryLevel() * 100);
 function lampe() {
   try { const c = cls("SBUIFlashlightController"), l = c ? c.sharedInstance() : null; return connait(l, "level") && Number(l.level()) > 0; }
   catch (e) { noter("lampe : " + e); return false; }
@@ -354,19 +371,20 @@ function composer(bloc, t, largeur) {
 
 // ======== style Custom ========
 // La mise en page vient d'un code fait avec l'éditeur : https://damiienl.github.io/YV5B0Repo/weathertime/
-// WT1|élément,taille,x,y,police,couleur,côté|… ; x et y en % de l'écran, côté : g, c ou d
+// WT1|élément,taille,x,y,police ou style,couleur,côté,texte|… ; x et y en % de l'écran, côté : g, c ou d
 const DEPART = "WT1|D,20,50,11,s,FFFFFF,c|H,92,50,17.5,r,FFFFFF,c|I,26,41,25,s,FFB25C,c|T,26,55,25,r,FFFFFF,c";
 const POLICES = { av: "AvenirNext-Bold", fu: "Futura-Medium", di: "Didot-Bold", ba: "Baskerville-SemiBold", ty: "AmericanTypewriter-Bold", co: "Copperplate-Bold", ch: "Chalkduster", ma: "MarkerFelt-Wide", no: "Noteworthy-Bold", sn: "SnellRoundhand-Bold", br: "BradleyHandITCTT-Bold", dc: "DINCondensed-Bold", he: "HelveticaNeue-UltraLight", op: "Optima-Bold" };
 let planLu = "", plan = [];
+const decoder = m => { try { return decodeURIComponent(m || "").slice(0, 60); } catch (e) { return ""; } };
 function lirePlan() {
   const brut = String(pref("plan") || "").replace(/\s/g, "") || DEPART;
   if (brut === planLu) return plan;
   planLu = brut; plan = [];
   const [tete, ...reste] = brut.split("|");
-  if (tete === "WT1") for (const e of reste.slice(0, 24)) {
-    const [q, taille, x, y, f, c, cote] = e.split(","), n = [taille, x, y].map(Number);
-    if (!/^[HhmDJNMITCB]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
-    plan.push({ q, taille: Math.min(400, Math.max(6, n[0])), x: Math.min(120, Math.max(-20, n[1])), y: Math.min(120, Math.max(-20, n[2])), f, c: parseInt(c, 16), cote: cote === "g" ? 0 : cote === "d" ? 2 : 1 });
+  if (tete === "WT1") for (const e of reste.slice(0, 40)) {
+    const [q, taille, x, y, f, c, cote, mot] = e.split(","), n = [taille, x, y].map(Number);
+    if (!/^[HhmDJNMITCBPRKLZQXFGVAO]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
+    plan.push({ q, taille: Math.min(400, Math.max(6, n[0])), x: Math.min(120, Math.max(-20, n[1])), y: Math.min(120, Math.max(-20, n[2])), f, c: parseInt(c, 16), cote: cote === "g" ? 0 : cote === "d" ? 2 : 1, mot: decoder(mot) });
   }
   if (!plan.length) noter("code de mise en page illisible : refaites-le avec l'éditeur");
   return plan;
@@ -379,20 +397,78 @@ function policeLibre(f, taille) {
   const d = dessin ? p.fontDescriptor().fontDescriptorWithDesign_(dessin) : null;
   return d ? F.fontWithDescriptor_size_(d, taille) : p;
 }
+const EMOJIS = ["☀️", "🌙", "⛅️", "☁️", "🌫️", "🌧️", "❄️", "⛈️"];
+const SIGNES = { ha: "heart", st: "star", sp: "sparkles", fl: "flame", dr: "drop", um: "umbrella", lo: "location", ca: "calendar", cl: "clock", be: "bell", mu: "music.note", le: "leaf" };
+const LUNES = ["new.moon", "waxing.crescent", "first.quarter", "waxing.gibbous", "full.moon", "waning.gibbous", "last.quarter", "waning.crescent"];
+// la phase de la lune, comptée depuis la nouvelle lune du 6 janvier 2000
+const lune = () => "moonphase." + LUNES[Math.round(((Date.now() - 947182440000) / 2551442877 % 1) * 8) % 8];
+// Le nom du symbole à dessiner, ou "" pour ne rien montrer
+function signe(e, t) {
+  if (e.q === "I") return e.f === "t" ? t[0].replace(/\.fill$/, "") : t[0];
+  if (e.q === "R") return t[7] >= 0 ? "bolt.fill" : "";
+  if (e.q === "L") return t[8] ? "flashlight.on.fill" : "";
+  if (e.q === "K") return "thermometer.medium";
+  if (e.q === "Z") return lune();
+  return (SIGNES[e.f] || "heart") + (/^(calendar|music\.note|sparkles)$/.test(SIGNES[e.f]) ? "" : ".fill");
+}
+function boite(bloc, x, y, l, h, couleur, rond) {
+  const v = cls("UIView").alloc().init();
+  v.setFrame_([x, y, l, h]);
+  if (couleur) v.setBackgroundColor_(couleur);
+  if (rond) v.layer().setCornerRadius_(rond);
+  bloc.addSubview_(v);
+  return v;
+}
+function arc(v, c, rayon, part, epais, couleur) {
+  const a = cls("CAShapeLayer").layer(), p = cls("UIBezierPath").bezierPathWithArcCenter_radius_startAngle_endAngle_clockwise_([c, c], rayon, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * part, true);
+  a.setFrame_([0, 0, c * 2, c * 2]); a.setContentsScale_(3); a.setPath_(p.CGPath()); a.setFillColor_(null); a.setStrokeColor_(couleur.CGColor()); a.setLineWidth_(epais); a.setLineCap_("round");
+  v.layer().addSublayer_(a);
+}
+// La batterie dessinée : p pile, v pile colorée, a anneau, w anneau coloré, g jauge
+const largeurPile = e => e.taille * (e.f === "a" || e.f === "w" ? 1 : e.f === "g" ? 4.1 : 2.1);
+function pile(bloc, e, t, x, y) {
+  const n = Math.min(100, t[9]), h = e.taille, charge = t[7] >= 0, couleur = e.f === "v" || e.f === "w" ? (charge || n > 50 ? 0x30d158 : n > 20 ? 0xff9f0a : 0xff453a) : e.c;
+  if (e.f === "a" || e.f === "w") {
+    const v = boite(bloc, x, y, h, h);
+    arc(v, h / 2, h * 0.43, 1, h * 0.12, teinte(0.25, e.c));
+    if (n > 0) arc(v, h / 2, h * 0.43, n / 100, h * 0.12, teinte(1, couleur));
+  } else if (e.f === "g") {
+    for (let i = 0; i < 10; i++) boite(bloc, x + i * h * 0.42, y, h * 0.3, h, teinte(i < Math.round(n / 10) ? 1 : 0.28, i < Math.round(n / 10) ? couleur : e.c), h * 0.13);
+  } else {
+    const c = boite(bloc, x, y, h * 1.9, h, null, h * 0.3).layer(), b = h * 0.08, l = h * 1.9 - b * 4;
+    c.setBorderWidth_(b); c.setBorderColor_(teinte(0.6, e.c).CGColor());
+    boite(bloc, x + h * 1.96, y + h * 0.32, h * 0.1, h * 0.36, teinte(0.6, e.c), h * 0.05);
+    if (n > 0) boite(bloc, x + b * 2, y + b * 2, Math.max(h * 0.12, l * n / 100), h - b * 4, teinte(1, couleur), h * 0.16);
+  }
+  if (charge && e.f !== "g") symbole(bloc, "bolt.fill", x + (e.f === "a" || e.f === "w" ? h / 2 : h * 0.95) - h * 0.28, y + h * 0.22, h * 0.56, teinte(1, 0xffffff), false);
+}
+function symbole(bloc, nom, x, y, cote, couleur, multi) {
+  const v = cls("UIImageView").alloc().init();
+  v.setContentMode_(1);
+  v.setImage_(cls("UIImage").systemImageNamed_(nom));
+  v.setTintColor_(couleur);
+  if (multi) try { v.setPreferredSymbolConfiguration_(cls("UIImageSymbolConfiguration").configurationPreferringMulticolor()); } catch (e) { noter("couleurs d'Apple : " + e); }
+  v.setFrame_([x, y, cote, cote]);
+  bloc.addSubview_(v);
+}
 function libre(bloc, t, largeur) {
   const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":");
-  const textes = { H: t[4], h, m, D: t[5], J: jour, N: date, M: mois, T: t[1], C: t[2], B: t[3] };
+  const textes = { H: t[4], h, m, D: t[5], J: jour, N: date, M: mois, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14] };
   for (const e of lirePlan()) {
-    const image = e.q === "I", texte = image ? t[0] : textes[e.q];
-    if (!texte) continue;
-    const v = cls(image ? "UIImageView" : "UILabel").alloc().init(), c = teinte(1, e.c);
-    let l = e.taille * 1.2, haut = e.taille * 1.2;
-    if (image) { v.setContentMode_(1); v.setImage_(cls("UIImage").systemImageNamed_(texte)); v.setTintColor_(c); }
-    else {
-      v.setText_(texte); v.setFont_(policeLibre(e.f, e.taille)); v.setTextColor_(c); v.setTextAlignment_(e.cote);
-      const n = v.intrinsicContentSize(); l = Math.ceil(n[0]) + 4; haut = Math.ceil(Math.max(n[1], e.taille * 1.3));
+    const x = e.x / 100 * largeur, y = e.y / 100 * H;
+    if (e.q === "P") { if (t[9] >= 0) { const l = largeurPile(e); pile(bloc, e, t, x - l * e.cote / 2, y - e.taille / 2); } continue; }
+    const emoji = e.q === "I" && e.f === "j";
+    if (/[IRLKZQ]/.test(e.q) && !emoji) {
+      const nom = signe(e, t), l = e.taille * 1.2;
+      if (nom) symbole(bloc, nom, x - l * e.cote / 2, y - l / 2, l, teinte(1, e.c), e.q === "I" && e.f === "k");
+      continue;
     }
-    v.setFrame_([e.x / 100 * largeur - l * e.cote / 2, e.y / 100 * H - haut / 2, l, haut]);
+    const texte = emoji ? EMOJIS[SYMBOLES.indexOf(t[0])] : e.q === "X" ? e.mot : textes[e.q];
+    if (!texte) continue;
+    const v = cls("UILabel").alloc().init();
+    v.setText_(texte); v.setFont_(policeLibre(emoji ? "s" : e.f, e.taille)); v.setTextColor_(teinte(1, e.c)); v.setTextAlignment_(e.cote);
+    const n = v.intrinsicContentSize(), l = Math.ceil(n[0]) + 4, haut = Math.ceil(Math.max(n[1], e.taille * 1.3));
+    v.setFrame_([x - l * e.cote / 2, y - haut / 2, l, haut]);
     bloc.addSubview_(v);
   }
 }
@@ -512,8 +588,15 @@ hook(CLASSE, "_updateLabelAlpha", (hote, orig) => {         // fondu quand les n
   const b = actif && hote.viewWithTag_(TAG);
   if (b) b.setAlpha_(hote.timeAlpha());
 });
+// jinsb n'a pas de lien dans ses réglages : toucher l'interrupteur, dans un sens ou dans l'autre, ouvre l'éditeur dans Safari
+let editeurVu = !!pref("editeur");
+function ouvrirEditeur() {
+  try { cls("UIApplication").sharedApplication().openURL_options_completionHandler_(cls("NSURL").URLWithString_("https://damiienl.github.io/YV5B0Repo/weathertime/"), {}, null); }
+  catch (e) { noter("ouverture de l'éditeur : " + e); }
+}
 let villeVue = ville();
 onPrefs(() => {
+  if (!!pref("editeur") !== editeurVu) { editeurVu = !editeurVu; ouvrirEditeur(); return; }
   if (!actif) return;
   try { toutAfficher(); if (pref("apercu")) apercu(); else fermerApercu(); } catch (e) { noter("réglages : " + e); }
   const v = ville();

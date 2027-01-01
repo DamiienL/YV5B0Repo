@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.weatherlock",
  "name": "WeatherTime",
- "version": "1.4",
+ "version": "1.5",
  "author": "YV5B0",
  "section": "Lock Screen",
  "description": "Weather, time, date and battery on the Lock Screen, the Home Screen or both, in 17 languages. Styles: Classic, Lines, Big, or Custom: place every item, size, font and color yourself with the online editor.",
@@ -17,6 +17,12 @@
     "Big",
     "Custom"
    ]
+  },
+  {
+   "key": "editeur",
+   "title": "Open the layout editor (tap the switch)",
+   "kind": "switch",
+   "default": false
   },
   {
    "key": "plan",
@@ -177,7 +183,7 @@
   },
   {
    "kind": "note",
-   "title": "Custom: design your layout on damiienl.github.io/YV5B0Repo/weathertime, then paste the code above. Lines shows the battery while charging and the flashlight while it is on. On the Home Screen it sits under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
+   "title": "Custom style: 1. Tap “Open the layout editor”. 2. Place your items and tap Copy. 3. Come back, set Style to Custom and paste the code in “Layout code”. Editor: damiienl.github.io/YV5B0Repo/weathertime\n\nLines shows the battery while charging and the flashlight while it is on. On the Home Screen it sits under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
   },
   {
    "kind": "note",
