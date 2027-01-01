@@ -55,7 +55,7 @@ function creer(e) {
   if (connait(accueil, "updateHomeScreenTraitOverridesForWindowScene:")) accueil.updateHomeScreenTraitOverridesForWindowScene_(e.scene);
   return c;
 }
-// Apps récentes et bibliothèque : les réglages qu'iOS garde pour ce dock
+// Les apps récentes sont affichées ; le bouton Bibliothèque d'apps est coupé, car il ne fonctionne pas bien sur iPhone
 function reglages(c) {
   const v = vueDe(c);
   const d = lire(lire(lire(v, "suggestionsViewController"), "suggestionsModel") || lire(v, "suggestionsModel"), "floatingDockDefaults");
@@ -65,37 +65,12 @@ function reglages(c) {
 function regler(c) {
   const d = reglages(c);
   if (!d) return;
-  for (const [nom, mettre, voulu] of [["recentsEnabled", "setRecentsEnabled:", !!pref("recentes")], ["appLibraryEnabled", "setAppLibraryEnabled:", !!pref("bibliotheque")]]) {
+  for (const [nom, mettre, voulu] of [["recentsEnabled", "setRecentsEnabled:", true], ["appLibraryEnabled", "setAppLibraryEnabled:", false]]) {
     if (!connait(d, nom) || !connait(d, mettre)) { noter(nom + " absent"); continue; }
     const avant = !!d.call(nom);
     if (!(nom in pose.avant)) pose.avant[nom] = avant;
     if (avant !== voulu) d.call(mettre, voulu);
   }
-}
-// Le bouton Bibliothèque a besoin de sa propre bibliothèque d'apps
-function bibliotheque(e, c) {
-  const v = vueDe(c);
-  let m = lire(e.contexte, "modalLibraryController") || lire(e.scene, "modalLibraryController");
-  if (!m) {
-    const S = "createModalLibraryControllerForWindowScene:", L = S + "withLibraryViewController:", accueil = lire(e.scene, "homeScreenController");
-    if (!connait(e.contexte, "setModalLibraryController:")) { noter("bibliothèque impossible ici"); return; }
-    const avecVue = connait(e.icones, L), par = avecVue || connait(e.icones, S) ? e.icones : connait(accueil, S) ? accueil : null;
-    if (!par) { noter("bibliothèque impossible ici"); return; }
-    // Une deuxième bibliothèque redemande un geste déjà pris, et iOS s'arrête : on ignore cette demande pendant l'appel seulement
-    const tour = always("SBSystemGestureManager", "addGestureRecognizer:withType:", 0);
-    if (typeof tour !== "function") { noter("geste non suspendu, bibliothèque laissée de côté"); return; }
-    try { m = avecVue ? par.call(L, e.scene, null) : par.call(S, e.scene); } finally { tour(false); }
-    if (!m) { noter("iOS n'a pas créé la bibliothèque du dock"); return; }
-    e.contexte.setModalLibraryController_(m);
-  }
-  const b = lire(m, "libraryViewController");
-  if (b && connait(v, "configureForPresentingLibraryViewController:")) v.configureForPresentingLibraryViewController_(b);
-}
-function bouton(c, oui) {
-  const v = vueDe(c);
-  if (connait(v, "setLibraryPodIconEnabled:")) v.setLibraryPodIconEnabled_(oui);
-  if (oui && connait(v, "_rebuildLibraryPodIcon")) v.call("_rebuildLibraryPodIcon");
-  if (connait(v, "setLibraryPodIconVisible:")) v.setLibraryPodIconVisible_(oui);
 }
 function ranger(c) {
   const v = vueDe(c);
@@ -103,36 +78,6 @@ function ranger(c) {
   if (connait(v, "layoutUserControlledIconListsWithAnimationType:forceRelayout:")) v.call("layoutUserControlledIconListsWithAnimationType:forceRelayout:", 0, true);
   const vue = lire(v, "view");
   if (vue) { vue.setNeedsLayout(); vue.layoutIfNeeded(); }
-}
-
-// ======== la page Bibliothèque d'apps ========
-// Ses groupes peuvent ne plus s'ouvrir avec ce dock. Rien n'est changé ici : on note seulement, une fois, comment iOS les ouvre.
-let decrit = false;
-function pageVisible() {
-  const F = cls("SBFloatingDockWindow"), W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
-  const A = cls("UIApplication").sharedApplication(), devant = lire(A, ["sb_frontmostApplication", "_accessibilityFrontMostApplication"].find(x => connait(A, x)) || "sb_frontmostApplication");
-  if (devant && String(devant.bundleIdentifier()) !== "com.apple.springboard") return false;      // une app est ouverte par-dessus
-  for (const l of views("SBIconListView")) {
-    if (!/^SBIconLocationAppLibrary/.test(String(l.iconLocation() || ""))) continue;
-    const f = l.window();
-    if (!f || (F && f.isKindOfClass_(F))) continue;
-    const c = l.call("convertRect:toView:", l.bounds(), null), x = c[0] + c[2] / 2, y = c[1] + c[3] / 2;
-    if (c[2] > 20 && x > W * 0.1 && x < W * 0.9 && y > 0 && y < H) return true;
-  }
-  return false;
-}
-// Pour corriger la suite si besoin : ce que cette version d'iOS propose pour ouvrir un groupe
-function decrire() {
-  for (const nom of ["SBLibraryViewController", "SBHLibraryViewController", "SBHLibraryCategoriesRootFolderController", "SBHLibraryPodFolderController", "SBHLibraryCategoryFolderController"]) try {
-    const C = cls(nom);
-    if (!C) continue;
-    const m = [...new Set(String(C._shortMethodDescription()).match(/[\w:]*(?:[Ee]xpand|[Pp]ush|[Oo]penFolder|[Tt]apped)[\w:]*/g) || [])];
-    log("iPad Dock : " + nom + " - " + (m.slice(0, 14).join(", ") || "rien"));
-  } catch (x) { noter(nom + " : " + x); }
-}
-function suivre() {
-  if (!pose || !actif || decrit) return;
-  try { if (pageVisible()) { decrit = true; decrire(); } } catch (x) { decrit = true; noter("page Bibliothèque : " + x); }
 }
 
 // ======== poser et retirer ========
@@ -151,12 +96,12 @@ function poser() {
     garde = pose.controleur = c;
     regler(c);
     e.contexte.setFloatingDockController_(c);
-    if (pref("bibliotheque")) bibliotheque(e, c);
-    bouton(c, !!pref("bibliotheque"));
+    const v = vueDe(c);
+    for (const s of ["setLibraryPodIconVisible:", "setLibraryPodIconEnabled:"]) if (connait(v, s)) v.call(s, false);
     e.origine.setHidden_(true);
     e.origine.setNeedsLayout();
     ranger(c);
-    log("iPad Dock : en place,", trouve ? "dock réutilisé" : "dock créé", "- récentes", !!pref("recentes"), "- bibliothèque", !!pref("bibliotheque"));
+    log("iPad Dock : en place,", trouve ? "dock réutilisé" : "dock créé");
   } catch (x) { retirer(); throw x; }
 }
 function retirer() {
@@ -171,16 +116,5 @@ function retirer() {
   essai(fermerPortes);
 }
 function essayer() { try { poser(); } catch (x) { log("iPad Dock : " + x); } }
-onPrefs(() => {
-  if (!pose) return;
-  try {
-    const c = pose.controleur, b = !!pref("bibliotheque");
-    regler(c);
-    if (b) bibliotheque(pose.e, c);
-    bouton(c, b);
-    ranger(c);
-  } catch (x) { noter("réglages : " + x); }
-});
 onSwitch(etat => { actif = etat; avertis = {}; if (etat) essayer(); else { retirer(); log("iPad Dock : dock d'origine remis"); } });
-every(1, suivre);
 after(4, essayer);                                                   // laisse l'injection se terminer
