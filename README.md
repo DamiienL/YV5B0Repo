@@ -21,6 +21,7 @@ https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 | Badges Couleur FR | Chaque badge de notification prend la couleur de son app | Les autres tweaks de badges |
 | test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | SnowBoard Lite et les autres thèmes |
 | BatteryBar FR | La barre du bas reste affichée partout et se remplit selon la batterie | |
+| Tout Fermer FR | Un bouton dans le sélecteur d'apps pour tout fermer d'un coup | CloseAll |
 | HideBar FR | Masque la barre en bas de l'écran | HideBar |
 
 Le code lisible de chaque tweak est dans `sources/tweaks`.
