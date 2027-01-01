@@ -23,6 +23,7 @@ https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 | BatteryBar | La barre du bas reste affichée partout et se remplit selon la batterie | |
 | CloseMultitâche | Un bouton dans le sélecteur d'apps pour tout fermer d'un coup, en 17 langues | CloseAll |
 | MiniBar | Réduit la barre d'iOS en bas de l'écran, en longueur et en épaisseur | BatteryBar |
+| DockBounce | Une app du dock sautille quand elle reçoit une notification | |
 | HideBar | Masque la barre en bas de l'écran | Le HideBar d'origine |
 
 Le code lisible de chaque tweak est dans `sources/tweaks`.

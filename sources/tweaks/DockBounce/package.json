@@ -1,0 +1,16 @@
+{
+ "id": "com.yv5b0.dockbounce",
+ "name": "DockBounce",
+ "version": "1.0",
+ "author": "YV5B0",
+ "section": "Dock",
+ "description": "Une app du dock sautille quand elle reçoit une notification, jusqu'à ce que vous l'ouvriez. / A Dock app bounces when it gets a notification, until you open it.",
+ "prefs": [
+  { "key": "arret", "title": "Arrêter de sautiller · Stop bouncing", "kind": "choice", "default": "À l'ouverture de l'app · When the app is opened", "options": ["À l'ouverture de l'app · When the app is opened", "5 sauts · After 5 bounces", "10 sauts · After 10 bounces"] },
+  { "key": "hauteur", "title": "Hauteur du saut · Bounce height", "kind": "slider", "default": 18, "min": 6, "max": 40, "step": 2 },
+  { "key": "sansPastille", "title": "Aussi pour les notifications sans badge · Also for notifications without a badge", "kind": "switch", "default": true },
+  { "key": "essai", "title": "Essayer : touchez, puis revenez à l'accueil dans les 12 secondes · Try it: tap, then go Home within 12 seconds", "kind": "switch", "default": false },
+  { "kind": "note", "title": "Si la notification arrive pendant que vous êtes dans une app, l'icône sautille à votre retour à l'accueil. · If a notification arrives while you are in an app, the icon bounces when you go back Home." },
+  { "kind": "note", "title": "Par YV5B0 · Twitter/X : @YV5B0" }
+ ]
+}
