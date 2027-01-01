@@ -1,7 +1,7 @@
 {
- "id": "com.yv5b0.batterybar",
+ "id": "fr.yv5b0.barrebatterie",
  "name": "BatteryBar",
- "version": "1.1.5",
+ "version": "1.1.4",
  "author": "YV5B0",
  "section": "Barre d'accueil · Home bar",
  "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé. / The bottom bar stays visible everywhere and fills with your battery level: Home Screen, apps and Lock Screen.",
