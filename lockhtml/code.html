@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Code Rain · YV5B0</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Code Rain, thème pour LockHTML Reborn (jinsb). Par YV5B0. Licence GPLv3. -->
+<style>html,body{margin:0;height:100%;background:#000603;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),D=Math.min(2,devicePixelRatio||1),R=Math.random,S=Math.sin,C=Math.cos,T=Math.PI*2;let W,H,bg,b;
+const grad=(g,y0,y1,...s)=>{const r=g.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>r.addColorStop(i/(s.length-1),v));return r};
+const disc=(g,X,Y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,r,0,T);g.fill()};
+const glow=(g,X,Y,r,rgb,a)=>{const q=g.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)};
+const noise=(v,k)=>S(v*1.7+k)*.5+S(v*3.9+k*2.1)*.3+S(v*9.1+k*.7)*.12;
+const A='アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789YV5B0'.split('');let Z,n,s=15;const pick=(i,j)=>A[Math.floor(Math.abs(S(i*91.7+j*37.3)*9999))%A.length];
+function init(){b.fillStyle=grad(b,0,H,'#000402','#01150b');b.fillRect(0,0,W,H);n=Math.ceil(W/s);Z=Array.from({length:n},()=>({v:5+R()*11,o:R()*200,l:14+R()*22}))}
+function draw(t){x.font=`600 ${s-1}px Menlo,monospace`;x.textAlign='center';const rows=Math.ceil(H/s);for(let i=0;i<n;i++){const d=Z[i],p=Math.floor((t*d.v+d.o)%(rows+d.l));for(let j=0;j<d.l;j++){const r=p-j;if(r<0||r>rows)continue;const a=1-j/d.l;x.fillStyle=j?`rgba(${40*a},${170+70*a},${110+40*a},${a*(r*s<H*.34?.4:.85)})`:'#dcffe9';x.fillText(pick(i,r+Math.floor(t*.6+i)*(r%5==0)),i*s+s/2,r*s+s)}}}
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;b=bg.getContext('2d');b.scale(D,D);init()}
+size();addEventListener('resize',size);
+// 30 images par seconde suffisent, et rien ne tourne quand la page est cachée
+let last=0;const show=t=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(bg,0,0);x.scale(D,D);draw(t/1000)};
+function loop(t){requestAnimationFrame(loop);if(document.hidden||t-last<32)return;last=t;show(t)}requestAnimationFrame(loop);
+</script></body></html>

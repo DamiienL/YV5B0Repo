@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tricolore · YV5B0</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Tricolore, thème pour LockHTML Reborn (jinsb). Par YV5B0. Licence GPLv3. -->
+<style>html,body{margin:0;height:100%;background:#050a24;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),D=Math.min(2,devicePixelRatio||1),R=Math.random,S=Math.sin,C=Math.cos,T=Math.PI*2;let W,H,bg,b;
+const grad=(g,y0,y1,...s)=>{const r=g.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>r.addColorStop(i/(s.length-1),v));return r};
+const disc=(g,X,Y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,r,0,T);g.fill()};
+const glow=(g,X,Y,r,rgb,a)=>{const q=g.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)};
+const noise=(v,k)=>S(v*1.7+k)*.5+S(v*3.9+k*2.1)*.3+S(v*9.1+k*.7)*.12;
+function init(){b.fillStyle=grad(b,0,H,'#040822','#0a1440','#1a0a24');b.fillRect(0,0,W,H)}
+function band(y,h,k,t,a,z){x.beginPath();const f=(u,o)=>H*(y+o)+S(u*3.2+t*.45+k)*H*.05+S(u*6.1-t*.3+k*2)*H*.018;for(let u=0;u<=1.01;u+=.02)x.lineTo(u*W,f(u,0));for(let u=1;u>=-.01;u-=.02)x.lineTo(u*W,f(u,h+.02*S(u*4+t*.4+k)));x.closePath();const g=x.createLinearGradient(0,0,W,0);for(let i=0;i<=6;i++)g.addColorStop(i/6,(S(i*1.9+t*.5+k)>0?a:z));x.fillStyle=g;x.fill()}
+function draw(t){glow(x,W*.2,H*.5,W*.9,'40,90,255',.35);glow(x,W*.85,H*.85,W*.9,'255,40,70',.3);band(.44,.13,0,t,'#1c49d8','#0a2694');band(.56,.12,.5,t,'#ffffff','#c3cce6');band(.67,.13,1,t,'#f2304a','#a50f2c')}
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;b=bg.getContext('2d');b.scale(D,D);init()}
+size();addEventListener('resize',size);
+// 30 images par seconde suffisent, et rien ne tourne quand la page est cachée
+let last=0;const show=t=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(bg,0,0);x.scale(D,D);draw(t/1000)};
+function loop(t){requestAnimationFrame(loop);if(document.hidden||t-last<32)return;last=t;show(t)}requestAnimationFrame(loop);
+</script></body></html>

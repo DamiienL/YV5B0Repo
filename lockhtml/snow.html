@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Snow Night · YV5B0</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Snow Night, thème pour LockHTML Reborn (jinsb). Par YV5B0. Licence GPLv3. -->
+<style>html,body{margin:0;height:100%;background:#0b1630;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),D=Math.min(2,devicePixelRatio||1),R=Math.random,S=Math.sin,C=Math.cos,T=Math.PI*2;let W,H,bg,b;
+const grad=(g,y0,y1,...s)=>{const r=g.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>r.addColorStop(i/(s.length-1),v));return r};
+const disc=(g,X,Y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,r,0,T);g.fill()};
+const glow=(g,X,Y,r,rgb,a)=>{const q=g.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)};
+const noise=(v,k)=>S(v*1.7+k)*.5+S(v*3.9+k*2.1)*.3+S(v*9.1+k*.7)*.12;
+const stars=(n,h)=>{for(let i=0;i<n;i++)disc(b,R()*W,R()*H*h,R()*1.1+.2,`rgba(255,255,255,${R()*.7+.15})`)};
+let F;function pine(X,Y,h,col){b.fillStyle=col;for(let i=0;i<4;i++){const y=Y-h*(.15+i*.2),w=h*(.3-i*.062);b.beginPath();b.moveTo(X-w,y);b.lineTo(X,y-h*.34);b.lineTo(X+w,y);b.fill()}b.fillRect(X-h*.025,Y-h*.16,h*.05,h*.16)}
+function ground(k,y,col){b.fillStyle=col;b.beginPath();b.moveTo(0,H);for(let X=0;X<=W;X+=4)b.lineTo(X,H*y-noise(X/W*1.6,k)*H*.03);b.lineTo(W,H);b.fill()}
+function init(){b.fillStyle=grad(b,0,H,'#070d22','#16284f','#4a659a');b.fillRect(0,0,W,H);stars(90,.5);glow(b,W*.76,H*.42,W*.5,'200,220,255',.35);disc(b,W*.76,H*.42,W*.085,'#f3f6ff');
+ground(2,.73,'#5f7bb0');for(let i=0;i<11;i++)pine(W*(i+.3*R()+.1)/10,H*(.735+.01*R()),H*(.07+.05*R()),'#1b2f5c');ground(5,.8,'#8da6d4');for(let i=0;i<6;i++)pine(W*(i*.2+.06*R()),H*(.82+.015*R()),H*(.13+.07*R()),'#0e1c3d');ground(8,.89,'#dfe8fb');
+F=Array.from({length:130},()=>({x:R(),y:R(),z:R()*.8+.2,k:R()*9}))}
+function draw(t){for(const f of F){const y=(f.y+t*.05*f.z)%1.04,X=(f.x*W+S(t*.6+f.k)*16*f.z+W)%W;disc(x,X,y*H,f.z*2.6,`rgba(255,255,255,${.35+f.z*.55})`)}}
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;b=bg.getContext('2d');b.scale(D,D);init()}
+size();addEventListener('resize',size);
+// 30 images par seconde suffisent, et rien ne tourne quand la page est cachée
+let last=0;const show=t=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(bg,0,0);x.scale(D,D);draw(t/1000)};
+function loop(t){requestAnimationFrame(loop);if(document.hidden||t-last<32)return;last=t;show(t)}requestAnimationFrame(loop);
+</script></body></html>

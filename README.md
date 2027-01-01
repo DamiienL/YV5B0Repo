@@ -45,3 +45,7 @@ Le code lisible de chaque tweak est dans `sources/tweaks`.
 - 2nd (Multi-Language) s'inspire de 2nd, de 34306, et de 2nd Clock Fix, de Lober26.
 
 Licence GPLv3 (voir `LICENSE`), sauf pour iPad Dock (AGPL v3) et HideBar (Alaaaya). Les logos et marques appartiennent à leurs propriétaires.
+
+## Thèmes LockHTML
+
+Huit fonds animés pour LockHTML Reborn (de jxyytf) : https://damiienl.github.io/YV5B0Repo/lockhtml/
