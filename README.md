@@ -23,7 +23,6 @@ https://damiienl.github.io/YV5B0Repo/
 | Lunajin (Multi-Language) | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Le Lunajin d'origine |
 | LabelBadge | Remplace les badges par une étiquette de couleur sous l'icône : « 3 messages », « 1 appel » | |
 | ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
-| test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | SnowBoard Lite et les autres thèmes |
 | BatteryBar | La barre du bas reste affichée partout et se remplit selon la batterie | |
 | CloseMultitâche | Un bouton poubelle dans le sélecteur d'apps pour tout fermer d'un coup | CloseAll |
 | MiniBar | Réduit la barre d'iOS en bas de l'écran, en longueur et en épaisseur | BatteryBar |
@@ -41,4 +40,4 @@ Le code lisible de chaque tweak est dans `sources/tweaks`.
 - Lunajin (Multi-Language) est une version indépendante, inspirée de Lunajin, de Skylo.
 - 2nd (Multi-Language) s'inspire de 2nd, de 34306, et de 2nd Clock Fix, de Lober26.
 
-Licence GPLv3 (voir `LICENSE`), sauf pour iPad Dock (AGPL v3), HideBar (Alaaaya) et les icônes de test thème (pack de YV5B0). Les logos et marques appartiennent à leurs propriétaires.
+Licence GPLv3 (voir `LICENSE`), sauf pour iPad Dock (AGPL v3) et HideBar (Alaaaya). Les logos et marques appartiennent à leurs propriétaires.
