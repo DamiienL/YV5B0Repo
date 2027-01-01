@@ -1,3 +1,5 @@
+![Bonne année 2027](banniere.png)
+
 # YV5B0 Repo
 
 Tweaks jinsb en français et en anglais pour iOS 27, utilisés sur iPhone 14 Plus (iOS 27.0).
@@ -16,6 +18,7 @@ https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 
 | Tweak | Ce qu'il fait | À désactiver avant |
 | --- | --- | --- |
+| Bonne année 2027 | Une bannière et des confettis pour la nouvelle année | |
 | Heure et Date | La date sous l'heure, dans la barre d'état, en 17 langues | 2nd, 2nd Clock Fix |
 | Horloge | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Lunajin |
 | ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
