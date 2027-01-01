@@ -155,10 +155,10 @@ function scene() {
 }
 const ROND = 58;
 let TAILLE = [168, 48];
-const rond = () => /^Ro[nu]/.test(pref("forme"));
+const rond = () => /^Rond/.test(pref("forme"));
 function habiller(demande) {
   if (!bouton) return;
-  const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = /rouge|red/i.test(pref("style")) || !!demande, mots = LANGUES[langue()];
+  const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = /rouge/i.test(pref("style")) || !!demande, mots = LANGUES[langue()];
   const mot = demande ? mots[1] : String(pref("texte") || "").trim() || mots[0];
   const sorte = (rouge ? ["prominentGlassButtonConfiguration"] : ["glassButtonConfiguration"]).concat("grayButtonConfiguration").find(s => connait(C, s));
   const c = C.call(sorte);
@@ -205,10 +205,10 @@ function orientation() {
   return o >= 1 && o <= 4 ? o : 1;
 }
 function placer() {
-  const o = orientation(), cote = o >= 3, haut = /haut|top/i.test(pref("position")), d = haut ? (cote ? 36 : 78) : (cote ? 44 : rond() ? 87 : 76);
+  const o = orientation(), cote = o >= 3, haut = /haut/i.test(pref("position")), d = haut ? (cote ? 36 : 78) : (cote ? 44 : rond() ? 87 : 76);
   const loin = (cote ? W : H) / 2 - d, dy = haut ? -loin : loin;          // du centre de l'écran, dans le sens de l'interface
   const [l, h] = TAILLE, [a, b] = cote ? [h, l] : [l, h], angle = [0, 0, Math.PI, Math.PI / 2, -Math.PI / 2][o], c = Math.cos(angle), s = Math.sin(angle);
-  const bord = (cote ? H : W) / 2 - (rond() ? 83 : l / 2 + 24), dx = /gauche|left/.test(pref("position")) ? -bord : /droite|right/.test(pref("position")) ? bord : 0;
+  const bord = (cote ? H : W) / 2 - (rond() ? 83 : l / 2 + 24), dx = /gauche/.test(pref("position")) ? -bord : /droite/.test(pref("position")) ? bord : 0;
   const x = W / 2 + dx * c - dy * s, y = H / 2 + dx * s + dy * c;
   fenetre.setFrame_([x - a / 2, y - b / 2, a, b]);
   bouton.setTransform_([1, 0, 0, 1, 0, 0]);

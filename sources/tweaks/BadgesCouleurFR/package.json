@@ -1,105 +1,77 @@
 {
  "id": "fr.yv5b0.badges",
  "name": "ColorBadge",
- "version": "1.3.1",
+ "version": "1.3.2",
  "author": "YV5B0",
- "section": "Écran d'accueil",
- "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook... Ou une seule couleur pour tous.",
+ "section": "Écran d'accueil · Home Screen",
+ "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook... Ou une seule couleur pour tous. / Each notification badge takes the color of its app: green for WhatsApp, blue for Facebook... Or one color for all.",
  "prefs": [
   {
    "key": "unique",
-   "title": "Couleur des badges",
+   "title": "Couleur des badges · Badge color",
    "kind": "choice",
-   "default": "Couleur de chaque app",
+   "default": "Couleur de chaque app · Each app's color",
    "options": [
-    "Couleur de chaque app",
-    "Rouge",
-    "Orange",
-    "Jaune",
-    "Vert",
-    "Turquoise",
-    "Bleu",
-    "Violet",
-    "Rose",
-    "Gris",
-    "Noir",
-    "Blanc",
-    "Personnalisée"
-   ],
-   "title_en": "Badge color",
-   "options_en": [
-    "Each app's color",
-    "Red",
-    "Orange",
-    "Yellow",
-    "Green",
-    "Teal",
-    "Blue",
-    "Purple",
-    "Pink",
-    "Gray",
-    "Black",
-    "White",
-    "Custom"
-   ],
-   "default_en": "Each app's color"
+    "Couleur de chaque app · Each app's color",
+    "Rouge · Red",
+    "Orange · Orange",
+    "Jaune · Yellow",
+    "Vert · Green",
+    "Turquoise · Teal",
+    "Bleu · Blue",
+    "Violet · Purple",
+    "Rose · Pink",
+    "Gris · Gray",
+    "Noir · Black",
+    "Blanc · White",
+    "Personnalisée · Custom"
+   ]
   },
   {
    "key": "couleurUnique",
-   "title": "Couleur personnalisée (hexadécimal)",
+   "title": "Couleur personnalisée (hexadécimal) · Custom color (hex)",
    "kind": "text",
-   "default": "007AFF",
-   "title_en": "Custom color (hex)"
+   "default": "007AFF"
   },
   {
    "key": "lisible",
-   "title": "Assombrir les couleurs trop claires",
+   "title": "Assombrir les couleurs trop claires · Darken colors that are too light",
    "kind": "switch",
-   "default": true,
-   "title_en": "Darken colors that are too light"
+   "default": true
   },
   {
    "key": "autres",
-   "title": "Couleur des autres apps (vide = rouge)",
+   "title": "Couleur des autres apps (vide = rouge) · Color for other apps (empty = red)",
    "kind": "text",
-   "default": "",
-   "title_en": "Color for other apps (empty = red)"
+   "default": ""
   },
   {
    "key": "dossiers",
-   "title": "Colorer aussi les dossiers",
+   "title": "Colorer aussi les dossiers · Color folders too",
    "kind": "switch",
-   "default": false,
-   "title_en": "Color folders too"
+   "default": false
   },
   {
    "key": "couleurDossiers",
-   "title": "Couleur des dossiers (hexadécimal)",
+   "title": "Couleur des dossiers (hexadécimal) · Folder color (hex)",
    "kind": "text",
-   "default": "5E6AD2",
-   "title_en": "Folder color (hex)"
+   "default": "5E6AD2"
   },
   {
    "kind": "note",
-   "title": "Une couleur unique s'applique à toutes les apps et aux dossiers. Les autres réglages de couleur ne servent alors plus.",
-   "title_en": "A single color applies to every app and to folders. The other color settings are then ignored."
+   "title": "Une couleur unique s'applique à toutes les apps et aux dossiers. Les autres réglages de couleur ne servent alors plus. · A single color applies to every app and to folders. The other color settings are then ignored."
   },
   {
    "kind": "note",
-   "title": "La couleur est connue pour plus de 300 apps. Les autres gardent le rouge, ou la couleur de votre choix.",
-   "title_en": "The color is known for more than 300 apps. Others stay red, or use the color you choose."
+   "title": "La couleur est connue pour plus de 300 apps. Les autres gardent le rouge, ou la couleur de votre choix. · The color is known for more than 300 apps. Others stay red, or use the color you choose."
   },
   {
    "kind": "note",
-   "title": "Le chiffre reste blanc : gardez « Assombrir » activé pour bien le lire sur le jaune.",
-   "title_en": "The number stays white: keep “Darken” on so it is readable on yellow."
+   "title": "Le chiffre reste blanc : gardez « Assombrir » activé pour bien le lire sur le jaune. · The number stays white: keep “Darken” on so it is readable on yellow."
   },
   {
    "kind": "note",
-   "title": "Par YV5B0 · Twitter/X : @YV5B0",
-   "title_en": "By YV5B0 · Twitter/X: @YV5B0"
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
   }
- ],
- "section_en": "Home Screen",
- "description_en": "Each notification badge takes the color of its app: green for WhatsApp, blue for Facebook... Or one color for all."
+ ]
 }

@@ -1,48 +1,44 @@
 {
  "id": "fr.yv5b0.barrebatterie",
  "name": "BatteryBar",
- "version": "1.1.5",
+ "version": "1.1.6",
  "author": "YV5B0",
- "section": "Barre d'accueil",
- "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé.",
+ "section": "Barre d'accueil · Home bar",
+ "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé. / The bottom bar stays visible everywhere and fills with your battery level: Home Screen, apps and Lock Screen.",
  "prefs": [
   {
    "key": "longueur",
-   "title": "Longueur",
+   "title": "Longueur · Length",
    "kind": "slider",
    "default": 160,
    "min": 156,
    "max": 320,
-   "step": 2,
-   "title_en": "Length"
+   "step": 2
   },
   {
    "key": "epaisseur",
-   "title": "Épaisseur",
+   "title": "Épaisseur · Thickness",
    "kind": "slider",
    "default": 5,
    "min": 3,
    "max": 16,
-   "step": 0.5,
-   "title_en": "Thickness"
+   "step": 0.5
   },
   {
    "key": "chiffre",
-   "title": "Afficher le pourcentage dans la barre",
+   "title": "Afficher le pourcentage dans la barre · Show the percentage in the bar",
    "kind": "switch",
-   "default": false,
-   "title_en": "Show the percentage in the bar"
+   "default": false
   },
   {
    "key": "anime",
-   "title": "Animer pendant la charge",
+   "title": "Animer pendant la charge · Animate while charging",
    "kind": "switch",
-   "default": true,
-   "title_en": "Animate while charging"
+   "default": true
   },
   {
    "key": "fond",
-   "title": "Fond de la barre",
+   "title": "Fond de la barre · Bar background (dark gray, light gray, black, white)",
    "kind": "choice",
    "default": "Gris foncé",
    "options": [
@@ -50,44 +46,29 @@
     "Gris clair",
     "Noir",
     "Blanc"
-   ],
-   "title_en": "Bar background",
-   "options_en": [
-    "Dark gray",
-    "Light gray",
-    "Black",
-    "White"
-   ],
-   "default_en": "Dark gray"
+   ]
   },
   {
    "key": "couleur",
-   "title": "Couleur fixe (hexadécimal, vide = automatique)",
+   "title": "Couleur fixe (hexadécimal, vide = automatique) · Fixed color (hex, empty = automatic)",
    "kind": "text",
-   "default": "",
-   "title_en": "Fixed color (hex, empty = automatic)"
+   "default": ""
   },
   {
    "kind": "note",
-   "title": "Couleur automatique : verte au-dessus de 50 %, orange de 21 à 50 %, rouge à 20 % ou moins, verte pendant la charge, jaune en mode économie.",
-   "title_en": "Automatic color: green above 50%, orange from 21 to 50%, red at 20% or less, green while charging, yellow in Low Power Mode."
+   "title": "Couleur automatique : verte au-dessus de 50 %, orange de 21 à 50 %, rouge à 20 % ou moins, verte pendant la charge, jaune en mode économie. · Automatic color: green above 50%, orange from 21 to 50%, red at 20% or less, green while charging, yellow in Low Power Mode."
   },
   {
    "kind": "note",
-   "title": "Avec le pourcentage, la barre fait au moins 13 points d'épaisseur pour rester lisible.",
-   "title_en": "With the percentage, the bar is at least 13 points thick so it stays readable."
+   "title": "Avec le pourcentage, la barre fait au moins 13 points d'épaisseur pour rester lisible. · With the percentage, the bar is at least 13 points thick so it stays readable."
   },
   {
    "kind": "note",
-   "title": "En dessous de 5, la barre d'iOS peut dépasser derrière : activez alors « Masquer dans les apps » dans HideBar.",
-   "title_en": "Below 5, the iOS bar may show behind it: then turn on “Hide in apps” in HideBar."
+   "title": "En dessous de 5, la barre d'iOS peut dépasser derrière : activez alors « Masquer dans les apps » dans HideBar. · Below 5, the iOS bar may show behind it: then turn on “Hide in apps” in HideBar."
   },
   {
    "kind": "note",
-   "title": "Par YV5B0 · Twitter/X : @YV5B0",
-   "title_en": "By YV5B0 · Twitter/X: @YV5B0"
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
   }
- ],
- "section_en": "Home bar",
- "description_en": "The bottom bar stays visible everywhere and fills with your battery level: Home Screen, apps and Lock Screen."
+ ]
 }

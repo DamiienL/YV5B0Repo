@@ -55,10 +55,9 @@ function texteDe(icone) {
 function hexa(cle) { const h = String(pref(cle) || "").replace("#", "").trim(); return /^[0-9a-f]{6}$/i.test(h) ? rvb(h) : null; }
 // Une seule couleur pour tous les badges, dossiers compris ; null : chaque app garde la sienne
 const UNIES = { Rouge: "FF3B30", Orange: "FF9500", Jaune: "FFCC00", Vert: "34C759", Turquoise: "30B0C7", Bleu: "007AFF", Violet: "AF52DE", Rose: "FF2D78", Gris: "8E8E93", Noir: "1C1C1E", Blanc: "FFFFFF" };
-const ANGLAIS = { Red: "Rouge", Yellow: "Jaune", Green: "Vert", Teal: "Turquoise", Blue: "Bleu", Purple: "Violet", Pink: "Rose", Gray: "Gris", Black: "Noir", White: "Blanc" };
 function couleurUnique() {
   const choix = String(pref("unique") || "").split(" · ")[0];
-  return choix === "Personnalisée" || choix === "Custom" ? hexa("couleurUnique") : UNIES[ANGLAIS[choix] || choix] ? rvb(UNIES[ANGLAIS[choix] || choix]) : null;
+  return choix === "Personnalisée" ? hexa("couleurUnique") : UNIES[choix] ? rvb(UNIES[choix]) : null;
 }
 // null : garder le rouge
 function couleurPour(vue) {

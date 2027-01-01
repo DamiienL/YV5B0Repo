@@ -1,18 +1,18 @@
 {
  "id": "fr.perso.heuredate",
  "name": "Heure et Date",
- "version": "1.1.3",
+ "version": "1.1.4",
  "author": "YV5B0",
- "section": "Barre d'état",
- "description": "La date sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. Remplace 2nd et 2nd Clock Fix.",
+ "section": "Barre d'état · Status bar",
+ "description": "La date sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. Remplace 2nd et 2nd Clock Fix. / The date under the time in the status bar, same size in every app. Replaces 2nd and 2nd Clock Fix. 17 languages.",
  "prefs": [
   {
    "key": "langue",
-   "title": "Langue",
+   "title": "Langue · Language",
    "kind": "choice",
-   "default": "Automatique",
+   "default": "Automatique · Automatic",
    "options": [
-    "Automatique",
+    "Automatique · Automatic",
     "Français",
     "English",
     "Español",
@@ -30,79 +30,44 @@
     "繁體中文",
     "日本語",
     "한국어"
-   ],
-   "title_en": "Language",
-   "options_en": [
-    "Automatic",
-    "Français",
-    "English",
-    "Español",
-    "Deutsch",
-    "Italiano",
-    "Português",
-    "Nederlands",
-    "Polski",
-    "Türkçe",
-    "Русский",
-    "Українська",
-    "العربية",
-    "Tiếng Việt",
-    "简体中文",
-    "繁體中文",
-    "日本語",
-    "한국어"
-   ],
-   "default_en": "Automatic"
+   ]
   },
   {
    "key": "format",
-   "title": "Format de la date",
+   "title": "Format de la date · Date format",
    "kind": "choice",
    "default": "jeu. 31 déc.",
    "options": [
     "jeu. 31 déc.",
     "jeu. 31/12",
     "31/12/2026"
-   ],
-   "title_en": "Date format",
-   "options_en": [
-    "Thu, Dec 31",
-    "Thu 31/12",
-    "31/12/2026"
-   ],
-   "default_en": "Thu, Dec 31"
+   ]
   },
   {
    "key": "tailleHeure",
-   "title": "Taille de l'heure",
+   "title": "Taille de l'heure · Time size",
    "kind": "slider",
    "default": 15,
    "min": 8,
    "max": 20,
-   "step": 0.5,
-   "title_en": "Time size"
+   "step": 0.5
   },
   {
    "key": "tailleDate",
-   "title": "Taille de la date",
+   "title": "Taille de la date · Date size",
    "kind": "slider",
    "default": 9,
    "min": 5,
    "max": 14,
-   "step": 0.5,
-   "title_en": "Date size"
+   "step": 0.5
   },
   {
    "kind": "note",
-   "title": "Désactivez 2nd et 2nd Clock Fix : ce tweak remplace les deux.",
-   "title_en": "Turn off 2nd and 2nd Clock Fix: this tweak replaces both."
+   "title": "Désactivez 2nd et 2nd Clock Fix : ce tweak remplace les deux. · Turn off 2nd and 2nd Clock Fix: this tweak replaces both."
   },
   {
    "kind": "note",
-   "title": "Par YV5B0 · Twitter/X : @YV5B0",
-   "title_en": "By YV5B0 · Twitter/X: @YV5B0"
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
   }
- ],
- "section_en": "Status bar",
- "description_en": "The date under the time in the status bar, same size in every app. Replaces 2nd and 2nd Clock Fix. 17 languages."
+ ]
 }

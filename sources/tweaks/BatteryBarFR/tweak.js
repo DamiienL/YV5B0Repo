@@ -112,7 +112,7 @@ function remplir(tout) {
   battre(b.charge && n < 100 && !!pref("anime"));
 }
 function habiller() {
-  const fond = { "Gris clair": "AEAEB2", "Light gray": "AEAEB2", "Noir": "000000", "Black": "000000", "Blanc": "FFFFFF", "White": "FFFFFF" }[pref("fond")] || "3A3A3C", clair = fond === "AEAEB2" || fond === "FFFFFF";
+  const fond = { "Gris clair": "AEAEB2", "Noir": "000000", "Blanc": "FFFFFF" }[pref("fond")] || "3A3A3C", clair = fond === "AEAEB2" || fond === "FFFFFF";
   cadre.setBackgroundColor_(couleur(fond));
   contour = cls("UIColor").call("colorWithWhite:alpha:", clair ? 0 : 1, 0.3);      // gardée : son CGColor ne vit pas plus longtemps qu'elle
   cadre.layer().setBorderColor_(contour.CGColor());

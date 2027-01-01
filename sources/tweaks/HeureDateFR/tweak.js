@@ -60,7 +60,6 @@ function textes() {
   const d = new Date(), jour = DATES[langue()][1].split("|")[d.getDay()], j = d.getDate(), m = d.getMonth();
   const date = {
     "jeu. 31/12": jour + " " + deux(j) + "/" + deux(m + 1),
-    "Thu 31/12": jour + " " + deux(j) + "/" + deux(m + 1),
     "31/12/2026": deux(j) + "/" + deux(m + 1) + "/" + d.getFullYear()
   }[pref("format")] || dateEcrite(d);
   return [deux(d.getHours()) + ":" + deux(d.getMinutes()), date];
