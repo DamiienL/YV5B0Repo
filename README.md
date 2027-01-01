@@ -20,7 +20,7 @@ https://damiienl.github.io/YV5B0Repo/
 | --- | --- | --- |
 | Bonne année 2027 | Une bannière et des confettis pour la nouvelle année | |
 | 2nd (Multi-Language) | La date sous l'heure, dans la barre d'état, en 17 langues | Le 2nd d'origine, 2nd Clock Fix |
-| WeatherTime | Météo, heure, date et batterie côte à côte sur l'écran verrouillé, l'accueil ou les deux | Lunajin |
+| WeatherTime | Météo, heure, date et batterie sur l'écran verrouillé, l'accueil ou les deux, en trois styles | Lunajin |
 | Lunajin (Multi-Language) | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Le Lunajin d'origine |
 | LabelBadge | Remplace les badges par une étiquette de couleur (« 3 messages »), par une petite barre sans aucun nom, ou par un point de couleur à côté du nom de l'app | |
 | ColorBattery | La batterie de la barre d'état en vert, orange ou rouge selon son niveau, sans réglage | |

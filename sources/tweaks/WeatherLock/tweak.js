@@ -1,4 +1,4 @@
-// WeatherTime : la météo à gauche ; la batterie, l'heure et la date à droite, sur l'écran verrouillé. Aperçu en direct pendant les réglages.
+// WeatherTime : la météo, la batterie, l'heure et la date, en trois styles, sur l'écran verrouillé. Aperçu en direct pendant les réglages.
 // Par YV5B0. Licence GPLv3. Météo : Open-Meteo.com (CC BY 4.0), à partir de la ville écrite dans les réglages.
 const CLASSE = "SBFLockScreenDateView", TAG = 731000;      // le bloc ; ses lignes portent TAG+1 à TAG+6
 const W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
@@ -146,8 +146,21 @@ function temps(exemple) {
   return [SYMBOLES[g], (t === 0 ? 0 : t) + "°", CIEL[langue()].split("|")[g]];
 }
 function lignes(exemple) {
-  const d = new Date();
-  return [...temps(exemple), pref("voirBatterie") ? texteBatterie() : "", texteHeure(d), texteDate(d)];
+  const d = new Date(), t = [...temps(exemple), pref("voirBatterie") ? texteBatterie() : "", texteHeure(d), texteDate(d)], s = style();
+  return s ? [...t, s, s === 1 && pref("voirBatterie") ? enCharge() : -1, s === 1 && lampe() ? 1 : 0] : t;
+}
+// « Classic » (0), « Lines » (1) ou « Big » (2)
+const style = () => { const s = String(pref("style") || ""); return /^Lines/.test(s) ? 1 : /^Big/.test(s) ? 2 : 0; };
+// le niveau pendant la charge, -1 sinon
+function enCharge() {
+  const a = cls("UIDevice").currentDevice();
+  a.setBatteryMonitoringEnabled_(true);
+  const n = Math.round(a.batteryLevel() * 100);
+  return a.batteryState() >= 2 && n >= 0 ? n : -1;
+}
+function lampe() {
+  try { const c = cls("SBUIFlashlightController"), l = c ? c.sharedInstance() : null; return connait(l, "level") && Number(l.level()) > 0; }
+  catch (e) { noter("lampe : " + e); return false; }
 }
 
 // ======== vues ========
@@ -155,16 +168,21 @@ function creerBloc() {
   const bloc = cls("UIView").alloc().init();
   bloc.setTag_(TAG);
   bloc.setUserInteractionEnabled_(false);
+  return bloc;
+}
+const vider = bloc => { for (const v of bloc.subviews()) v.removeFromSuperview(); };
+// les six éléments du style Classic
+function classique(bloc) {
   for (let i = 1; i <= 6; i++) {
     const v = cls(i === 1 ? "UIImageView" : "UILabel").alloc().init();
     v.setTag_(TAG + i);
     if (i === 1) v.setContentMode_(1); else { v.setAdjustsFontSizeToFitWidth_(true); v.setMinimumScaleFactor_(0.5); }
     bloc.addSubview_(v);
   }
-  return bloc;
 }
-function teinte(alpha) {
-  const code = String(pref("couleur") || "").replace("#", "").trim(), v = /^[0-9a-f]{6}$/i.test(code) ? parseInt(code, 16) : 0xffffff;
+function code(cle, secours) { const c = String(pref(cle) || "").replace("#", "").trim(); return /^[0-9a-f]{6}$/i.test(c) ? parseInt(c, 16) : secours; }
+function teinte(alpha, autre) {
+  const v = autre === undefined ? code("couleur", 0xffffff) : autre;
   return cls("UIColor").call("colorWithRed:green:blue:alpha:", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, alpha);
 }
 function police(taille, graisse) {
@@ -172,9 +190,11 @@ function police(taille, graisse) {
   const d = pref("ronde") ? f.fontDescriptor().fontDescriptorWithDesign_("NSCTFontUIFontDesignRounded") : null;
   return d ? cls("UIFont").fontWithDescriptor_size_(d, taille) : f;
 }
-const hauteurBloc = () => Math.ceil(nombre("taillePetit") * 1.35) * 2 + Math.ceil(nombre("tailleGrand") * 1.2);
+const hauteurBloc = () => style() === 1 ? Math.ceil(corps() * 7.4) : style() === 2 ? Math.ceil(nombre("tailleGrand") * 6.6 + corps() * 4.1) : Math.ceil(nombre("taillePetit") * 1.35) * 2 + Math.ceil(nombre("tailleGrand") * 1.2);
 // trois rangées : batterie ; température et heure ; ciel et date
 function remplir(bloc, t, largeur) {
+  if (style()) { vider(bloc); composer(bloc, t, largeur); return; }
+  if (!bloc.viewWithTag_(TAG + 1)) { vider(bloc); classique(bloc); }
   const grand = nombre("tailleGrand"), petit = nombre("taillePetit"), hp = Math.ceil(petit * 1.35), hg = Math.ceil(grand * 1.2);
   const gauche = Math.floor(largeur * 0.44), droite = largeur - gauche - 8, meteoADroite = pref("inverser");
   const xM = meteoADroite ? largeur - gauche : 0, xH = meteoADroite ? 0 : largeur - droite, coteM = meteoADroite ? 2 : 0, coteH = meteoADroite ? 0 : 2;
@@ -202,6 +222,132 @@ function remplir(bloc, t, largeur) {
   image.setTintColor_(teinte(1));
   image.setFrame_([debut, hp + (hg - cote) / 2, cote, cote]);
   nom.setFrame_([debut + cote + 6, hp, l, hg]);
+}
+
+// ======== styles Lines et Big ========
+// Des rangées de textes, de pastilles et d'icônes. Idée : les horloges à pictogrammes ; dessins et chiffres originaux.
+const corps = () => nombre("taillePetit") * 1.55;
+const ENCRE = 0x14141c;
+const sombre = v => ((v >> 16) & 255) * 0.3 + ((v >> 8) & 255) * 0.59 + (v & 255) * 0.11 < 128;
+const chasse = (taille, graisse) => cls("UIFont").call("monospacedSystemFontOfSize:weight:", taille, graisse);
+let regle = null, noms = {};
+function largeurDe(texte, police) {
+  regle = regle || cls("UILabel").alloc().init();
+  regle.setFont_(police); regle.setText_(texte);
+  return Math.ceil(regle.intrinsicContentSize()[0]);
+}
+// noms courts du jour et du mois, dans la langue choisie
+function courts(d) {
+  const l = langue();
+  if (!noms[l]) {
+    const [, jours, mois] = DATES[l];
+    let j = jours.split("|"), m = mois.split("|");
+    try {
+      const f = cls("NSDateFormatter").alloc().init();
+      f.setLocale_(cls("NSLocale").call("localeWithLocaleIdentifier:", l === "zh" ? "zh-Hans" : l));
+      const a = f.shortStandaloneWeekdaySymbols(), b = f.shortStandaloneMonthSymbols();
+      if (a && a.length === 7 && b && b.length === 12) { j = a.map(String); m = b.map(String); }
+    } catch (e) { noter("noms courts : " + e); }
+    noms[l] = [j, m].map(x => x.map(y => y.replace(/\.$/, "").toUpperCase()));
+  }
+  return [noms[l][0][d.getDay()], String(d.getDate()).padStart(2, "0"), noms[l][1][d.getMonth()]];
+}
+// [sorte, contenu, en couleur ?] ; sortes : t texte, p pastille pleine, o pastille vide, i icône, b jauge
+function rangees(t) {
+  const [jour, date, mois] = courts(new Date()), un = style() === 1;
+  const r = [[["t", jour], ["p", date], ["o", mois], ...(un ? [["t", t[4]]] : [])]];
+  if (t[1]) r.push([...(un ? [["i", "thermometer.medium"], ["t", t[1] + (fahrenheit() ? "F" : "C")], ["i", t[0], 1]] : [["i", t[0], 1], ["t", t[1] + (fahrenheit() ? "F" : "C")]]), ["p", t[2].toUpperCase(), 1]]);
+  if (t[7] >= 0) r.push([["i", "bolt.fill", 1], ["t", t[7] + "%"], ["b", t[7]]]);
+  if (t[8]) r.push([["i", "flashlight.on.fill", 1], ["o", "ON"]]);
+  return r;
+}
+function mesurer(r, s) {
+  const normal = chasse(s, 0), gras = chasse(s * 0.87, 0.3), l = r.map(([k, x]) => k === "t" ? largeurDe(x, normal) : k === "i" ? s * 1.15 : k === "b" ? s * 3.55 : largeurDe(x, gras) + s * 0.72);
+  return { l, total: l.reduce((a, b) => a + b, 0) + s * 0.36 * (r.length - 1), normal, gras };
+}
+function rangee(bloc, r, y, h, largeur) {
+  let s = corps(), m = mesurer(r, s);
+  if (m.total > largeur) { s *= largeur / m.total * 0.99; m = mesurer(r, s); }      // un mot trop long : la rangée rétrécit
+  const encre = code("couleur", 0xffffff), accent = code("accent", 0xffb25c);
+  let X = style() === 2 ? (largeur - m.total) / 2 : 0;
+  r.forEach(([k, contenu, fort], i) => {
+    const c = fort ? accent : encre, l = m.l[i];
+    if (k === "b") {
+      for (let n = 0; n < 10; n++) {
+        const v = cls("UIView").alloc().init();
+        v.setBackgroundColor_(teinte(n < Math.round(contenu / 10) ? 1 : 0.28, n < Math.round(contenu / 10) ? accent : encre));
+        v.setFrame_([X + n * s * 0.36, y + (h - s * 0.85) / 2, s * 0.26, s * 0.85]);
+        v.layer().setCornerRadius_(s * 0.12);
+        bloc.addSubview_(v);
+      }
+    } else if (k === "i") {
+      const v = cls("UIImageView").alloc().init();
+      v.setContentMode_(1);
+      v.setImage_(cls("UIImage").systemImageNamed_(contenu));
+      v.setTintColor_(teinte(1, c));
+      v.setFrame_([X, y + (h - s * 1.15) / 2, s * 1.15, s * 1.15]);
+      bloc.addSubview_(v);
+    } else {
+      const v = cls("UILabel").alloc().init(), pastille = k !== "t", hp = pastille ? s * 1.28 : h;
+      v.setText_(contenu);
+      v.setFont_(pastille ? m.gras : m.normal);
+      v.setTextAlignment_(1);
+      v.setTextColor_(k === "p" ? teinte(1, sombre(c) ? 0xffffff : ENCRE) : teinte(1, c));
+      if (pastille) {
+        const couche = v.layer();
+        couche.setCornerRadius_(s * 0.4);
+        if (k === "p") v.setBackgroundColor_(teinte(1, c));
+        else { couche.setBorderWidth_(Math.max(1, s * 0.07)); couche.setBorderColor_(teinte(1, c).CGColor()); }
+        v.setClipsToBounds_(true);
+      }
+      v.setFrame_([X, y + (h - hp) / 2, l, hp]);
+      bloc.addSubview_(v);
+    }
+    X += l + s * 0.36;
+  });
+}
+// Les gros chiffres : un seul trait épais et rond, sur une grille de 60 x 90. 2 nombres : aller à ou tracer droit ; 6 : courbe
+const CHIFFRES = [
+  [[30, 15], [15, 15, 13, 27, 13, 45], [13, 63, 15, 75, 30, 75], [45, 75, 47, 63, 47, 45], [47, 27, 45, 15, 30, 15]],
+  [[17, 27], [32, 15], [32, 75]],
+  [[15, 27], [15, 10, 45, 10, 45, 29], [45, 45, 15, 54, 15, 75], [46, 75]],
+  [[15, 20], [25, 11, 44, 13, 44, 28], [44, 42, 30, 43, 28, 43], [34, 43, 46, 45, 46, 59], [46, 78, 22, 79, 14, 68]],
+  [[30, 15], [13, 55], [47, 55], [47, 75], [47, 36]],
+  [[43, 15], [18, 15], [16, 41], [30, 32, 46, 38, 46, 55], [46, 79, 16, 79, 14, 65]],
+  [[40, 15], [22, 18, 13, 36, 13, 55], [13, 68, 20, 75, 30, 75], [41, 75, 47, 68, 47, 58], [47, 48, 40, 42, 31, 42], [23, 42, 16, 47, 14, 54]],
+  [[14, 15], [46, 15], [38, 32, 28, 50, 26, 75]],
+  [[30, 15], [40, 15, 44, 21, 44, 28], [44, 36, 38, 42, 30, 43], [20, 44, 13, 50, 13, 59], [13, 69, 20, 75, 30, 75], [40, 75, 47, 69, 47, 59], [47, 50, 40, 44, 30, 43], [22, 42, 16, 36, 16, 28], [16, 21, 20, 15, 30, 15]],
+  [[20, 75], [38, 72, 47, 54, 47, 35], [47, 22, 40, 15, 30, 15], [19, 15, 13, 22, 13, 32], [13, 42, 20, 48, 29, 48], [37, 48, 44, 43, 46, 36]]
+];
+function chiffre(bloc, n, x, y, u, couleur) {
+  const p = cls("UIBezierPath").bezierPath();
+  CHIFFRES[n].forEach((q, i) => {
+    const z = q.map((v, j) => v * u);
+    if (q.length === 6) p.addCurveToPoint_controlPoint1_controlPoint2_([z[4], z[5]], [z[0], z[1]], [z[2], z[3]]);
+    else if (i) p.addLineToPoint_(z); else p.moveToPoint_(z);
+  });
+  const v = cls("UIView").alloc().init(), c = cls("CAShapeLayer").layer();
+  v.setFrame_([x, y, 60 * u, 90 * u]);
+  c.setFrame_([0, 0, 60 * u, 90 * u]);
+  c.setContentsScale_(3);
+  c.setPath_(p.CGPath());
+  c.setFillColor_(null);
+  c.setStrokeColor_(couleur.CGColor());
+  c.setLineWidth_(22 * u);
+  c.setLineCap_("round");
+  c.setLineJoin_("round");
+  v.layer().addSublayer_(c);
+  bloc.addSubview_(v);
+}
+function composer(bloc, t, largeur) {
+  const s = corps(), h = Math.ceil(s * 1.5), pas = h + Math.round(s * 0.35);
+  let y = 0;
+  if (style() === 2) {
+    const u = Math.min(nombre("tailleGrand") * 4.4, largeur) / 120, x = (largeur - 120 * u) / 2;
+    [...t[4].replace(/\D/g, "")].forEach((n, i) => chiffre(bloc, Number(n), x + (i % 2) * 60 * u, (i > 1 ? 88 : 0) * u, u, teinte(1, i > 1 ? code("accent", 0xffb25c) : undefined)));
+    y = 178 * u + s * 0.5;
+  }
+  for (const r of rangees(t)) { rangee(bloc, r, y, h, largeur); y += pas; }
 }
 function masquer(hote, oui) {
   for (const v of hote.subviews()) {
@@ -274,7 +420,7 @@ function scene() {
 }
 function fermerApercu() { if (carte) { carte.setHidden_(true); carte = null; } }
 function apercu() {
-  const U = cls("UIColor"), e = (W - 24) / W, haut = hauteurBloc(), h = Math.round(haut * e + 52);
+  const U = cls("UIColor"), haut = hauteurBloc(), e = Math.min((W - 24) / W, 280 / haut), h = Math.round(haut * e + 52);
   if (!carte) {
     const s = scene();
     if (!s) return;

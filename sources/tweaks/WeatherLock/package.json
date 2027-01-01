@@ -1,11 +1,22 @@
 {
  "id": "com.yv5b0.weatherlock",
  "name": "WeatherTime",
- "version": "1.2.2",
+ "version": "1.3",
  "author": "YV5B0",
  "section": "Lock Screen",
- "description": "Weather, time, date and battery side by side on the Lock Screen, the Home Screen or both, in 17 languages.",
+ "description": "Weather, time, date and battery on the Lock Screen, the Home Screen or both, in 17 languages. Three styles: Classic, Lines (text, pills and icons) and Big (large round digits).",
  "prefs": [
+  {
+   "key": "style",
+   "title": "Style",
+   "kind": "choice",
+   "default": "Classic",
+   "options": [
+    "Classic",
+    "Lines",
+    "Big"
+   ]
+  },
   {
    "key": "ou",
    "title": "Show on",
@@ -62,7 +73,7 @@
   },
   {
    "key": "inverser",
-   "title": "Weather on the right",
+   "title": "Weather on the right (Classic)",
    "kind": "switch",
    "default": false
   },
@@ -74,7 +85,7 @@
   },
   {
    "key": "ronde",
-   "title": "Rounded font",
+   "title": "Rounded font (Classic)",
    "kind": "switch",
    "default": true
   },
@@ -130,6 +141,12 @@
    "default": "#FFFFFF"
   },
   {
+   "key": "accent",
+   "title": "Accent color (Lines, Big)",
+   "kind": "text",
+   "default": "#FFB25C"
+  },
+  {
    "key": "apercu",
    "title": "Live preview",
    "kind": "switch",
@@ -137,7 +154,7 @@
   },
   {
    "kind": "note",
-   "title": "On the Home Screen it sits on the first page, under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
+   "title": "Lines shows the battery while charging and the flashlight while it is on. On the Home Screen it sits on the first page, under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
   },
   {
    "kind": "note",
