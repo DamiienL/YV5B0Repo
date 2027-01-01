@@ -1,11 +1,22 @@
 {
  "id": "com.yv5b0.weatherlock",
  "name": "WeatherLock",
- "version": "1.1",
+ "version": "1.2",
  "author": "YV5B0",
  "section": "Lock Screen",
- "description": "Weather, time, date and battery side by side on the Lock Screen, in 17 languages.",
+ "description": "Weather, time, date and battery side by side on the Lock Screen, the Home Screen or both, in 17 languages.",
  "prefs": [
+  {
+   "key": "ou",
+   "title": "Show on",
+   "kind": "choice",
+   "default": "Lock Screen",
+   "options": [
+    "Lock Screen",
+    "Home Screen",
+    "Both"
+   ]
+  },
   {
    "key": "ville",
    "title": "City",
@@ -87,12 +98,21 @@
   },
   {
    "key": "haut",
-   "title": "Vertical offset",
+   "title": "Lock Screen offset",
    "kind": "slider",
    "default": 0,
    "min": -40,
    "max": 300,
    "step": 1
+  },
+  {
+   "key": "hautAccueil",
+   "title": "Home Screen offset",
+   "kind": "slider",
+   "default": 0,
+   "min": -20,
+   "max": 640,
+   "step": 5
   },
   {
    "key": "marge",
@@ -117,7 +137,7 @@
   },
   {
    "kind": "note",
-   "title": "The preview shows up when you change a setting. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
+   "title": "On the Home Screen it sits on the first page, under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
   },
   {
    "kind": "note",

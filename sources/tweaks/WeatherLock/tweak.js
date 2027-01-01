@@ -222,13 +222,39 @@ function afficher(hote, t, refaire) {
   masquer(hote, true);
   bloc.setAlpha_(hote.timeAlpha());
 }
+// Où l'afficher : « Lock Screen », « Home Screen » ou « Both »
+const surVerrou = () => !/^Home/.test(pref("ou")), surAccueil = () => /^(Home|Both)/.test(pref("ou"));
 function toutAfficher() {
   if (!actif) return;
   const t = lignes(false);
   dernier = JSON.stringify(t);
-  for (const hote of views(CLASSE)) afficher(hote, t, true);
+  if (surVerrou()) for (const hote of views(CLASSE)) afficher(hote, t, true); else retirerVerrou();
+  accueil(t, true);
 }
-function toutRetirer() {
+// La première page de l'accueil : le bloc est posé dedans, sous les icônes, et glisse avec elle
+let hautPage = 0;
+function accueil(t, refaire) {
+  try {
+    const pages = views("SBIconListView").filter(l => /^SBIconLocationRoot/.test(String(l.iconLocation() || "")) && !/Dock/.test(String(l.iconLocation())));
+    const premiere = actif && surAccueil() ? pages.reduce((a, l) => !a || l.frame()[0] < a.frame()[0] ? l : a, null) : null;
+    for (const l of pages) {
+      let bloc = l.viewWithTag_(TAG);
+      if (!premiere || !l.isEqual_(premiere)) { if (bloc) bloc.removeFromSuperview(); continue; }
+      const neuf = !bloc;
+      if (neuf) { bloc = creerBloc(); l.insertSubview_atIndex_(bloc, 0); }
+      const marge = nombre("marge"), largeur = l.bounds()[2], vu = l.call("convertRect:toView:", l.bounds(), null);
+      // pendant un zoom d'iOS (app ouverte, sélecteur), la page n'est pas à sa taille : on garde la dernière bonne mesure
+      if (Math.abs(vu[2] - largeur) < 1 && vu[1] >= 0 && vu[1] < 200) hautPage = vu[1];
+      const voulu = [marge, 67 - hautPage + nombre("hautAccueil"), Math.max(200, largeur - 2 * marge), hauteurBloc()];
+      const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);
+      if (bouge) bloc.setFrame_(voulu);
+      if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);
+    }
+    if (premiere) noter("affiché sur la première page de l'accueil");
+  } catch (e) { noter("accueil : " + e); }
+}
+function toutRetirer() { retirerVerrou(); accueil(null, false); }
+function retirerVerrou() {
   for (const hote of views(CLASSE)) {
     const b = hote.viewWithTag_(TAG);
     if (b) b.removeFromSuperview();
@@ -283,7 +309,7 @@ function apercu() {
 // ======== branchements ========
 hook(CLASSE, "layoutSubviews", (hote, orig) => {
   orig();
-  if (!actif || enCours) return;
+  if (!actif || enCours || !surVerrou()) return;
   enCours = true;
   try { const t = lignes(false), x = JSON.stringify(t), change = x !== dernier; dernier = x; afficher(hote, t, change); } catch (e) { noter("affichage : " + e); } finally { enCours = false; }
 });
@@ -303,7 +329,8 @@ onSwitch(etat => { actif = etat; if (etat) { toutAfficher(); prochaine = 0; } el
 every(5, () => {
   if (!actif) return;
   try {
-    if (JSON.stringify(lignes(false)) !== dernier) toutAfficher();
+    const t = lignes(false);
+    if (JSON.stringify(t) !== dernier) toutAfficher(); else if (surAccueil()) accueil(t, false);      // la page peut avoir été refaite par iOS
     if (ville() && Date.now() >= prochaine) chercherMeteo();
   } catch (e) { noter("suivi : " + e); }
 });
