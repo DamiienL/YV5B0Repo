@@ -130,15 +130,13 @@ function mode() {
   for (const o of [e, c]) if (connait(o, "unlockedEnvironmentMode")) return Number(o.call("unlockedEnvironmentMode"));
   return null;
 }
-let etatVu = "", etats = 0, dejaFerme = false;
+let etatVu = "", etats = 0;
 function ouvert() {
   const a = annonce(), m = mode(), r = regard();
   const etat = "iOS " + a + ", mode " + m + ", cartes " + cartes.length + " " + r;
   if (etat !== etatVu && etats < 24) { etatVu = etat; etats++; log("iPad Dock : état : " + etat); }      // pour comprendre à distance
-  if (m === 1 || m === 3) { dejaFerme = true; return false; }
-  if (a === false) dejaFerme = true;
-  if (m === 2 || r === true) return true;
-  return a === true && dejaFerme;                          // une réponse toujours « oui » ne veut rien dire
+  if (a === false) return false;                           // vérifié sur iPhone 14 Plus, iOS 27.0
+  return a === null ? r === true : r !== false;
 }
 function retenir(vue) { if (!cartes.some(c => c.vue.isEqual_(vue))) cartes.push({ vue, page: null }); if (cartes.length > 40) cartes.shift(); }
 function guetterCartes() {
