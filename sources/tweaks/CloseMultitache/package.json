@@ -1,18 +1,18 @@
 {
  "id": "fr.yv5b0.toutfermer",
  "name": "CloseMultitâche",
- "version": "1.2",
+ "version": "1.2.1",
  "author": "YV5B0",
- "section": "Multitâche · Multitasking",
- "description": "Un bouton Liquid Glass dans le sélecteur d'apps pour tout fermer d'un coup. / A Liquid Glass button in the App Switcher that closes every app at once. 17 languages.",
+ "section": "Multitâche",
+ "description": "Un bouton Liquid Glass dans le sélecteur d'apps pour tout fermer d'un coup.",
  "prefs": [
   {
    "key": "langue",
-   "title": "Langue · Language",
+   "title": "Langue",
    "kind": "choice",
-   "default": "Automatique · Automatic",
+   "default": "Automatique",
    "options": [
-    "Automatique · Automatic",
+    "Automatique",
     "Français",
     "English",
     "Español",
@@ -30,83 +30,135 @@
     "繁體中文",
     "日本語",
     "한국어"
-   ]
+   ],
+   "title_en": "Language",
+   "options_en": [
+    "Automatic",
+    "Français",
+    "English",
+    "Español",
+    "Deutsch",
+    "Italiano",
+    "Português",
+    "Nederlands",
+    "Polski",
+    "Türkçe",
+    "Русский",
+    "Українська",
+    "العربية",
+    "Tiếng Việt",
+    "简体中文",
+    "繁體中文",
+    "日本語",
+    "한국어"
+   ],
+   "default_en": "Automatic"
   },
   {
    "key": "forme",
-   "title": "Forme du bouton · Button shape",
+   "title": "Forme du bouton",
    "kind": "choice",
-   "default": "Texte · Text",
+   "default": "Texte",
    "options": [
-    "Texte · Text",
-    "Rond avec poubelle · Round with trash can"
-   ]
+    "Texte",
+    "Rond avec poubelle"
+   ],
+   "title_en": "Button shape",
+   "options_en": [
+    "Text",
+    "Round with trash can"
+   ],
+   "default_en": "Text"
   },
   {
    "key": "texte",
-   "title": "Texte du bouton (vide = automatique) · Button text (empty = automatic)",
+   "title": "Texte du bouton (vide = automatique)",
    "kind": "text",
-   "default": ""
+   "default": "",
+   "title_en": "Button text (empty = automatic)"
   },
   {
    "key": "position",
    "title": "Position",
    "kind": "choice",
-   "default": "En bas · Bottom",
+   "default": "En bas",
    "options": [
-    "En bas · Bottom",
-    "En haut · Top",
-    "En bas à gauche · Bottom left",
-    "En bas à droite · Bottom right"
-   ]
+    "En bas",
+    "En haut",
+    "En bas à gauche",
+    "En bas à droite"
+   ],
+   "title_en": "Position",
+   "options_en": [
+    "Bottom",
+    "Top",
+    "Bottom left",
+    "Bottom right"
+   ],
+   "default_en": "Bottom"
   },
   {
    "key": "style",
    "title": "Style",
    "kind": "choice",
-   "default": "Verre · Glass",
+   "default": "Verre",
    "options": [
-    "Verre · Glass",
-    "Verre rouge · Red glass"
-   ]
+    "Verre",
+    "Verre rouge"
+   ],
+   "title_en": "Style",
+   "options_en": [
+    "Glass",
+    "Red glass"
+   ],
+   "default_en": "Glass"
   },
   {
    "key": "confirmer",
-   "title": "Demander confirmation · Ask to confirm",
+   "title": "Demander confirmation",
    "kind": "switch",
-   "default": false
+   "default": false,
+   "title_en": "Ask to confirm"
   },
   {
    "key": "musique",
-   "title": "Garder l'app qui joue de la musique · Keep the app playing music",
+   "title": "Garder l'app qui joue de la musique",
    "kind": "switch",
-   "default": true
+   "default": true,
+   "title_en": "Keep the app playing music"
   },
   {
    "key": "outils",
-   "title": "Garder jinsb et Cyanide · Keep jinsb and Cyanide",
+   "title": "Garder jinsb et Cyanide",
    "kind": "switch",
-   "default": true
+   "default": true,
+   "title_en": "Keep jinsb and Cyanide"
   },
   {
    "key": "garder",
-   "title": "Apps à garder, séparées par des virgules · Apps to keep, separated by commas",
+   "title": "Apps à garder, séparées par des virgules",
    "kind": "text",
-   "default": ""
+   "default": "",
+   "title_en": "Apps to keep, separated by commas"
   },
   {
    "key": "vibration",
-   "title": "Vibration · Haptics",
+   "title": "Vibration",
    "kind": "switch",
-   "default": true
+   "default": true,
+   "title_en": "Haptics"
   },
   {
    "kind": "note",
-   "title": "Ouvrez le sélecteur d'apps et touchez le bouton : chaque app est fermée comme si vous l'aviez balayée. · Open the App Switcher and tap the button: each app closes as if you had swiped it away."
+   "title": "Ouvrez le sélecteur d'apps et touchez le bouton : chaque app est fermée comme si vous l'aviez balayée.",
+   "title_en": "Open the App Switcher and tap the button: each app closes as if you had swiped it away."
   },
   {
    "kind": "note",
-   "title": "Par · By YV5B0 · Twitter/X : @YV5B0"
+   "title": "Par YV5B0 · Twitter/X : @YV5B0",
+   "title_en": "By YV5B0 · Twitter/X: @YV5B0"
   }
- ]
+ ],
+ "section_en": "Multitasking",
+ "description_en": "A Liquid Glass button in the App Switcher that closes every app at once. 17 languages."
 }

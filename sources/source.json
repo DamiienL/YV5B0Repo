@@ -1,5 +1,7 @@
 {
  "name": "YV5B0 Repo",
- "description": "Tweaks en français et en anglais · French and English tweaks, par YV5B0 (Twitter/X : @YV5B0) : Heure et Date, Horloge, ColorBadge, BatteryBar, MiniBar, CloseMultitâche, HideBar et test thème.",
- "icon": "icon.png"
+ "description": "Tweaks par YV5B0 (Twitter/X : @YV5B0) : Heure et Date, Horloge, ColorBadge, BatteryBar, MiniBar, CloseMultitâche, HideBar et test thème.",
+ "icon": "icon.png",
+ "name_en": "YV5B0 Repo (EN)",
+ "description_en": "Tweaks by YV5B0 (Twitter/X: @YV5B0): Heure et Date, Horloge, ColorBadge, BatteryBar, MiniBar, CloseMultitâche, HideBar and test thème."
 }

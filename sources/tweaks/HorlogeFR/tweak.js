@@ -115,7 +115,7 @@ function placer(hote, pile, textes) {
   return true;
 }
 function remplir(pile, textes) {
-  const alignement = Math.max(0, ["Gauche", "Centre", "Droite"].indexOf(pref("position")));
+  const alignement = Math.max(0, ["Gauche", "Centre", "Droite", "Left", "Center", "Right"].indexOf(pref("position"))) % 3;
   const alpha = nombre("opacite") / 100, largeur = pile.bounds()[2];
   let y = 0, centreHeure = largeur / 2;
   textes.forEach((texte, i) => {

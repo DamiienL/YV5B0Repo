@@ -12,6 +12,12 @@ Dans [jinsb](https://github.com/34306/jinsb), ouvrez **Sources**, touchez **+** 
 https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 ```
 
+**English settings:** add this address instead (not both):
+
+```
+https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/en/repo.json
+```
+
 ## Tweaks
 
 | Tweak | Ce qu'il fait | À désactiver avant |

@@ -1,46 +1,55 @@
 {
  "id": "fr.yv5b0.hidebar",
  "name": "HideBar",
- "version": "1.0.3",
+ "version": "1.0.4",
  "author": "Alaaaya ; version FR : YV5B0",
- "section": "Écran verrouillé · Lock Screen",
- "description": "Masque la barre horizontale en bas de l'écran verrouillé, et au choix sur l'écran d'accueil et dans les apps. Le balayage fonctionne toujours. / Hides the bar at the bottom of the Lock Screen, and optionally on the Home Screen and in apps. Swiping still works.",
+ "section": "Écran verrouillé",
+ "description": "Masque la barre horizontale en bas de l'écran verrouillé, et au choix sur l'écran d'accueil et dans les apps. Le balayage fonctionne toujours.",
  "prefs": [
   {
    "key": "enabled",
-   "title": "Activer · Enable",
+   "title": "Activer",
    "kind": "switch",
-   "default": true
+   "default": true,
+   "title_en": "Enable"
   },
   {
    "key": "onLock",
-   "title": "Masquer sur l'écran verrouillé · Hide on the Lock Screen",
+   "title": "Masquer sur l'écran verrouillé",
    "kind": "switch",
-   "default": true
+   "default": true,
+   "title_en": "Hide on the Lock Screen"
   },
   {
    "key": "onHome",
-   "title": "Masquer sur l'écran d'accueil · Hide on the Home Screen",
+   "title": "Masquer sur l'écran d'accueil",
    "kind": "switch",
-   "default": false
+   "default": false,
+   "title_en": "Hide on the Home Screen"
   },
   {
    "key": "onApps",
-   "title": "Masquer dans les apps · Hide in apps",
+   "title": "Masquer dans les apps",
    "kind": "switch",
-   "default": false
+   "default": false,
+   "title_en": "Hide in apps"
   },
   {
    "kind": "note",
-   "title": "Seule la barre visible est masquée : balayer vers le haut déverrouille et ramène toujours à l'accueil. Le centre de contrôle, la bibliothèque d'apps et le sélecteur d'apps gardent leur barre. Désactiver HideBar la fait revenir. · Only the visible bar is hidden: swiping up still unlocks and goes Home. Control Center, the App Library and the App Switcher keep their bar. Turning HideBar off brings it back."
+   "title": "Seule la barre visible est masquée : balayer vers le haut déverrouille et ramène toujours à l'accueil. Le centre de contrôle, la bibliothèque d'apps et le sélecteur d'apps gardent leur barre. Désactiver HideBar la fait revenir.",
+   "title_en": "Only the visible bar is hidden: swiping up still unlocks and goes Home. Control Center, the App Library and the App Switcher keep their bar. Turning HideBar off brings it back."
   },
   {
    "kind": "note",
-   "title": "Ne pas activer en même temps que HideBar d'origine. · Do not use together with the original HideBar."
+   "title": "Ne pas activer en même temps que HideBar d'origine.",
+   "title_en": "Do not use together with the original HideBar."
   },
   {
    "kind": "note",
-   "title": "Créé par Alaaaya. Version française par YV5B0 · Twitter/X : @YV5B0 · Created by Alaaaya. French version by YV5B0."
+   "title": "Créé par Alaaaya. Version française par YV5B0 · Twitter/X : @YV5B0",
+   "title_en": "Created by Alaaaya. Adapted by YV5B0 · Twitter/X: @YV5B0"
   }
- ]
+ ],
+ "section_en": "Lock Screen",
+ "description_en": "Hides the bar at the bottom of the Lock Screen, and optionally on the Home Screen and in apps. Swiping still works."
 }
