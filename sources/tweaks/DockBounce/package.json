@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.dockbounce",
  "name": "DockBounce",
- "version": "1.1",
+ "version": "1.2",
  "author": "YV5B0",
  "section": "Dock",
  "description": "Une app du dock sautille quand elle reçoit une notification, jusqu'à ce que vous l'ouvriez. / A Dock app bounces when it gets a notification, until you open it.",
@@ -25,12 +25,6 @@
    "min": 6,
    "max": 40,
    "step": 2
-  },
-  {
-   "key": "sansBadge",
-   "title": "Aussi les notifications sans badge, 5 sauts au plus · Also notifications without a badge, 5 bounces at most",
-   "kind": "switch",
-   "default": false
   },
   {
    "key": "essai",

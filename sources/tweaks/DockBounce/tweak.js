@@ -1,10 +1,10 @@
 // DockBounce : une app du dock sautille quand elle reçoit une notification.
-// L'arrivée est repérée par la pastille de l'app, et par le centre de notifications quand iOS le permet.
+// Seul le badge compte : pas de badge, pas d'animation.
 // Par YV5B0. Licence GPLv3.
 const CLE = "yv5b0.saut", ICONE = "SBIconView", CYCLE = 1.6;
 let actif = true, avertis = {}, dock = [], tour = 0, essai = null, finEssai = 0;
 const connues = {};          // app -> { pastille } au dernier passage
-const sauts = {};            // app -> { fin, pastille } ; fin : 0 tant que le dock n'a pas été vu, Infinity jusqu'à l'ouverture
+const sauts = {};            // app -> { fin } : 0 tant que le dock n'a pas été vu, Infinity jusqu'à l'ouverture
 function noter(m) { if (!avertis[m]) { avertis[m] = true; log("DockBounce : " + m); } }
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 
@@ -71,9 +71,9 @@ function animer(vue, oui) {
   a.setRemovedOnCompletion_(false);
   calque.addAnimation_forKey_(a, CLE);
 }
-function demander(id, origine) {
-  if (!sauts[id]) noter("notification pour " + id + " (" + origine + ")");
-  sauts[id] = { fin: 0, pastille: origine === "pastille" };
+function demander(id) {
+  if (!sauts[id]) noter("notification pour " + id + "");
+  sauts[id] = { fin: 0 };
 }
 function duree() {
   const n = parseInt(pref("arret"), 10);                   // « 5 sauts », « 10 sauts », ou rien : jusqu'à l'ouverture
@@ -85,11 +85,10 @@ function passer() {
   for (const { vue, id, pastille: n } of liste) {
     const avant = connues[id];
     connues[id] = { pastille: n };
-    if (avant && n > avant.pastille && id !== ouverte) demander(id, "pastille");
-    if (id === ouverte || (avant && avant.pastille > 0 && n === 0)) delete sauts[id];       // ouverte ou lue
-    if (sauts[id] && sauts[id].pastille && n === 0) delete sauts[id];                         // plus de badge : plus de raison de sauter
+    if (avant && n > avant.pastille && id !== ouverte) demander(id);
+    if (id === ouverte || n === 0) delete sauts[id];                                          // app ouverte, ou plus de badge
     const s = sauts[id];
-    if (s && dockVu && !s.fin) s.fin = maintenant + (s.pastille ? duree() : Math.min(duree(), 5 * CYCLE * 1000));                                  // le compte commence quand on voit le dock
+    if (s && dockVu && !s.fin) s.fin = maintenant + duree();                                  // le compte commence quand on voit le dock
     if (s && s.fin && maintenant >= s.fin) delete sauts[id];
     animer(vue, dockVu && (!!sauts[id] || maintenant < finEssai));
   }
@@ -102,26 +101,10 @@ function arreter() {
 }
 
 // ======== branchements ========
-function recente(demande) {
-  const d = connait(demande, "timestamp") ? demande.timestamp() : null;
-  if (!connait(d, "timeIntervalSinceNow")) { noter("notification sans date, ignorée"); return false; }
-  return Math.abs(Number(d.timeIntervalSinceNow())) < 10;
-}
 function demarrer() {
   essai = !!pref("essai");
-  // Certaines apps préviennent sans pastille : le répartiteur d'iOS les donne aussi, mais il renvoie parfois d'anciennes
-  // notifications. C'est donc un réglage à part, et seules celles de moins de 10 secondes comptent.
-  const R = "NCNotificationDispatcher", S = "postNotificationWithRequest:";
-  let direct = false;
-  if (cls(R) && cls(R).instancesRespondToSelector_(S)) direct = hook(R, S, (soi, orig, demande) => {
-    if (actif && pref("sansBadge")) try {
-      const id = connait(demande, "sectionIdentifier") ? String(demande.sectionIdentifier()) : "";
-      if (id && connues[id] && recente(demande)) after(0.3, () => { try { if (actif && devant() !== id) demander(id, "notification"); } catch (e) { noter("notification : " + e); } });
-    } catch (e) { noter("lecture : " + e); }
-    return orig();
-  });
   suivre();
-  log("DockBounce : apps du dock", Object.keys(connues).join(", ") || "aucune", "- notifications sans pastille :", !!direct);
+  log("DockBounce : apps du dock", Object.keys(connues).join(", ") || "aucune");
   every(1, suivre);
 }
 onPrefs(() => {
