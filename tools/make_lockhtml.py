@@ -122,4 +122,30 @@ for(const p of P){const s=(wd+.35*S(t*.9+p.k))*p.r*.16,X=(p.x+s)*W,Y=p.y*H+Math.
 for(const q of Q){const u=(q.o+t*q.v)%1,X=(.7-u*1.05-.07*S(t*.5+q.k)*u+.16*(q.y-.5))*W,Y=(.5-.13*u-(q.y-.42)*.62*u+.025*S(t*.8+q.k))*H,z=q.z*W*.11;x.save();x.translate(X,Y);x.rotate(-.5+.45*S(t*.7+q.k));x.globalAlpha=Math.min(1,u*9)*Math.min(1,(1-u)*6)*(Y<H*.3?.55:.95);x.drawImage(sd,-z/2,-z/2,z,z);x.restore()}x.globalAlpha=1;
 for(const l of L){const X=l.x*W,y=H*(1.005-l.h),d=(l.b+(wd*.03+.012*S(t*1.3+l.k))*(l.h*9))*W;x.fillStyle=l.c;x.beginPath();x.moveTo(X-l.w,H);x.quadraticCurveTo(X-l.w*.4,(y+H)/2,X+d,y);x.quadraticCurveTo(X+l.w*.6,(y+H)/2,X+l.w,H);x.fill()}
 x.globalCompositeOperation='lighter';for(const m of M){const a=.5+.5*S(t*.8+m.k);glow(x,(m.x+.03*S(t*.3+m.k))*W,(m.y-.02*S(t*.2+m.k*2))*H,m.r*6,'255,215,150',.45*a)}}""")
+TH['hexa']=('Hex Light','#06070c',"""
+let r,Z,tl,cl,vg;const hex=(g,q)=>{g.beginPath();for(let i=0;i<6;i++){const a=T*(i/6+1/12);g.lineTo(C(a)*q,S(a)*q)}g.closePath()};
+function sprite(w,f){const k=document.createElement('canvas');k.width=k.height=Math.ceil(w*D);const g=k.getContext('2d');g.scale(k.width/w,k.width/w);g.translate(w/2,w/2);f(g);return k}
+function init(){b.fillStyle='#06070c';b.fillRect(0,0,W,H);r=W/8.2;const q=r*.95,w=r*2.2;
+// la tuile : métal sombre brossé, chaque arête prend la lumière différemment
+tl=Array.from({length:4},(_,n)=>sprite(w,g=>{g.fillStyle='#14161f';hex(g,q);g.fill();for(let i=0;i<6;i++){const a=T*(i/6+1/12),e=a+T/6,m=a+T/12,u=(-C(m)*.35-S(m)*.94)*.5+.5;g.fillStyle=`rgb(${14+72*u**1.6},${16+76*u**1.6},${24+92*u**1.6})`;g.beginPath();g.moveTo(C(a)*q,S(a)*q);g.lineTo(C(e)*q,S(e)*q);g.lineTo(C(e)*q*.9,S(e)*q*.9);g.lineTo(C(a)*q*.9,S(a)*q*.9);g.fill()}
+hex(g,q*.905);g.clip();g.fillStyle=grad(g,-q,q,'#2b2f3e','#1a1d28','#101219');g.fillRect(-q,-q,2*q,2*q);g.rotate(T*n/8+.3);for(let y=-q*1.5;y<q*1.5;y+=.8){g.fillStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},${R()*.075})`;g.fillRect(-q*1.5,y,q*3,.8)}}));
+cl=['60,140,255','150,80,255','255,70,150','255,140,50','40,215,190'].map(c=>sprite(w,g=>{hex(g,q*.905);g.save();g.clip();const k=g.createRadialGradient(0,-q*.25,0,0,0,q);k.addColorStop(0,`rgba(${c},.95)`);k.addColorStop(1,`rgba(${c},.5)`);g.fillStyle=k;g.fillRect(-q,-q,2*q,2*q);g.restore();g.strokeStyle=`rgba(255,255,255,.35)`;g.lineWidth=.8;hex(g,q*.9);g.stroke()}));
+Z=[];const dx=r*Math.sqrt(3),dy=r*1.5;let j=0;for(let y=-dy*.3;y<H+r;y+=dy,j++)for(let X=(j%2)*dx/2-dx*.1;X<W+dx;X+=dx)Z.push({x:X,y,k:R()*T,s:.12+.16*R(),n:Math.floor(R()*4),c:R()});
+vg=x.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(4,5,10,.62)');vg.addColorStop(.3,'rgba(4,5,10,.42)');vg.addColorStop(.55,'rgba(4,5,10,0)');vg.addColorStop(1,'rgba(4,5,10,.25)')}
+const rgb=['60,140,255','150,80,255','255,70,150','255,140,50','40,215,190'];
+function draw(t){const u=t/16,i=Math.floor(u)%5,f=Math.min(1,Math.max(0,(u%1-.7)/.3)),n=(i+1)%5;x.globalCompositeOperation='lighter';
+for(const[c,a]of[[rgb[i],1-f],[rgb[n],f]])if(a>0){glow(x,W*(.5+.45*S(t*.21)),H*(.62+.28*C(t*.17)),W*.8,c,.95*a);glow(x,W*(.5+.5*S(t*.15+2)),H*(.5+.4*S(t*.13+1)),W*.6,c,.7*a)}x.globalCompositeOperation='source-over';
+const w=r*2.2;for(const z of Z){const o=S(z.x/W*3.2-z.y/H*5+t*.55),h=.5+.5*o,q=w*(.925+.075*h),y=z.y-h*2.5;x.drawImage(tl[z.n],z.x-q/2,y-q/2,q,q);const a=Math.max(0,S(t*z.s*2+z.k)-.55)/.45,e=a*a*(3-2*a)*.85;if(e>.01&&z.c<.6){if(f<1){x.globalAlpha=e*(1-f);x.drawImage(cl[i],z.x-q/2,y-q/2,q,q)}if(f>0){x.globalAlpha=e*f;x.drawImage(cl[n],z.x-q/2,y-q/2,q,q)}x.globalAlpha=1}}
+x.fillStyle=vg;x.fillRect(0,0,W,H)}""")
+# variante : lumière blanche d'un côté, rouge de l'autre, et des tuiles des deux couleurs
+def autre(js,*p):
+    for a,z in p:
+        assert a in js,a
+        js=js.replace(a,z)
+    return js
+TH['hexa-rouge']=('Hex Red & White',"#0a0607",autre(TH['hexa'][2],("'60,140,255','150,80,255','255,70,150','255,140,50','40,215,190'","'235,240,255','255,28,44'"),
+ ("const u=t/16,i=Math.floor(u)%5,f=Math.min(1,Math.max(0,(u%1-.7)/.3)),n=(i+1)%5;",""),
+ ("for(const[c,a]of[[rgb[i],1-f],[rgb[n],f]])if(a>0){glow(x,W*(.5+.45*S(t*.21)),H*(.62+.28*C(t*.17)),W*.8,c,.95*a);glow(x,W*(.5+.5*S(t*.15+2)),H*(.5+.4*S(t*.13+1)),W*.6,c,.7*a)}",
+  "const v=t*.19;glow(x,W*(.5+.48*S(v)),H*(.6+.27*C(v*.8)),W*.72,rgb[1],1);glow(x,W*(.5-.48*S(v)),H*(.6-.25*C(v*.8)),W*.62,rgb[0],.8);"),
+ ("if(f<1){x.globalAlpha=e*(1-f);x.drawImage(cl[i],z.x-q/2,y-q/2,q,q)}if(f>0){x.globalAlpha=e*f;x.drawImage(cl[n],z.x-q/2,y-q/2,q,q)}","x.globalAlpha=e;x.drawImage(cl[z.c<.24?0:1],z.x-q/2,y-q/2,q,q);")))
 for k,(name,col,js) in TH.items(): open(f'lockhtml/{k}.html','w').write(BASE%dict(name=name,col=col,js=js.strip()))

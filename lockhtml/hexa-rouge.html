@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Hex Red & White · YV5B0</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Hex Red & White, thème pour LockHTML Reborn (jinsb). Par YV5B0. Licence GPLv3. -->
+<style>html,body{margin:0;height:100%;background:#0a0607;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),D=Math.min(2,devicePixelRatio||1),R=Math.random,S=Math.sin,C=Math.cos,T=Math.PI*2;let W,H,bg,b;
+const grad=(g,y0,y1,...s)=>{const r=g.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>r.addColorStop(i/(s.length-1),v));return r};
+const disc=(g,X,Y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,r,0,T);g.fill()};
+const glow=(g,X,Y,r,rgb,a)=>{const q=g.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)};
+const noise=(v,k)=>S(v*1.7+k)*.5+S(v*3.9+k*2.1)*.3+S(v*9.1+k*.7)*.12;
+let r,Z,tl,cl,vg;const hex=(g,q)=>{g.beginPath();for(let i=0;i<6;i++){const a=T*(i/6+1/12);g.lineTo(C(a)*q,S(a)*q)}g.closePath()};
+function sprite(w,f){const k=document.createElement('canvas');k.width=k.height=Math.ceil(w*D);const g=k.getContext('2d');g.scale(k.width/w,k.width/w);g.translate(w/2,w/2);f(g);return k}
+function init(){b.fillStyle='#06070c';b.fillRect(0,0,W,H);r=W/8.2;const q=r*.95,w=r*2.2;
+// la tuile : métal sombre brossé, chaque arête prend la lumière différemment
+tl=Array.from({length:4},(_,n)=>sprite(w,g=>{g.fillStyle='#14161f';hex(g,q);g.fill();for(let i=0;i<6;i++){const a=T*(i/6+1/12),e=a+T/6,m=a+T/12,u=(-C(m)*.35-S(m)*.94)*.5+.5;g.fillStyle=`rgb(${14+72*u**1.6},${16+76*u**1.6},${24+92*u**1.6})`;g.beginPath();g.moveTo(C(a)*q,S(a)*q);g.lineTo(C(e)*q,S(e)*q);g.lineTo(C(e)*q*.9,S(e)*q*.9);g.lineTo(C(a)*q*.9,S(a)*q*.9);g.fill()}
+hex(g,q*.905);g.clip();g.fillStyle=grad(g,-q,q,'#2b2f3e','#1a1d28','#101219');g.fillRect(-q,-q,2*q,2*q);g.rotate(T*n/8+.3);for(let y=-q*1.5;y<q*1.5;y+=.8){g.fillStyle=`rgba(${R()<.5?'255,255,255':'0,0,0'},${R()*.075})`;g.fillRect(-q*1.5,y,q*3,.8)}}));
+cl=['235,240,255','255,28,44'].map(c=>sprite(w,g=>{hex(g,q*.905);g.save();g.clip();const k=g.createRadialGradient(0,-q*.25,0,0,0,q);k.addColorStop(0,`rgba(${c},.95)`);k.addColorStop(1,`rgba(${c},.5)`);g.fillStyle=k;g.fillRect(-q,-q,2*q,2*q);g.restore();g.strokeStyle=`rgba(255,255,255,.35)`;g.lineWidth=.8;hex(g,q*.9);g.stroke()}));
+Z=[];const dx=r*Math.sqrt(3),dy=r*1.5;let j=0;for(let y=-dy*.3;y<H+r;y+=dy,j++)for(let X=(j%2)*dx/2-dx*.1;X<W+dx;X+=dx)Z.push({x:X,y,k:R()*T,s:.12+.16*R(),n:Math.floor(R()*4),c:R()});
+vg=x.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(4,5,10,.62)');vg.addColorStop(.3,'rgba(4,5,10,.42)');vg.addColorStop(.55,'rgba(4,5,10,0)');vg.addColorStop(1,'rgba(4,5,10,.25)')}
+const rgb=['235,240,255','255,28,44'];
+function draw(t){x.globalCompositeOperation='lighter';
+const v=t*.19;glow(x,W*(.5+.48*S(v)),H*(.6+.27*C(v*.8)),W*.72,rgb[1],1);glow(x,W*(.5-.48*S(v)),H*(.6-.25*C(v*.8)),W*.62,rgb[0],.8);x.globalCompositeOperation='source-over';
+const w=r*2.2;for(const z of Z){const o=S(z.x/W*3.2-z.y/H*5+t*.55),h=.5+.5*o,q=w*(.925+.075*h),y=z.y-h*2.5;x.drawImage(tl[z.n],z.x-q/2,y-q/2,q,q);const a=Math.max(0,S(t*z.s*2+z.k)-.55)/.45,e=a*a*(3-2*a)*.85;if(e>.01&&z.c<.6){x.globalAlpha=e;x.drawImage(cl[z.c<.24?0:1],z.x-q/2,y-q/2,q,q);x.globalAlpha=1}}
+x.fillStyle=vg;x.fillRect(0,0,W,H)}
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;b=bg.getContext('2d');b.scale(D,D);init()}
+size();addEventListener('resize',size);
+// 30 images par seconde suffisent, et rien ne tourne quand la page est cachée
+let last=0;const show=t=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(bg,0,0);x.scale(D,D);draw(t/1000)};
+function loop(t){requestAnimationFrame(loop);if(document.hidden||t-last<32)return;last=t;show(t)}requestAnimationFrame(loop);
+</script></body></html>
