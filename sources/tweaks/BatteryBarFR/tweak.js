@@ -1,4 +1,4 @@
-// BatteryBar FR : une barre toujours visible en bas de l'écran, qui se remplit selon la batterie.
+// BatteryBar ᴍᴜʟᴛɪ : une barre toujours visible en bas de l'écran, qui se remplit selon la batterie.
 // Elle a sa propre petite fenêtre, au-dessus de tout et transparente aux touchers : les gestes d'iOS ne changent pas.
 // Son fond est opaque et recouvre la barre d'iOS, sans la modifier. Licence GPLv3.
 const ETIQUETTE = 730500, CENTRE = 10.7, HAUT = 13.8;                // assez haut pour recouvrir la barre d'iOS, assez bas pour passer sous le dock
@@ -142,4 +142,4 @@ onSwitch(etat => {
   actif = etat; avertis = {};
   if (etat) afficher(); else if (fenetre) { battre(false); fenetre.setHidden_(true); }
 });
-after(2, () => { afficher(); log("BatteryBar FR : " + (fenetre ? "affichée" : "en attente") + ", batterie " + dernier); });
+after(2, () => { afficher(); log("BatteryBar ᴍᴜʟᴛɪ : " + (fenetre ? "affichée" : "en attente") + ", batterie " + dernier); });
