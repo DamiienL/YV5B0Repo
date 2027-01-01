@@ -1,7 +1,7 @@
 {
  "id": "fr.yv5b0.toutfermer",
  "name": "CloseMultitâche",
- "version": "1.4",
+ "version": "1.5",
  "author": "YV5B0",
  "section": "Multitâche · Multitasking",
  "description": "Un bouton rond en verre dans le sélecteur d'apps, avec une poubelle, pour tout fermer d'un coup. / A round glass trash button in the App Switcher that closes every app at once.",
@@ -14,6 +14,18 @@
    "options": [
     "Verre transparent · Clear glass",
     "Verre rouge · Red glass"
+   ]
+  },
+  {
+   "key": "position",
+   "title": "Position",
+   "kind": "choice",
+   "default": "En bas · Bottom",
+   "options": [
+    "En bas · Bottom",
+    "En haut · Top",
+    "En bas à gauche · Bottom left",
+    "En bas à droite · Bottom right"
    ]
   },
   {

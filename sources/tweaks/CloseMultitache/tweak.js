@@ -163,11 +163,13 @@ function orientation() {
   const a = app(), o = connait(a, "activeInterfaceOrientation") ? Number(a.activeInterfaceOrientation()) : 1;
   return o >= 1 && o <= 4 ? o : 1;
 }
-// En bas, au milieu, dans le sens de l'interface
+// Dans le sens de l'interface ; à gauche et à droite, aux places de la lampe et de l'appareil photo
 function placer() {
-  const o = orientation(), cote = o >= 3, dy = (cote ? W : H) / 2 - (cote ? 44 : 87);
+  const o = orientation(), cote = o >= 3, ou = String(pref("position")), haut = /haut/i.test(ou);
+  const loin = (cote ? W : H) / 2 - (haut ? (cote ? 36 : 78) : (cote ? 44 : 87)), dy = haut ? -loin : loin;
+  const bord = (cote ? H : W) / 2 - 83, dx = /gauche/.test(ou) ? -bord : /droite/.test(ou) ? bord : 0;
   const angle = [0, 0, Math.PI, Math.PI / 2, -Math.PI / 2][o], c = Math.cos(angle), s = Math.sin(angle);
-  fenetre.setFrame_([W / 2 - dy * s - ROND / 2, H / 2 + dy * c - ROND / 2, ROND, ROND]);
+  fenetre.setFrame_([W / 2 + dx * c - dy * s - ROND / 2, H / 2 + dx * s + dy * c - ROND / 2, ROND, ROND]);
   bouton.setTransform_([1, 0, 0, 1, 0, 0]);
   bouton.setBounds_([0, 0, ROND, ROND]);
   bouton.setCenter_([ROND / 2, ROND / 2]);
