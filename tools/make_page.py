@@ -4,13 +4,14 @@ import glob, html, json, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); e = html.escape
 FR = json.load(open(os.path.join(R, 'tools/fr.json'), encoding='utf-8'))      # textes français de la page ; jinsb affiche l'anglais
 groupes = {}
+def lien(p): return f'<a class="outil" href="{e(p["lien"][0])}">{e(p["lien"][1])}</a>' if p.get('lien') else ''
 for f in sorted(glob.glob(os.path.join(R, 'sources/tweaks/*/package.json'))):
     p = json.load(open(f, encoding='utf-8')); p.update(FR.get(p['id'], {})); p['icone'] = os.path.relpath(os.path.dirname(f), R) + '/icon.png'
     groupes.setdefault(p.get('section', 'Tweaks').split(' · ')[0].strip(), []).append(p)
 fete = [g for g in groupes if '2027' in g]
 n = sum(map(len, groupes.values())); blocs = []
 for g in sorted(groupes, key=lambda x: (x not in fete, x.replace('É', 'E'))):
-    lignes = ''.join(f'''<details><summary><img src="{e(p['icone'])}" alt="" width="52" height="52"><span class="t"><b>{e(p['name'])}</b><small>{e(p['author'])} · {e(p['version'])}</small><span class="d">{e(p['description'].split(' / ')[0])}</span></span><svg class="f" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg></summary></details>'''
+    lignes = ''.join(f'''<details><summary><img src="{e(p['icone'])}" alt="" width="52" height="52"><span class="t"><b>{e(p['name'])}</b><small>{e(p['author'])} · {e(p['version'])}</small><span class="d">{e(p['description'].split(' / ')[0])}</span></span><svg class="f" viewBox="0 0 8 14" aria-hidden="true"><path d="m1 1 6 6-6 6"/></svg></summary>{lien(p)}</details>'''
                      for p in sorted(groupes[g], key=lambda p: p['name'].lower()))
     blocs.append(f'<section><h2>{e(g)}</h2><div class="carte">{lignes}</div></section>')
 page = f'''<!DOCTYPE html>
@@ -58,6 +59,7 @@ details[open] .d{{display:block}}
 .f{{width:8px;height:14px;color:#6b6b70;transition:transform .2s}}
 details[open] .f{{transform:rotate(90deg)}}
 
+.outil{{display:block;margin:0 20px 18px;padding:13px;border-radius:16px;background:#2c2c2e;text-align:center;font-weight:600}}
 .x{{display:block;margin:28px auto 0;padding:12px;text-align:center;font-weight:600}}
 footer{{margin:16px 20px 0;font-size:14px;color:var(--doux)}}
 @media(prefers-reduced-motion:reduce){{.f{{transition:none}}}}

@@ -45,7 +45,11 @@
  },
  "com.yv5b0.weatherlock": {
   "section": "Écran verrouillé",
-  "description": "La météo, l'heure, la date et la batterie sur l'écran verrouillé, l'écran d'accueil ou les deux, avec un aperçu en direct. Trois styles : Classic, Lines (texte, pastilles et icônes) et Big (gros chiffres ronds). 17 langues."
+  "description": "La météo, l'heure, la date et la batterie sur l'écran verrouillé, l'écran d'accueil ou les deux. Trois styles prêts à l'emploi, ou Custom : placez chaque élément au doigt avec l'éditeur, en choisissant sa taille, sa police et sa couleur. 17 langues.",
+  "lien": [
+   "weathertime/",
+   "Ouvrir l'éditeur"
+  ]
  },
  "com.yv5b0.colorbattery": {
   "section": "Barre d'état",

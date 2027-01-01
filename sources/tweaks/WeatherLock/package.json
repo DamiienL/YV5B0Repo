@@ -1,10 +1,10 @@
 {
  "id": "com.yv5b0.weatherlock",
  "name": "WeatherTime",
- "version": "1.3",
+ "version": "1.4",
  "author": "YV5B0",
  "section": "Lock Screen",
- "description": "Weather, time, date and battery on the Lock Screen, the Home Screen or both, in 17 languages. Three styles: Classic, Lines (text, pills and icons) and Big (large round digits).",
+ "description": "Weather, time, date and battery on the Lock Screen, the Home Screen or both, in 17 languages. Styles: Classic, Lines, Big, or Custom: place every item, size, font and color yourself with the online editor.",
  "prefs": [
   {
    "key": "style",
@@ -14,8 +14,15 @@
    "options": [
     "Classic",
     "Lines",
-    "Big"
+    "Big",
+    "Custom"
    ]
+  },
+  {
+   "key": "plan",
+   "title": "Layout code (Custom)",
+   "kind": "text",
+   "default": ""
   },
   {
    "key": "ou",
@@ -27,6 +34,22 @@
     "Home Screen",
     "Both"
    ]
+  },
+  {
+   "key": "pages",
+   "title": "Home Screen pages",
+   "kind": "choice",
+   "default": "First page",
+   "options": [
+    "First page",
+    "All pages"
+   ]
+  },
+  {
+   "key": "voirMeteo",
+   "title": "Show the weather",
+   "kind": "switch",
+   "default": true
   },
   {
    "key": "ville",
@@ -154,7 +177,7 @@
   },
   {
    "kind": "note",
-   "title": "Lines shows the battery while charging and the flashlight while it is on. On the Home Screen it sits on the first page, under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
+   "title": "Custom: design your layout on damiienl.github.io/YV5B0Repo/weathertime, then paste the code above. Lines shows the battery while charging and the flashlight while it is on. On the Home Screen it sits under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
   },
   {
    "kind": "note",

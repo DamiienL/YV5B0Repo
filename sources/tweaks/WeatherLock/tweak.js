@@ -1,4 +1,4 @@
-// WeatherTime : la météo, la batterie, l'heure et la date, en trois styles, sur l'écran verrouillé. Aperçu en direct pendant les réglages.
+// WeatherTime : la météo, la batterie, l'heure et la date, en quatre styles, sur l'écran verrouillé. Aperçu en direct pendant les réglages.
 // Par YV5B0. Licence GPLv3. Météo : Open-Meteo.com (CC BY 4.0), à partir de la ville écrite dans les réglages.
 const CLASSE = "SBFLockScreenDateView", TAG = 731000;      // le bloc ; ses lignes portent TAG+1 à TAG+6
 const W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
@@ -110,7 +110,7 @@ function fahrenheit() {
 function echec(m) { occupe = false; prochaine = Date.now() + 300000; noter(m + ", nouvel essai dans 5 minutes"); }
 function chercherMeteo() {
   const v = ville();
-  if (!actif || occupe || !v) return;
+  if (!actif || occupe || !v || !pref("voirMeteo")) return;
   if (endroit && endroit.demande === v) { lireMeteo(); return; }
   occupe = true;
   telecharger("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=" + langue().slice(0, 2) + "&name=" + encodeURIComponent(v), r => {
@@ -140,6 +140,7 @@ function lireMeteo() {
 // [symbole, température, ciel], ou des vides quand la météo manque ou date de plus de 6 heures
 function temps(exemple) {
   let m = meteo && meteo.ville === ville() && Date.now() - meteo.lue < 21600000 ? meteo : null;
+  if (!pref("voirMeteo")) return ["", "", ""];
   if (!m && exemple) m = { degres: 21, code: 1, jour: true };
   if (!m) return ["", "", ""];
   const g = genre(m.code, m.jour), t = Math.round(fahrenheit() ? m.degres * 9 / 5 + 32 : m.degres);
@@ -147,10 +148,11 @@ function temps(exemple) {
 }
 function lignes(exemple) {
   const d = new Date(), t = [...temps(exemple), pref("voirBatterie") ? texteBatterie() : "", texteHeure(d), texteDate(d)], s = style();
+  if (s === 3) t[3] = texteBatterie();
   return s ? [...t, s, s === 1 && pref("voirBatterie") ? enCharge() : -1, s === 1 && lampe() ? 1 : 0] : t;
 }
-// « Classic » (0), « Lines » (1) ou « Big » (2)
-const style = () => { const s = String(pref("style") || ""); return /^Lines/.test(s) ? 1 : /^Big/.test(s) ? 2 : 0; };
+// « Classic » (0), « Lines » (1), « Big » (2) ou « Custom » (3)
+const style = () => { const s = String(pref("style") || ""); return /^Lines/.test(s) ? 1 : /^Big/.test(s) ? 2 : /^Custom/.test(s) ? 3 : 0; };
 // le niveau pendant la charge, -1 sinon
 function enCharge() {
   const a = cls("UIDevice").currentDevice();
@@ -190,14 +192,14 @@ function police(taille, graisse) {
   const d = pref("ronde") ? f.fontDescriptor().fontDescriptorWithDesign_("NSCTFontUIFontDesignRounded") : null;
   return d ? cls("UIFont").fontWithDescriptor_size_(d, taille) : f;
 }
-const hauteurBloc = () => style() === 1 ? Math.ceil(corps() * 7.4) : style() === 2 ? Math.ceil(nombre("tailleGrand") * 6.6 + corps() * 4.1) : Math.ceil(nombre("taillePetit") * 1.35) * 2 + Math.ceil(nombre("tailleGrand") * 1.2);
+const hauteurBloc = () => style() === 3 ? H : style() === 1 ? Math.ceil(corps() * 7.4) : style() === 2 ? Math.ceil(nombre("tailleGrand") * 6.6 + corps() * 4.1) : Math.ceil(nombre("taillePetit") * 1.35) * 2 + Math.ceil(nombre("tailleGrand") * 1.2);
 // trois rangées : batterie ; température et heure ; ciel et date
 function remplir(bloc, t, largeur) {
-  if (style()) { vider(bloc); composer(bloc, t, largeur); return; }
+  if (style()) { vider(bloc); (style() === 3 ? libre : composer)(bloc, t, largeur); return; }
   if (!bloc.viewWithTag_(TAG + 1)) { vider(bloc); classique(bloc); }
   const grand = nombre("tailleGrand"), petit = nombre("taillePetit"), hp = Math.ceil(petit * 1.35), hg = Math.ceil(grand * 1.2);
-  const gauche = Math.floor(largeur * 0.44), droite = largeur - gauche - 8, meteoADroite = pref("inverser");
-  const xM = meteoADroite ? largeur - gauche : 0, xH = meteoADroite ? 0 : largeur - droite, coteM = meteoADroite ? 2 : 0, coteH = meteoADroite ? 0 : 2;
+  const seul = !pref("voirMeteo"), gauche = Math.floor(largeur * 0.44), droite = seul ? largeur : largeur - gauche - 8, meteoADroite = pref("inverser");
+  const xM = meteoADroite ? largeur - gauche : 0, xH = meteoADroite ? 0 : largeur - droite, coteM = meteoADroite ? 2 : 0, coteH = seul ? 1 : meteoADroite ? 0 : 2;
   const mettre = (i, texte, x, y, l, h, taille, graisse, cote) => {
     const v = bloc.viewWithTag_(TAG + i);
     v.setHidden_(!texte);
@@ -349,6 +351,51 @@ function composer(bloc, t, largeur) {
   }
   for (const r of rangees(t)) { rangee(bloc, r, y, h, largeur); y += pas; }
 }
+
+// ======== style Custom ========
+// La mise en page vient d'un code fait avec l'éditeur : https://damiienl.github.io/YV5B0Repo/weathertime/
+// WT1|élément,taille,x,y,police,couleur,côté|… ; x et y en % de l'écran, côté : g, c ou d
+const DEPART = "WT1|D,20,50,11,s,FFFFFF,c|H,92,50,17.5,r,FFFFFF,c|I,26,41,25,s,FFB25C,c|T,26,55,25,r,FFFFFF,c";
+const POLICES = { av: "AvenirNext-Bold", fu: "Futura-Medium", di: "Didot-Bold", ba: "Baskerville-SemiBold", ty: "AmericanTypewriter-Bold", co: "Copperplate-Bold", ch: "Chalkduster", ma: "MarkerFelt-Wide", no: "Noteworthy-Bold", sn: "SnellRoundhand-Bold", br: "BradleyHandITCTT-Bold", dc: "DINCondensed-Bold", he: "HelveticaNeue-UltraLight", op: "Optima-Bold" };
+let planLu = "", plan = [];
+function lirePlan() {
+  const brut = String(pref("plan") || "").replace(/\s/g, "") || DEPART;
+  if (brut === planLu) return plan;
+  planLu = brut; plan = [];
+  const [tete, ...reste] = brut.split("|");
+  if (tete === "WT1") for (const e of reste.slice(0, 24)) {
+    const [q, taille, x, y, f, c, cote] = e.split(","), n = [taille, x, y].map(Number);
+    if (!/^[HhmDJNMITCB]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
+    plan.push({ q, taille: Math.min(400, Math.max(6, n[0])), x: Math.min(120, Math.max(-20, n[1])), y: Math.min(120, Math.max(-20, n[2])), f, c: parseInt(c, 16), cote: cote === "g" ? 0 : cote === "d" ? 2 : 1 });
+  }
+  if (!plan.length) noter("code de mise en page illisible : refaites-le avec l'éditeur");
+  return plan;
+}
+function policeLibre(f, taille) {
+  const F = cls("UIFont");
+  if (POLICES[f]) { const p = F.fontWithName_size_(POLICES[f], taille); if (p) return p; noter("police absente : " + POLICES[f]); }
+  if (f === "m") return chasse(taille, 0.3);
+  const p = F.call("systemFontOfSize:weight:", taille, f === "l" ? -0.6 : f === "b" ? 0.56 : 0.3), dessin = f === "r" ? "NSCTFontUIFontDesignRounded" : f === "e" ? "NSCTFontUIFontDesignSerif" : null;
+  const d = dessin ? p.fontDescriptor().fontDescriptorWithDesign_(dessin) : null;
+  return d ? F.fontWithDescriptor_size_(d, taille) : p;
+}
+function libre(bloc, t, largeur) {
+  const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":");
+  const textes = { H: t[4], h, m, D: t[5], J: jour, N: date, M: mois, T: t[1], C: t[2], B: t[3] };
+  for (const e of lirePlan()) {
+    const image = e.q === "I", texte = image ? t[0] : textes[e.q];
+    if (!texte) continue;
+    const v = cls(image ? "UIImageView" : "UILabel").alloc().init(), c = teinte(1, e.c);
+    let l = e.taille * 1.2, haut = e.taille * 1.2;
+    if (image) { v.setContentMode_(1); v.setImage_(cls("UIImage").systemImageNamed_(texte)); v.setTintColor_(c); }
+    else {
+      v.setText_(texte); v.setFont_(policeLibre(e.f, e.taille)); v.setTextColor_(c); v.setTextAlignment_(e.cote);
+      const n = v.intrinsicContentSize(); l = Math.ceil(n[0]) + 4; haut = Math.ceil(Math.max(n[1], e.taille * 1.3));
+    }
+    v.setFrame_([e.x / 100 * largeur - l * e.cote / 2, e.y / 100 * H - haut / 2, l, haut]);
+    bloc.addSubview_(v);
+  }
+}
 function masquer(hote, oui) {
   for (const v of hote.subviews()) {
     if (v.tag() === TAG || v.isHidden() === oui) continue;
@@ -361,7 +408,7 @@ function afficher(hote, t, refaire) {
   if (neuf) { bloc = creerBloc(); hote.addSubview_(bloc); }
   const parent = hote.superview(), cadre = hote.frame(), largeur = parent ? parent.bounds()[2] : hote.bounds()[2];
   const f = hote.window(), encoche = Math.max(20, f ? f.safeAreaInsets()[0] : 47), marge = nombre("marge");
-  const voulu = [marge - (parent ? cadre[0] : 0), Math.max(0, encoche + 24 - cadre[1]) + nombre("haut"), Math.max(200, largeur - 2 * marge), hauteurBloc()];
+  const voulu = style() === 3 ? [parent ? -cadre[0] : 0, -cadre[1], largeur, H] : [marge - (parent ? cadre[0] : 0), Math.max(0, encoche + 24 - cadre[1]) + nombre("haut"), Math.max(200, largeur - 2 * marge), hauteurBloc()];
   const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);
   if (bouge) bloc.setFrame_(voulu);
   if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);
@@ -377,26 +424,27 @@ function toutAfficher() {
   if (surVerrou()) for (const hote of views(CLASSE)) afficher(hote, t, true); else retirerVerrou();
   accueil(t, true);
 }
-// La première page de l'accueil : le bloc est posé dedans, sous les icônes, et glisse avec elle
+// La première page de l'accueil, ou toutes : le bloc est posé dedans, sous les icônes, et glisse avec elle
 let hautPage = 0;
 function accueil(t, refaire) {
   try {
     const pages = views("SBIconListView").filter(l => /^SBIconLocationRoot/.test(String(l.iconLocation() || "")) && !/Dock/.test(String(l.iconLocation())));
     const premiere = actif && surAccueil() ? pages.reduce((a, l) => !a || l.frame()[0] < a.frame()[0] ? l : a, null) : null;
+    const partout = /^All/.test(pref("pages"));
     for (const l of pages) {
       let bloc = l.viewWithTag_(TAG);
-      if (!premiere || !l.isEqual_(premiere)) { if (bloc) bloc.removeFromSuperview(); continue; }
+      if (!premiere || !(partout || l.isEqual_(premiere))) { if (bloc) bloc.removeFromSuperview(); continue; }
       const neuf = !bloc;
       if (neuf) { bloc = creerBloc(); l.insertSubview_atIndex_(bloc, 0); }
       const marge = nombre("marge"), largeur = l.bounds()[2], vu = l.call("convertRect:toView:", l.bounds(), null);
       // pendant un zoom d'iOS (app ouverte, sélecteur), la page n'est pas à sa taille : on garde la dernière bonne mesure
       if (Math.abs(vu[2] - largeur) < 1 && vu[1] >= 0 && vu[1] < 200) hautPage = vu[1];
-      const voulu = [marge, 67 - hautPage + nombre("hautAccueil"), Math.max(200, largeur - 2 * marge), hauteurBloc()];
+      const voulu = style() === 3 ? [(largeur - W) / 2, -hautPage, W, H] : [marge, 67 - hautPage + nombre("hautAccueil"), Math.max(200, largeur - 2 * marge), hauteurBloc()];
       const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);
       if (bouge) bloc.setFrame_(voulu);
       if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);
     }
-    if (premiere) noter("affiché sur la première page de l'accueil");
+    if (premiere) noter(partout ? "affiché sur toutes les pages de l'accueil : " + pages.length : "affiché sur la première page de l'accueil");
   } catch (e) { noter("accueil : " + e); }
 }
 function toutRetirer() { retirerVerrou(); accueil(null, false); }
@@ -441,7 +489,7 @@ function apercu() {
     carte.addSubview_(creerBloc());
   }
   carte.setFrame_([12, H - 104 - h, W - 24, h]);
-  const b = carte.viewWithTag_(TAG), m = nombre("marge"), l = Math.max(200, W - 2 * m);
+  const b = carte.viewWithTag_(TAG), m = nombre("marge"), l = style() === 3 ? W : Math.max(200, W - 2 * m);
   b.setTransform_([1, 0, 0, 1, 0, 0]);
   b.setFrame_([0, 0, l, haut]);
   remplir(b, lignes(true), l);
