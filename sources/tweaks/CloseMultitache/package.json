@@ -1,7 +1,7 @@
 {
  "id": "fr.yv5b0.toutfermer",
  "name": "CloseMultitâche",
- "version": "1.1.1",
+ "version": "1.2",
  "author": "YV5B0",
  "section": "Multitâche · Multitasking",
  "description": "Un bouton Liquid Glass dans le sélecteur d'apps pour tout fermer d'un coup. / A Liquid Glass button in the App Switcher that closes every app at once. 17 languages.",
@@ -33,6 +33,16 @@
    ]
   },
   {
+   "key": "forme",
+   "title": "Forme du bouton · Button shape",
+   "kind": "choice",
+   "default": "Texte · Text",
+   "options": [
+    "Texte · Text",
+    "Rond avec poubelle · Round with trash can"
+   ]
+  },
+  {
    "key": "texte",
    "title": "Texte du bouton (vide = automatique) · Button text (empty = automatic)",
    "kind": "text",
@@ -45,7 +55,9 @@
    "default": "En bas · Bottom",
    "options": [
     "En bas · Bottom",
-    "En haut · Top"
+    "En haut · Top",
+    "En bas à gauche · Bottom left",
+    "En bas à droite · Bottom right"
    ]
   },
   {

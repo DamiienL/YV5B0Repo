@@ -153,22 +153,32 @@ function scene() {
   const f = a.keyWindow() || (a.windows() || [])[0];
   return f ? f.windowScene() : null;
 }
+const ROND = 58;
+let TAILLE = [168, 48];
+const rond = () => /^Rond/.test(pref("forme"));
 function habiller(demande) {
   if (!bouton) return;
   const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = /rouge/i.test(pref("style")) || !!demande, mots = LANGUES[langue()];
   const mot = demande ? mots[1] : String(pref("texte") || "").trim() || mots[0];
   const sorte = (rouge ? ["prominentGlassButtonConfiguration"] : ["glassButtonConfiguration"]).concat("grayButtonConfiguration").find(s => connait(C, s));
   const c = C.call(sorte);
-  c.setTitle_(mot);
-  TAILLE[0] = largeur(mot);
-  c.setImage_(cls("UIImage").systemImageNamed_(demande ? "exclamationmark" : "xmark"));
-  c.setImagePadding_(8);
+  if (rond()) {                                                 // comme la lampe et l'appareil photo de l'écran verrouillé
+    TAILLE = [ROND, ROND];
+    c.setImage_(cls("UIImage").systemImageNamed_(demande ? "checkmark" : "trash.fill"));
+    c.setPreferredSymbolConfigurationForImage_(cls("UIImageSymbolConfiguration").call("configurationWithPointSize:weight:", 23, 5));
+    c.setContentInsets_([0, 0, 0, 0]);
+  } else {
+    TAILLE = [largeur(mot), 48];
+    c.setTitle_(mot);
+    c.setImage_(cls("UIImage").systemImageNamed_(demande ? "exclamationmark" : "xmark"));
+    c.setImagePadding_(8);
+  }
   c.setCornerStyle_(4);                                        // en gélule
   c.setBaseForegroundColor_(U.whiteColor());
   if (rouge) c.setBaseBackgroundColor_(U.systemRedColor());
   bouton.setConfiguration_(c);
+  bouton.setAccessibilityLabel_(mot);
 }
-const TAILLE = [168, 48];
 function construire() {
   if (fenetre) return true;
   const s = scene();
@@ -195,10 +205,11 @@ function orientation() {
   return o >= 1 && o <= 4 ? o : 1;
 }
 function placer() {
-  const o = orientation(), cote = o >= 3, haut = /haut/i.test(pref("position")), d = haut ? (cote ? 30 : 74) : (cote ? 42 : 76);
+  const o = orientation(), cote = o >= 3, haut = /haut/i.test(pref("position")), d = haut ? (cote ? 36 : 78) : (cote ? 44 : rond() ? 87 : 76);
   const loin = (cote ? W : H) / 2 - d, dy = haut ? -loin : loin;          // du centre de l'écran, dans le sens de l'interface
-  const [x, y] = { 1: [W / 2, H / 2 + dy], 2: [W / 2, H / 2 - dy], 3: [W / 2 - dy, H / 2], 4: [W / 2 + dy, H / 2] }[o];
   const [l, h] = TAILLE, [a, b] = cote ? [h, l] : [l, h], angle = [0, 0, Math.PI, Math.PI / 2, -Math.PI / 2][o], c = Math.cos(angle), s = Math.sin(angle);
+  const bord = (cote ? H : W) / 2 - (rond() ? 83 : l / 2 + 24), dx = /gauche/.test(pref("position")) ? -bord : /droite/.test(pref("position")) ? bord : 0;
+  const x = W / 2 + dx * c - dy * s, y = H / 2 + dx * s + dy * c;
   fenetre.setFrame_([x - a / 2, y - b / 2, a, b]);
   bouton.setTransform_([1, 0, 0, 1, 0, 0]);
   bouton.setBounds_([0, 0, l, h]);
