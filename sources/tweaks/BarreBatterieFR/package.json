@@ -1,12 +1,74 @@
-{"id":"fr.yv5b0.barrebatterie","name":"Barre Batterie FR","version":"1.0.1","author":"YV5B0","section":"Barre d'accueil",
-"description":"La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé.",
-"prefs":[
-{"key":"longueur","title":"Longueur","kind":"slider","default":160,"min":156,"max":320,"step":2},
-{"key":"epaisseur","title":"Épaisseur","kind":"slider","default":7,"min":6,"max":16,"step":1},
-{"key":"chiffre","title":"Afficher le pourcentage dans la barre","kind":"switch","default":false},
-{"key":"anime","title":"Animer pendant la charge","kind":"switch","default":true},
-{"key":"fond","title":"Fond de la barre","kind":"choice","default":"Gris foncé","options":["Gris foncé","Gris clair","Noir","Blanc"]},
-{"key":"couleur","title":"Couleur fixe (hexadécimal, vide = automatique)","kind":"text","default":""},
-{"kind":"note","title":"Couleur automatique : verte au-dessus de 50 %, orange de 21 à 50 %, rouge à 20 % ou moins, verte pendant la charge, jaune en mode économie."},
-{"kind":"note","title":"Avec le pourcentage, la barre fait au moins 13 points d'épaisseur pour rester lisible."},
-{"kind":"note","title":"Par YV5B0 · Twitter/X : @YV5B0"}]}
+{
+ "id": "fr.yv5b0.barrebatterie",
+ "name": "Barre Batterie FR",
+ "version": "1.1",
+ "author": "YV5B0",
+ "section": "Barre d'accueil",
+ "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé.",
+ "prefs": [
+  {
+   "key": "longueur",
+   "title": "Longueur",
+   "kind": "slider",
+   "default": 160,
+   "min": 156,
+   "max": 320,
+   "step": 2
+  },
+  {
+   "key": "epaisseur",
+   "title": "Épaisseur",
+   "kind": "slider",
+   "default": 5,
+   "min": 3,
+   "max": 16,
+   "step": 0.5
+  },
+  {
+   "key": "chiffre",
+   "title": "Afficher le pourcentage dans la barre",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "anime",
+   "title": "Animer pendant la charge",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "fond",
+   "title": "Fond de la barre",
+   "kind": "choice",
+   "default": "Gris foncé",
+   "options": [
+    "Gris foncé",
+    "Gris clair",
+    "Noir",
+    "Blanc"
+   ]
+  },
+  {
+   "key": "couleur",
+   "title": "Couleur fixe (hexadécimal, vide = automatique)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Couleur automatique : verte au-dessus de 50 %, orange de 21 à 50 %, rouge à 20 % ou moins, verte pendant la charge, jaune en mode économie."
+  },
+  {
+   "kind": "note",
+   "title": "Avec le pourcentage, la barre fait au moins 13 points d'épaisseur pour rester lisible."
+  },
+  {
+   "kind": "note",
+   "title": "En dessous de 5, la barre d'iOS peut dépasser derrière : activez alors « Masquer dans les apps » dans HideBar FR."
+  },
+  {
+   "kind": "note",
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}

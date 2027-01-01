@@ -1,7 +1,7 @@
 // Barre Batterie FR : une barre toujours visible en bas de l'écran, qui se remplit selon la batterie.
 // Elle a sa propre petite fenêtre, au-dessus de tout et transparente aux touchers : les gestes d'iOS ne changent pas.
 // Son fond est opaque et recouvre la barre d'iOS, sans la modifier. Licence GPLv3.
-const ETIQUETTE = 730500, HAUT = 13.8;                // assez haut pour recouvrir la barre d'iOS, assez bas pour passer sous le dock
+const ETIQUETTE = 730500, CENTRE = 10.7, HAUT = 13.8;                // assez haut pour recouvrir la barre d'iOS, assez bas pour passer sous le dock
 let actif = true, fenetre = null, cadre = null, plein = null, texte = null, contour = null, sens = 0, dernier = "", anime = false, avertis = {};
 function noter(m) { if (!avertis[m]) { avertis[m] = true; log(m); } }
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
@@ -24,7 +24,7 @@ function teinte(b) {
   return n > 50 ? "30D158" : n > 20 ? "FF9F0A" : "FF453A";
 }
 function taille() {
-  const e = entre(pref("epaisseur"), 6, 16, 7);
+  const e = entre(pref("epaisseur"), 3, 16, 5);
   return [entre(pref("longueur"), 156, 320, 160), pref("chiffre") ? Math.max(13, e) : e];
 }
 function orientation() {
@@ -70,7 +70,7 @@ function construire() {
 // Une fenêtre créée ici ne tourne pas avec l'interface : on la place sur le bon bord, et on tourne son contenu.
 function placer() {
   const [l, e] = taille(), W = Math.min(device.width, device.height), H = Math.max(device.width, device.height), cote = sens >= 3;
-  const bas = Math.max(HAUT - e / 2, e / 2 + 0.8);      // du bord de l'écran au milieu de la barre
+  const bas = Math.max(Math.min(CENTRE, HAUT - e / 2), e / 2 + 0.8);      // du bord de l'écran au milieu de la barre
   const [x, y] = { 1: [W / 2, H - bas], 2: [W / 2, bas], 3: [bas, H / 2], 4: [W - bas, H / 2] }[sens];
   const [a, b] = cote ? [e, l] : [l, e], angle = [0, 0, Math.PI, Math.PI / 2, -Math.PI / 2][sens], c = Math.cos(angle), s = Math.sin(angle);
   fenetre.setFrame_([x - a / 2, y - b / 2, a, b]);
