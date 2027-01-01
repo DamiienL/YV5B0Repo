@@ -1,0 +1,82 @@
+{
+ "id": "com.yv5b0.labelbar",
+ "name": "LabelBar",
+ "version": "1.0",
+ "author": "YV5B0",
+ "section": "Écran d'accueil · Home Screen",
+ "description": "Plus aucun nom sous les icônes. Une notification dessine une petite barre de la couleur de l'app, à la place du badge. / No more names under the icons. A notification draws a small bar in the app's color, instead of the badge.",
+ "prefs": [
+  {
+   "key": "cacherNoms",
+   "title": "Cacher les noms des apps · Hide app names",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "dock",
+   "title": "Aussi dans le dock · In the Dock too",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "taille",
+   "title": "Taille de la barre (%) · Bar size (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 50,
+   "max": 200,
+   "step": 10
+  },
+  {
+   "key": "unique",
+   "title": "Couleur des barres · Bar color",
+   "kind": "choice",
+   "default": "Couleur de chaque app · Each app's color",
+   "options": [
+    "Couleur de chaque app · Each app's color",
+    "Rouge · Red",
+    "Orange · Orange",
+    "Jaune · Yellow",
+    "Vert · Green",
+    "Turquoise · Teal",
+    "Bleu · Blue",
+    "Violet · Purple",
+    "Rose · Pink",
+    "Gris · Gray",
+    "Noir · Black",
+    "Blanc · White",
+    "Personnalisée · Custom"
+   ]
+  },
+  {
+   "key": "couleurUnique",
+   "title": "Couleur personnalisée (hexadécimal) · Custom color (hex)",
+   "kind": "text",
+   "default": "007AFF"
+  },
+  {
+   "key": "dossiers",
+   "title": "Aussi sur les dossiers · Folders too",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "couleurDossiers",
+   "title": "Couleur des dossiers (hexadécimal) · Folder color (hex)",
+   "kind": "text",
+   "default": "5E6AD2"
+  },
+  {
+   "kind": "note",
+   "title": "La barre remplace le badge : le nombre de notifications n'est plus affiché. · The bar replaces the badge: the number of notifications is no longer shown."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que LabelBadge. · Do not use together with LabelBadge."
+  },
+  {
+   "kind": "note",
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}

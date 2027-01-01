@@ -22,6 +22,7 @@ https://damiienl.github.io/YV5B0Repo/
 | 2nd (Multi-Language) | La date sous l'heure, dans la barre d'état, en 17 langues | Le 2nd d'origine, 2nd Clock Fix |
 | WeatherLock | Météo, heure, date et batterie côte à côte sur l'écran verrouillé, avec aperçu en direct | Lunajin |
 | Lunajin (Multi-Language) | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Le Lunajin d'origine |
+| LabelBar | Cache les noms des apps ; une notification dessine une petite barre de la couleur de l'app | LabelBadge |
 | LabelBadge | Remplace les badges par une étiquette de couleur sous l'icône : « 3 messages », « 1 appel » | |
 | ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
 | BatteryBar | La barre du bas reste affichée partout et se remplit selon la batterie | |

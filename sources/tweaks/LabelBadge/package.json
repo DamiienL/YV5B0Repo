@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.labelbadge",
  "name": "LabelBadge",
- "version": "1.0",
+ "version": "1.0.1",
  "author": "YV5B0",
  "section": "Écran d'accueil · Home Screen",
  "description": "Remplace les badges par une étiquette de couleur sous l'icône : « 3 messages », « 1 appel »... Inspiré de CozyBadges (NoisyFlake). / Replaces badges with a colored label under the icon: “3 messages”, “1 call”... Inspired by CozyBadges (NoisyFlake).",
@@ -65,6 +65,10 @@
   {
    "kind": "note",
    "title": "Dans le dock et la bibliothèque d'apps, où les noms ne sont pas affichés, le badge d'iOS reste. · In the Dock and the App Library, where names are not shown, the iOS badge stays."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que LabelBar. · Do not use together with LabelBar."
   },
   {
    "kind": "note",
