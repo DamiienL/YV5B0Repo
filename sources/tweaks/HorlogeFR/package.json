@@ -1,7 +1,7 @@
 {
  "id": "fr.perso.horloge",
  "name": "Lunajin (Multi-Language)",
- "version": "1.3",
+ "version": "1.3.1",
  "author": "YV5B0",
  "section": "Lock Screen",
  "description": "Date, time and battery on the Lock Screen, in 17 languages. Independent version, inspired by Lunajin, by Skylo.",
@@ -114,7 +114,7 @@
   },
   {
    "kind": "note",
-   "title": "Hides the widgets attached to the original clock. Do not use with the original Lunajin or WeatherLock."
+   "title": "Hides the widgets attached to the original clock. Do not use with the original Lunajin or WeatherTime."
   },
   {
    "kind": "note",

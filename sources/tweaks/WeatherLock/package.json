@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.weatherlock",
- "name": "WeatherLock",
- "version": "1.2",
+ "name": "WeatherTime",
+ "version": "1.2.1",
  "author": "YV5B0",
  "section": "Lock Screen",
  "description": "Weather, time, date and battery side by side on the Lock Screen, the Home Screen or both, in 17 languages.",

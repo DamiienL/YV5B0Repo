@@ -1,11 +1,11 @@
-// WeatherLock : la météo à gauche ; la batterie, l'heure et la date à droite, sur l'écran verrouillé. Aperçu en direct pendant les réglages.
+// WeatherTime : la météo à gauche ; la batterie, l'heure et la date à droite, sur l'écran verrouillé. Aperçu en direct pendant les réglages.
 // Par YV5B0. Licence GPLv3. Météo : Open-Meteo.com (CC BY 4.0), à partir de la ville écrite dans les réglages.
 const CLASSE = "SBFLockScreenDateView", TAG = 731000;      // le bloc ; ses lignes portent TAG+1 à TAG+6
 const W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
 let actif = true, enCours = false, avertis = {}, dernier = "";
 const nombre = cle => Number(pref(cle)) || 0;
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
-function noter(m) { if (!avertis[m]) { avertis[m] = true; log("WeatherLock : " + m); } }
+function noter(m) { if (!avertis[m]) { avertis[m] = true; log("WeatherTime : " + m); } }
 
 // ======== textes ========
 // [modèle, jours depuis dimanche, mois] ; noms tirés des données de langue Unicode (CLDR)
@@ -335,4 +335,4 @@ every(5, () => {
   } catch (e) { noter("suivi : " + e); }
 });
 toutAfficher();
-log("WeatherLock : horloges trouvées", views(CLASSE).length, "- ville", ville() ? "choisie" : "à écrire dans les réglages");
+log("WeatherTime : horloges trouvées", views(CLASSE).length, "- ville", ville() ? "choisie" : "à écrire dans les réglages");
