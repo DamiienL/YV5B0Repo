@@ -48,4 +48,4 @@ Licence GPLv3 (voir `LICENSE`), sauf pour iPad Dock (AGPL v3) et HideBar (Alaaay
 
 ## Thèmes LockHTML
 
-Huit fonds animés pour LockHTML Reborn (de jxyytf) : https://damiienl.github.io/YV5B0Repo/lockhtml/
+Quatorze fonds animés pour LockHTML Reborn (de jxyytf) : https://damiienl.github.io/YV5B0Repo/lockhtml/

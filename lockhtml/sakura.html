@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sakura · YV5B0</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Sakura, thème pour LockHTML Reborn (jinsb). Par YV5B0. Licence GPLv3. -->
+<style>html,body{margin:0;height:100%;background:#2b1b46;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),D=Math.min(2,devicePixelRatio||1),R=Math.random,S=Math.sin,C=Math.cos,T=Math.PI*2;let W,H,bg,b;
+const grad=(g,y0,y1,...s)=>{const r=g.createLinearGradient(0,y0,0,y1);s.forEach((v,i)=>r.addColorStop(i/(s.length-1),v));return r};
+const disc=(g,X,Y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(X,Y,r,0,T);g.fill()};
+const glow=(g,X,Y,r,rgb,a)=>{const q=g.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)};
+const noise=(v,k)=>S(v*1.7+k)*.5+S(v*3.9+k*2.1)*.3+S(v*9.1+k*.7)*.12;
+const stars=(n,h)=>{for(let i=0;i<n;i++)disc(b,R()*W,R()*H*h,R()*1.1+.2,`rgba(255,255,255,${R()*.7+.15})`)};
+let Q;function flower(X,Y,r,a,l){b.save();b.translate(X,Y);b.rotate(a);for(let i=0;i<5;i++){b.rotate(T/5);b.fillStyle=l;b.beginPath();b.ellipse(0,-r*.58,r*.36,r*.5,0,0,T);b.fill()}disc(b,0,0,r*.2,'#e2557f');b.restore()}
+function branch(X,Y,a,L,w,d,E){const X2=X+C(a)*L,Y2=Y+S(a)*L;b.strokeStyle='#2a1428';b.lineWidth=w;b.lineCap='round';b.beginPath();b.moveTo(X,Y);b.quadraticCurveTo((X+X2)/2+(R()-.5)*L*.2,(Y+Y2)/2+(R()-.5)*L*.2,X2,Y2);b.stroke();if(d<3)for(let i=0;i<5-d;i++)E.push([X2+(R()-.5)*W*.11,Y2+(R()-.5)*W*.11]);if(d){branch(X2,Y2,a-.15-.35*R(),L*.78,w*.66,d-1,E);branch(X2,Y2,a+.2+.4*R(),L*.7,w*.58,d-1,E)}}
+function init(){b.fillStyle=grad(b,0,H,'#221a4a','#6b3f80','#e58aa6','#ffc9b8');b.fillRect(0,0,W,H);stars(50,.3);glow(b,W*.3,H*.66,W*.7,'255,235,210',.5);disc(b,W*.3,H*.66,W*.12,'#fff0dc');
+const mt=(y,k,a,c)=>{b.fillStyle=c;b.beginPath();b.moveTo(0,H);for(let X=0;X<=W;X+=4)b.lineTo(X,H*y-noise(X/W*2.2,k)*H*a);b.lineTo(W,H);b.fill()};mt(.79,2,.06,'#b5688f');mt(.87,6,.05,'#7d4577');mt(.945,3.3,.03,'#4a2a58');
+const E=[];branch(W*1.04,H*.6,-2.75,W*.3,W*.05,4,E);branch(W*1.04,H*.43,2.95,W*.2,W*.032,3,E);const cl=['#ffd3e0','#ffb9cf','#ffe6ee','#ff9fbe'];for(const[X,Y]of E)flower(X,Y,W*(.018+.014*R()),R()*6,cl[Math.floor(R()*4)]);
+Q=Array.from({length:42},(_,i)=>({x:R(),y:R(),z:.5+R()*.8,k:R()*9,c:cl[i%4]}))}
+function draw(t){for(const q of Q){const y=((q.y+t*.032*q.z)%1.1-.05)*H,X=((q.x-t*.014*q.z+.04*S(t*.7+q.k))%1.1+1.1)%1.1*W;x.save();x.translate(X,y);x.rotate(t*.8*q.z+q.k);x.scale(1,.35+.65*Math.abs(S(t*1.1+q.k)));x.fillStyle=q.c;x.globalAlpha=.92;x.beginPath();x.moveTo(0,-6*q.z);x.quadraticCurveTo(6*q.z,-2*q.z,0,6*q.z);x.quadraticCurveTo(-6*q.z,-2*q.z,0,-6*q.z);x.fill();x.restore()}}
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;b=bg.getContext('2d');b.scale(D,D);init()}
+size();addEventListener('resize',size);
+// 30 images par seconde suffisent, et rien ne tourne quand la page est cachée
+let last=0;const show=t=>{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(bg,0,0);x.scale(D,D);draw(t/1000)};
+function loop(t){requestAnimationFrame(loop);if(document.hidden||t-last<32)return;last=t;show(t)}requestAnimationFrame(loop);
+</script></body></html>
