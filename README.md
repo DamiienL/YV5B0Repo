@@ -2,7 +2,7 @@
 
 # YV5B0 Repo
 
-Tweaks jinsb en français et en anglais pour iOS 27, utilisés sur iPhone 14 Plus (iOS 27.0).
+Tweaks jinsb pour iOS 27, réglages en anglais, utilisés sur iPhone 14 Plus (iOS 27.0).
 
 Par **YV5B0** · Twitter/X : [@YV5B0](https://x.com/YV5B0)
 

@@ -1,35 +1,35 @@
 {
  "id": "com.yv5b0.weatherlock",
  "name": "WeatherLock",
- "version": "1.0",
+ "version": "1.1",
  "author": "YV5B0",
- "section": "Écran verrouillé · Lock Screen",
- "description": "La météo, l'heure, la date et la batterie côte à côte sur l'écran verrouillé, avec un aperçu en direct dans les réglages. 17 langues. / Weather, time, date and battery side by side on the Lock Screen, with a live preview in settings. 17 languages.",
+ "section": "Lock Screen",
+ "description": "Weather, time, date and battery side by side on the Lock Screen, in 17 languages.",
  "prefs": [
   {
    "key": "ville",
-   "title": "Votre ville · Your city",
+   "title": "City",
    "kind": "text",
    "default": ""
   },
   {
    "key": "unite",
-   "title": "Température · Temperature",
+   "title": "Temperature",
    "kind": "choice",
-   "default": "Automatique · Automatic",
+   "default": "Automatic",
    "options": [
-    "Automatique · Automatic",
+    "Automatic",
     "°C",
     "°F"
    ]
   },
   {
    "key": "langue",
-   "title": "Langue · Language",
+   "title": "Language",
    "kind": "choice",
-   "default": "Automatique · Automatic",
+   "default": "Automatic",
    "options": [
-    "Automatique · Automatic",
+    "Automatic",
     "Français",
     "English",
     "Español",
@@ -50,32 +50,26 @@
    ]
   },
   {
-   "key": "apercu",
-   "title": "Aperçu à chaque réglage · Preview on every change",
-   "kind": "switch",
-   "default": true
-  },
-  {
    "key": "inverser",
-   "title": "Météo à droite, heure à gauche · Weather right, time left",
+   "title": "Weather on the right",
    "kind": "switch",
    "default": false
   },
   {
    "key": "voirBatterie",
-   "title": "Afficher la batterie · Show the battery",
+   "title": "Show the battery",
    "kind": "switch",
    "default": true
   },
   {
    "key": "ronde",
-   "title": "Écriture arrondie · Rounded font",
+   "title": "Rounded font",
    "kind": "switch",
    "default": true
   },
   {
    "key": "tailleGrand",
-   "title": "Taille de l'heure et de la température · Time and temperature size",
+   "title": "Time size",
    "kind": "slider",
    "default": 50,
    "min": 30,
@@ -84,7 +78,7 @@
   },
   {
    "key": "taillePetit",
-   "title": "Taille des petits textes · Small text size",
+   "title": "Text size",
    "kind": "slider",
    "default": 18,
    "min": 12,
@@ -93,7 +87,7 @@
   },
   {
    "key": "haut",
-   "title": "Décalage vertical · Vertical offset",
+   "title": "Vertical offset",
    "kind": "slider",
    "default": 0,
    "min": -40,
@@ -102,7 +96,7 @@
   },
   {
    "key": "marge",
-   "title": "Marge sur les côtés · Side margin",
+   "title": "Side margin",
    "kind": "slider",
    "default": 36,
    "min": 8,
@@ -111,21 +105,23 @@
   },
   {
    "key": "couleur",
-   "title": "Couleur (hexadécimal) · Color (hex)",
+   "title": "Color (like #FFFFFF)",
    "kind": "text",
-   "default": "FFFFFF"
+   "default": "#FFFFFF"
+  },
+  {
+   "key": "apercu",
+   "title": "Live preview",
+   "kind": "switch",
+   "default": true
   },
   {
    "kind": "note",
-   "title": "La ville sert seulement à demander la météo à Open-Meteo.com, toutes les 30 minutes. Votre position n'est pas utilisée. · Your city is only used to get the weather from Open-Meteo.com, every 30 minutes. Your location is not used."
+   "title": "The preview shows up when you change a setting. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
   },
   {
    "kind": "note",
-   "title": "Ne pas activer en même temps que Lunajin. · Do not use together with Lunajin."
-  },
-  {
-   "kind": "note",
-   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+   "title": "By YV5B0 · @YV5B0 on X"
   }
  ]
 }

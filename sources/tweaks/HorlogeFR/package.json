@@ -1,18 +1,18 @@
 {
  "id": "fr.perso.horloge",
  "name": "Lunajin (Multi-Language)",
- "version": "1.2.5",
+ "version": "1.3",
  "author": "YV5B0",
- "section": "Écran verrouillé · Lock Screen",
- "description": "Date, heure et batterie sur l'écran verrouillé, en 17 langues. Version indépendante, inspirée de Lunajin, de Skylo. / Date, time and battery on the Lock Screen, in 17 languages. Independent version, inspired by Lunajin, by Skylo.",
+ "section": "Lock Screen",
+ "description": "Date, time and battery on the Lock Screen, in 17 languages. Independent version, inspired by Lunajin, by Skylo.",
  "prefs": [
   {
    "key": "langue",
-   "title": "Langue · Language",
+   "title": "Language",
    "kind": "choice",
-   "default": "Automatique · Automatic",
+   "default": "Automatic",
    "options": [
-    "Automatique · Automatic",
+    "Automatic",
     "Français",
     "English",
     "Español",
@@ -34,36 +34,36 @@
   },
   {
    "key": "position",
-   "title": "Alignement · Alignment (left, center, right)",
+   "title": "Alignment",
    "kind": "choice",
-   "default": "Gauche",
+   "default": "Left",
    "options": [
-    "Gauche",
-    "Centre",
-    "Droite"
+    "Left",
+    "Center",
+    "Right"
    ]
   },
   {
    "key": "voirDate",
-   "title": "Afficher la date · Show the date",
+   "title": "Show the date",
    "kind": "switch",
    "default": true
   },
   {
    "key": "voirBatterie",
-   "title": "Afficher la batterie · Show the battery",
+   "title": "Show the battery",
    "kind": "switch",
    "default": true
   },
   {
    "key": "batterieCentree",
-   "title": "Centrer la batterie sous l'heure · Center the battery under the time",
+   "title": "Battery centered under the time",
    "kind": "switch",
    "default": true
   },
   {
    "key": "tailleHeure",
-   "title": "Taille de l'heure · Time size",
+   "title": "Time size",
    "kind": "slider",
    "default": 72,
    "min": 40,
@@ -72,7 +72,7 @@
   },
   {
    "key": "tailleTexte",
-   "title": "Taille de la date et de la batterie · Date and battery size",
+   "title": "Text size",
    "kind": "slider",
    "default": 22,
    "min": 12,
@@ -81,7 +81,7 @@
   },
   {
    "key": "haut",
-   "title": "Décalage vertical · Vertical offset",
+   "title": "Vertical offset",
    "kind": "slider",
    "default": 0,
    "min": -40,
@@ -90,7 +90,7 @@
   },
   {
    "key": "marge",
-   "title": "Marge sur les côtés · Side margin",
+   "title": "Side margin",
    "kind": "slider",
    "default": 24,
    "min": 0,
@@ -99,7 +99,7 @@
   },
   {
    "key": "opacite",
-   "title": "Opacité (%) · Opacity (%)",
+   "title": "Opacity (%)",
    "kind": "slider",
    "default": 100,
    "min": 10,
@@ -108,21 +108,17 @@
   },
   {
    "key": "couleur",
-   "title": "Couleur (hexadécimal) · Color (hex)",
+   "title": "Color (like #FFFFFF)",
    "kind": "text",
-   "default": "FFFFFF"
+   "default": "#FFFFFF"
   },
   {
    "kind": "note",
-   "title": "Les widgets liés à l'horloge d'origine sont masqués avec elle. · Widgets attached to the original clock are hidden with it."
+   "title": "Hides the widgets attached to the original clock. Do not use with the original Lunajin or WeatherLock."
   },
   {
    "kind": "note",
-   "title": "Ne pas activer en même temps que le Lunajin d'origine. · Do not use together with the original Lunajin."
-  },
-  {
-   "kind": "note",
-   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+   "title": "By YV5B0 · @YV5B0 on X"
   }
  ]
 }

@@ -1,41 +1,35 @@
 {
  "id": "com.yv5b0.labelbadge",
  "name": "LabelBadge",
- "version": "1.1",
+ "version": "1.2",
  "author": "YV5B0",
- "section": "Écran d'accueil · Home Screen",
- "description": "Remplace les badges par une étiquette de couleur sous l'icône (« 3 messages », « 1 appel »), ou par une petite barre de couleur sans aucun nom. Inspiré de CozyBadges (NoisyFlake). / Replaces badges with a colored label under the icon (“3 messages”, “1 call”), or with a small colored bar and no names. Inspired by CozyBadges (NoisyFlake).",
+ "section": "Home Screen",
+ "description": "Replaces badges with a colored label under the icon, like “3 messages”, or with a small bar and no names. Inspired by CozyBadges (NoisyFlake).",
  "prefs": [
   {
    "key": "style",
    "title": "Style",
    "kind": "choice",
-   "default": "Étiquette · Label",
+   "default": "Label",
    "options": [
-    "Étiquette · Label",
-    "Barre, sans les noms · Bar, no names"
+    "Label",
+    "Bar"
    ]
   },
   {
    "key": "texte",
-   "title": "Texte de l'étiquette · Label text",
+   "title": "Label text",
    "kind": "choice",
    "default": "3 messages",
    "options": [
     "3 messages",
-    "Nom (3) · Name (3)",
+    "Name (3)",
     "3"
    ]
   },
   {
-   "key": "cacherNoms",
-   "title": "Étiquette : cacher tous les noms · Label: hide all names",
-   "kind": "switch",
-   "default": false
-  },
-  {
    "key": "taille",
-   "title": "Barre : taille (%) · Bar: size (%)",
+   "title": "Bar size (%)",
    "kind": "slider",
    "default": 100,
    "min": 50,
@@ -43,63 +37,51 @@
    "step": 10
   },
   {
-   "key": "dock",
-   "title": "Barre : aussi dans le dock · Bar: in the Dock too",
-   "kind": "switch",
-   "default": true
-  },
-  {
    "key": "unique",
-   "title": "Couleur · Color",
+   "title": "Colors",
    "kind": "choice",
-   "default": "Couleur de chaque app · Each app's color",
+   "default": "App color",
    "options": [
-    "Couleur de chaque app · Each app's color",
-    "Rouge · Red",
-    "Orange · Orange",
-    "Jaune · Yellow",
-    "Vert · Green",
-    "Turquoise · Teal",
-    "Bleu · Blue",
-    "Violet · Purple",
-    "Rose · Pink",
-    "Gris · Gray",
-    "Noir · Black",
-    "Blanc · White",
-    "Personnalisée · Custom"
+    "App color",
+    "Red",
+    "Orange",
+    "Yellow",
+    "Green",
+    "Teal",
+    "Blue",
+    "Purple",
+    "Pink",
+    "Gray",
+    "Black",
+    "White",
+    "Custom"
    ]
   },
   {
    "key": "couleurUnique",
-   "title": "Couleur personnalisée (hexadécimal) · Custom color (hex)",
+   "title": "Custom color (like #007AFF)",
    "kind": "text",
-   "default": "007AFF"
+   "default": "#007AFF"
   },
   {
-   "key": "lisible",
-   "title": "Assombrir les couleurs trop claires · Darken colors that are too light",
+   "key": "dock",
+   "title": "Show in the Dock",
    "kind": "switch",
    "default": true
   },
   {
    "key": "dossiers",
-   "title": "Aussi sur les dossiers · Folders too",
+   "title": "Show on folders",
    "kind": "switch",
    "default": true
   },
   {
-   "key": "couleurDossiers",
-   "title": "Couleur des dossiers (hexadécimal) · Folder color (hex)",
-   "kind": "text",
-   "default": "5E6AD2"
+   "kind": "note",
+   "title": "“Bar” hides all app names and draws a small line under apps with a notification. The Dock is only for the bar."
   },
   {
    "kind": "note",
-   "title": "Là où l'étiquette ou la barre ne s'affiche pas, comme dans la bibliothèque d'apps, le badge d'iOS reste. · Where the label or bar is not shown, such as the App Library, the iOS badge stays."
-  },
-  {
-   "kind": "note",
-   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+   "title": "By YV5B0 · @YV5B0 on X"
   }
  ]
 }

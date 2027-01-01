@@ -129,7 +129,7 @@ function scene() {
 const ROND = 58;                                             // comme la lampe et l'appareil photo de l'écran verrouillé
 function habiller() {
   if (!bouton) return;
-  const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = /rouge/i.test(pref("style"));
+  const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = /rouge|red/i.test(pref("style"));
   const sorte = (rouge ? ["prominentGlassButtonConfiguration"] : ["glassButtonConfiguration"]).concat("grayButtonConfiguration").find(s => connait(C, s));
   const c = C.call(sorte);
   c.setImage_(cls("UIImage").systemImageNamed_("trash.fill"));
@@ -169,9 +169,9 @@ function orientation() {
 }
 // Dans le sens de l'interface ; à gauche et à droite, aux places de la lampe et de l'appareil photo
 function placer() {
-  const o = orientation(), cote = o >= 3, ou = String(pref("position")), haut = /haut/i.test(ou);
+  const o = orientation(), cote = o >= 3, ou = String(pref("position")), haut = /haut|^top/i.test(ou);
   const loin = (cote ? W : H) / 2 - (haut ? (cote ? 36 : 78) : (cote ? 44 : 87)), dy = haut ? -loin : loin;
-  const bord = (cote ? H : W) / 2 - 83, dx = /gauche/.test(ou) ? -bord : /droite/.test(ou) ? bord : 0;
+  const bord = (cote ? H : W) / 2 - 83, dx = /gauche|left/.test(ou) ? -bord : /droite|right/.test(ou) ? bord : 0;
   const angle = [0, 0, Math.PI, Math.PI / 2, -Math.PI / 2][o], c = Math.cos(angle), s = Math.sin(angle);
   fenetre.setFrame_([W / 2 + dx * c - dy * s - ROND / 2, H / 2 + dx * s + dy * c - ROND / 2, ROND, ROND]);
   bouton.setTransform_([1, 0, 0, 1, 0, 0]);

@@ -14,7 +14,6 @@ const rvb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const lin = x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
 const clarte = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 function lisible(c) {
-  if (!pref("lisible")) return c;
   for (let i = 0; i < 30 && clarte(c) > 0.36; i++) c = c.map(x => x * 0.96);
   return c;
 }
@@ -62,18 +61,20 @@ function texteDe(icone) {
 function hexa(cle) { const h = String(pref(cle) || "").replace("#", "").trim(); return /^[0-9a-f]{6}$/i.test(h) ? rvb(h) : null; }
 // Une seule couleur pour tous les badges, dossiers compris ; null : chaque app garde la sienne
 const UNIES = { Rouge: "FF3B30", Orange: "FF9500", Jaune: "FFCC00", Vert: "34C759", Turquoise: "30B0C7", Bleu: "007AFF", Violet: "AF52DE", Rose: "FF2D78", Gris: "8E8E93", Noir: "1C1C1E", Blanc: "FFFFFF" };
+// les noms anglais des réglages ; les anciens noms français restent compris
+const ANGLAIS = { Red: "Rouge", Yellow: "Jaune", Green: "Vert", Teal: "Turquoise", Blue: "Bleu", Purple: "Violet", Pink: "Rose", Gray: "Gris", Black: "Noir", White: "Blanc", Custom: "Personnalisée" };
 function couleurUnique() {
-  const choix = String(pref("unique") || "").split(" · ")[0];
+  const brut = String(pref("unique") || "").split(" · ")[0], choix = ANGLAIS[brut] || brut;
   return choix === "Personnalisée" ? hexa("couleurUnique") : UNIES[choix] ? rvb(UNIES[choix]) : null;
 }
 // null : garder le rouge
 function couleurPour(vue) {
   const icone = vue.icon(), app = connait(icone, "application") ? icone.application() : null;
-  if (!app) return pref("dossiers") && icone ? hexa("couleurDossiers") : null;
+  if (!app) return pref("dossiers") && icone ? rvb("5E6AD2") : null;
   const id = String(app.bundleIdentifier());
   const c = CONNUES[id] || CONNUES[Object.keys(CONNUES).find(k => id.startsWith(k + "."))]
     || (connait(icone, "displayName") ? NOMS[simple(String(icone.displayName()))] : null);
-  return c ? rvb(c) : hexa("autres");
+  return c ? rvb(c) : null;
 }
 // ======== les mots ========
 // [notification, notifications, message, messages, mail, mails, appel, appels] ; abrégés là où le pluriel est compliqué
@@ -97,14 +98,14 @@ const MESSAGES = /MobileSMS|WhatsApp|Messenger|Telegra|discord|signal|picaboo|vi
 function phrase(icone, texte) {
   const style = String(pref("texte")).split(" · ")[0];
   if (style === "3") return texte;
-  if (style === "Nom (3)") return (connait(icone, "displayName") ? String(icone.displayName()) : "") + " (" + texte + ")";
+  if (/^(Nom|Name) /.test(style)) return (connait(icone, "displayName") ? String(icone.displayName()) : "") + " (" + texte + ")";
   const app = connait(icone, "application") ? icone.application() : null, id = app ? String(app.bundleIdentifier()) : "";
   const l = langue(), m = MOTS[l].split("|"), g = MESSAGES.test(id) ? 2 : MAILS.test(id) ? 4 : APPELS.test(id) ? 6 : 0, n = Number(String(texte).replace(/\D/g, ""));
   return texte + (/^(zh|zh-Hant|ja|ko)$/.test(l) ? "" : " ") + m[g + (n > 1 ? 1 : 0)];
 }
 
 // ======== les noms ========
-const enBarre = () => /^Barre/.test(pref("style"));
+const enBarre = () => /^Bar/.test(pref("style"));
 const listeDe = vue => { for (let v = vue.superview(), i = 0; v && i < 4; v = v.superview(), i++) if (connait(v, "iconLocation")) return String(v.iconLocation() || ""); return connait(vue, "iconLocation") ? String(vue.iconLocation() || "") : ""; };
 const PAGES = /^SBIconLocation(Root|Folder)/, DOCK = /Dock(Suggestions)?$/;
 const caches = {};                                         // les vues dont on a caché le nom, pour ne rendre que ceux-là
@@ -148,7 +149,7 @@ function colorer(badge, connue) {
   }
   const ou = barre ? placeBarre(vue) : place(vue);
   if (!ou) { enlever(vue); return; }
-  const unie = couleurUnique(), propre = couleurPour(vue) || (dossier ? hexa("couleurDossiers") : null) || rvb("FF3B30");
+  const unie = couleurUnique(), propre = couleurPour(vue) || rvb("FF3B30");
   const c = unie || (barre ? propre : lisible(propre)), mot = barre ? "" : phrase(icone, texte);
   let p = vue.viewWithTag_(PASTILLE);
   if (!p) {
@@ -192,7 +193,7 @@ function suite() {
   for (const [objet, estIcone] of file.splice(0, 10)) try {
     if (!objet.window()) continue;
     if (!estIcone) { colorer(objet); continue; }
-    nom(objet, listeDe(objet), enBarre() || !!pref("cacherNoms"));
+    nom(objet, listeDe(objet), enBarre());
     const icone = objet.icon();
     if (!icone || !texteDe(icone)) { enlever(objet); continue; }
     colorer(badgeDe(objet), objet);

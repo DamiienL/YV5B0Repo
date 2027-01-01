@@ -1,14 +1,36 @@
 {
  "id": "com.yv5b0.bonneannee",
  "name": "Bonne année 2027 🎆",
- "version": "1.0",
+ "version": "1.1",
  "author": "YV5B0",
  "section": " 🎉 Bonne année 2027 🎉",
- "description": "Merci d'utiliser mes tweaks ! Installez-moi pour une pluie de confettis. / Happy New Year! Install me for a shower of confetti.",
+ "description": "Happy New Year! A banner and a shower of confetti.",
  "prefs": [
-  { "key": "revoir", "title": "Revoir les confettis · Play again", "kind": "switch", "default": false },
-  { "key": "confettis", "title": "Confettis · Confetti", "kind": "switch", "default": true },
-  { "key": "texte", "title": "Votre message (vide = Bonne année 2027) · Your message (empty = Happy New Year 2027)", "kind": "text", "default": "" },
-  { "kind": "note", "title": "Par YV5B0 · Twitter/X : @YV5B0" }
+  {
+   "key": "revoir",
+   "title": "Play again",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "confettis",
+   "title": "Confetti",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "texte",
+   "title": "Message",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "Leave the message empty for Happy New Year, in your language."
+  },
+  {
+   "kind": "note",
+   "title": "By YV5B0 · @YV5B0 on X"
+  }
  ]
 }

@@ -1,26 +1,18 @@
 {
  "id": "com.yv5b0.ipaddock",
  "name": "iPad Dock",
- "version": "1.8",
- "author": "kolbicz, Banana ; jinsb : YV5B0",
+ "version": "1.9",
+ "author": "kolbicz, Banana, YV5B0",
  "section": "Dock",
- "description": "Le dock de l'iPad sur votre iPhone, avec les apps récentes. Bibliothèque d'apps désactivée dans le dock : elle ne fonctionne pas. Adapté de Cyanide-terminus. / The iPad Dock on your iPhone, with recent apps. App Library disabled in the Dock: it does not work. Adapted from Cyanide-terminus.",
+ "description": "The iPad Dock on your iPhone, with recent apps. App Library is turned off in the Dock. Adapted from Cyanide-terminus.",
  "prefs": [
   {
    "kind": "note",
-   "title": "Bibliothèque d'apps désactivée dans le dock, car elle ne fonctionne pas. Sur la page Bibliothèque, les groupes d'apps peuvent aussi ne pas s'ouvrir ; les grandes icônes s'ouvrent. · App Library is disabled in the Dock because it does not work. On the App Library page, app groups may not open either; the large icons do."
+   "title": "App groups may not open in the App Library while this is on. To get the original Dock back, turn it off and respring. Do not use with ArcDock or ClearDock."
   },
   {
    "kind": "note",
-   "title": "Si l'affichage est bizarre, désactivez le tweak, puis faites un respring. · If something looks wrong, turn the tweak off, then respring."
-  },
-  {
-   "kind": "note",
-   "title": "Ne pas activer en même temps que ArcDock, ClearDock ou un autre tweak qui change la forme du dock. · Do not use with ArcDock, ClearDock or another tweak that reshapes the Dock."
-  },
-  {
-   "kind": "note",
-   "title": "iPad Dock de Cyanide-terminus (kolbicz), d'après Banana. Licence AGPL v3. Version jinsb : YV5B0 · Twitter/X : @YV5B0"
+   "title": "iPad Dock from Cyanide-terminus (kolbicz), based on Banana. AGPL v3. jinsb version by YV5B0 · @YV5B0 on X"
   }
  ]
 }

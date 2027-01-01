@@ -1,18 +1,18 @@
 {
  "id": "fr.perso.heuredate",
  "name": "2nd (Multi-Language)",
- "version": "1.1.5",
+ "version": "1.2",
  "author": "YV5B0",
- "section": "Barre d'état · Status bar",
- "description": "La date sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. En 17 langues. Inspiré de 2nd (34306) et de 2nd Clock Fix (Lober26), qu'il remplace. / The date under the time in the status bar, same size in every app. 17 languages. Inspired by 2nd (34306) and 2nd Clock Fix (Lober26), which it replaces.",
+ "section": "Status Bar",
+ "description": "The date under the time in the status bar, in 17 languages. Inspired by 2nd (34306) and 2nd Clock Fix (Lober26).",
  "prefs": [
   {
    "key": "langue",
-   "title": "Langue · Language",
+   "title": "Language",
    "kind": "choice",
-   "default": "Automatique · Automatic",
+   "default": "Automatic",
    "options": [
-    "Automatique · Automatic",
+    "Automatic",
     "Français",
     "English",
     "Español",
@@ -34,18 +34,18 @@
   },
   {
    "key": "format",
-   "title": "Format de la date · Date format",
+   "title": "Date format",
    "kind": "choice",
-   "default": "jeu. 31 déc.",
+   "default": "Thu, Dec 31",
    "options": [
-    "jeu. 31 déc.",
-    "jeu. 31/12",
+    "Thu, Dec 31",
+    "Thu 31/12",
     "31/12/2026"
    ]
   },
   {
    "key": "tailleHeure",
-   "title": "Taille de l'heure · Time size",
+   "title": "Time size",
    "kind": "slider",
    "default": 15,
    "min": 8,
@@ -54,7 +54,7 @@
   },
   {
    "key": "tailleDate",
-   "title": "Taille de la date · Date size",
+   "title": "Date size",
    "kind": "slider",
    "default": 9,
    "min": 5,
@@ -63,11 +63,11 @@
   },
   {
    "kind": "note",
-   "title": "Désactivez le 2nd d'origine et 2nd Clock Fix : ce tweak remplace les deux. · Turn off the original 2nd and 2nd Clock Fix: this tweak replaces both."
+   "title": "Turn off the original 2nd and 2nd Clock Fix before using it."
   },
   {
    "kind": "note",
-   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+   "title": "By YV5B0 · @YV5B0 on X"
   }
  ]
 }

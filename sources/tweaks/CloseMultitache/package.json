@@ -1,54 +1,46 @@
 {
  "id": "fr.yv5b0.toutfermer",
  "name": "CloseMultitâche",
- "version": "1.7",
+ "version": "1.8",
  "author": "YV5B0",
- "section": "Multitâche · Multitasking",
- "description": "Un bouton rond en verre dans le sélecteur d'apps, avec une poubelle, pour tout fermer d'un coup. / A round glass trash button in the App Switcher that closes every app at once.",
+ "section": "App Switcher",
+ "description": "A round glass trash button in the App Switcher that closes every app at once.",
  "prefs": [
   {
    "key": "style",
-   "title": "Thème · Theme",
+   "title": "Theme",
    "kind": "choice",
-   "default": "Verre transparent · Clear glass",
+   "default": "Clear",
    "options": [
-    "Verre transparent · Clear glass",
-    "Verre rouge · Red glass"
+    "Clear",
+    "Red"
    ]
   },
   {
    "key": "position",
    "title": "Position",
    "kind": "choice",
-   "default": "En bas · Bottom",
+   "default": "Bottom",
    "options": [
-    "En bas · Bottom",
-    "En haut · Top",
-    "En bas à gauche · Bottom left",
-    "En bas à droite · Bottom right"
+    "Bottom",
+    "Top",
+    "Bottom left",
+    "Bottom right"
    ]
   },
   {
    "key": "garder",
-   "title": "Apps à ne pas fermer · Apps to keep open",
+   "title": "Apps to keep open",
    "kind": "text",
    "default": ""
   },
   {
    "kind": "note",
-   "title": "Apps à ne pas fermer : écrivez leur nom comme sous l'icône, séparés par des virgules. Exemple : WhatsApp, Waze, Plans · Apps to keep open: type their names as shown under the icons, separated by commas. Example: WhatsApp, Waze, Maps"
+   "title": "Apps to keep open: their names, separated by commas, like WhatsApp, Waze. The app playing music, jinsb and Cyanide always stay open."
   },
   {
    "kind": "note",
-   "title": "Ouvrez le sélecteur d'apps et touchez le bouton : chaque app est fermée comme si vous l'aviez balayée. · Open the App Switcher and tap the button: each app closes as if you had swiped it away."
-  },
-  {
-   "kind": "note",
-   "title": "Toujours gardés ouverts : l'app qui joue de la musique, jinsb et Cyanide. · Always kept open: the app playing music, jinsb and Cyanide."
-  },
-  {
-   "kind": "note",
-   "title": "Par · By YV5B0 · Twitter/X : @YV5B0"
+   "title": "By YV5B0 · @YV5B0 on X"
   }
  ]
 }

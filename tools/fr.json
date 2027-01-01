@@ -1,0 +1,50 @@
+{
+ "fr.yv5b0.badges": {
+  "section": "Écran d'accueil",
+  "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook... Ou une seule couleur pour tous."
+ },
+ "fr.yv5b0.barrebatterie": {
+  "section": "Barre d'accueil",
+  "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé."
+ },
+ "com.yv5b0.bonneannee": {
+  "section": " 🎉 Bonne année 2027 🎉",
+  "description": "Merci d'utiliser mes tweaks ! Installez-moi pour une pluie de confettis."
+ },
+ "fr.yv5b0.toutfermer": {
+  "section": "Multitâche",
+  "description": "Un bouton rond en verre dans le sélecteur d'apps, avec une poubelle, pour tout fermer d'un coup."
+ },
+ "com.yv5b0.dockbounce": {
+  "section": "Dock",
+  "description": "Une app du dock sautille quand elle reçoit une notification, jusqu'à ce que vous l'ouvriez."
+ },
+ "fr.perso.heuredate": {
+  "section": "Barre d'état",
+  "description": "La date sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. En 17 langues. Inspiré de 2nd (34306) et de 2nd Clock Fix (Lober26), qu'il remplace."
+ },
+ "fr.yv5b0.hidebar": {
+  "section": "Barre d'accueil",
+  "description": "Masque la barre horizontale en bas de l'écran verrouillé, et au choix sur l'écran d'accueil et dans les apps. Le balayage fonctionne toujours."
+ },
+ "fr.perso.horloge": {
+  "section": "Écran verrouillé",
+  "description": "Date, heure et batterie sur l'écran verrouillé, en 17 langues. Version indépendante, inspirée de Lunajin, de Skylo."
+ },
+ "com.yv5b0.ipaddock": {
+  "section": "Dock",
+  "description": "Le dock de l'iPad sur votre iPhone, avec les apps récentes. Bibliothèque d'apps désactivée dans le dock : elle ne fonctionne pas. Adapté de Cyanide-terminus."
+ },
+ "com.yv5b0.labelbadge": {
+  "section": "Écran d'accueil",
+  "description": "Remplace les badges par une étiquette de couleur sous l'icône (« 3 messages », « 1 appel »), ou par une petite barre de couleur sans aucun nom. Inspiré de CozyBadges (NoisyFlake)."
+ },
+ "com.yv5b0.minibar": {
+  "section": "Barre d'accueil",
+  "description": "Réduit la barre d'iOS en bas de l'écran : plus courte et plus fine, à votre goût. Les gestes ne changent pas."
+ },
+ "com.yv5b0.weatherlock": {
+  "section": "Écran verrouillé",
+  "description": "La météo, l'heure, la date et la batterie côte à côte sur l'écran verrouillé, avec un aperçu en direct dans les réglages. 17 langues."
+ }
+}

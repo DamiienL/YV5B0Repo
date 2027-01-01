@@ -2,9 +2,10 @@
 """Construit index.html, la page web du dépôt, à partir de sources/. Usage : python3 tools/make_page.py"""
 import glob, html, json, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); e = html.escape
+FR = json.load(open(os.path.join(R, 'tools/fr.json'), encoding='utf-8'))      # textes français de la page ; jinsb affiche l'anglais
 groupes = {}
 for f in sorted(glob.glob(os.path.join(R, 'sources/tweaks/*/package.json'))):
-    p = json.load(open(f, encoding='utf-8')); p['icone'] = os.path.relpath(os.path.dirname(f), R) + '/icon.png'
+    p = json.load(open(f, encoding='utf-8')); p.update(FR.get(p['id'], {})); p['icone'] = os.path.relpath(os.path.dirname(f), R) + '/icon.png'
     groupes.setdefault(p.get('section', 'Tweaks').split(' · ')[0].strip(), []).append(p)
 fete = [g for g in groupes if '2027' in g]
 n = sum(map(len, groupes.values())); blocs = []
@@ -15,8 +16,8 @@ for g in sorted(groupes, key=lambda x: (x not in fete, x.replace('É', 'E'))):
 page = f'''<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YV5B0 Repo · tweaks jinsb pour iOS 27</title>
-<meta name="description" content="{n} tweaks jinsb en français pour iOS 27, par YV5B0.">
-<meta property="og:title" content="YV5B0 Repo"><meta property="og:description" content="{n} tweaks jinsb en français pour iOS 27.">
+<meta name="description" content="{n} tweaks jinsb pour iOS 27, par YV5B0.">
+<meta property="og:title" content="YV5B0 Repo"><meta property="og:description" content="{n} tweaks jinsb pour iOS 27.">
 <meta name="theme-color" content="#000000"><link rel="icon" href="sources/icon.png"><link rel="apple-touch-icon" href="sources/icon.png">
 <style>
 :root{{--carte:#1c1c1e;--trait:#38383a;--doux:#98989f;--bleu:#4aa3ff}}
