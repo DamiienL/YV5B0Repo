@@ -5,7 +5,7 @@ let actif = true, fenetre = null, bouton = null, visible = false, vus = 0, occup
 function noter(m) { if (!avertis[m]) { avertis[m] = true; log("CloseMultitâche : " + m); } }
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 const app = () => cls("UIApplication").sharedApplication();
-const simple = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const simple = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();      // « WhatsApp » commence par un caractère invisible
 const W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
 
 // ======== le sélecteur d'apps d'iOS ========
@@ -90,13 +90,16 @@ function toutFermer() {
   const s = selecteur();
   if (!connait(s, "_deleteAppLayoutsMatchingBundleIdentifier:")) { noter("cette version d'iOS ne permet pas de fermer les apps ainsi"); vibrer(1); return; }
   const musique = enLecture();                            // toujours gardée, comme jinsb et Cyanide
-  const exceptions = String(pref("garder") || "").split(/[,;،、，\n]/).map(simple).filter(Boolean);
+  const exceptions = String(pref("garder") || "").split(/[,;،、，\n]/).map(simple).filter(Boolean), fermees = [];
   const file = identifiants().filter(id => {
     if (id === musique) return false;
     const nom = simple(nomDe(id));
-    return !/jinsb|cyanide/i.test(nom + " " + id) && !exceptions.includes(nom) && !exceptions.includes(id.toLowerCase());
+    // le nom sous l'icône, l'identifiant, ou un morceau entier de l'identifiant (net.whatsapp.WhatsApp)
+    const garder = /jinsb|cyanide/i.test(nom + " " + id) || [nom, simple(id), ...id.split(".").slice(1).map(simple)].some(x => x && exceptions.includes(x));
+    if (!garder) fermees.push((nom || "?") + " (" + id + ")");
+    return !garder;
   });
-  log("CloseMultitâche : " + file.length + " app(s) à fermer" + (exceptions.length ? ", exceptions : " + exceptions.join(", ") : ""));
+  log("CloseMultitâche : " + file.length + " app(s) à fermer" + (exceptions.length ? ", exceptions : " + exceptions.join(", ") : "") + (fermees.length ? " ; ferme " + fermees.join(", ") : ""));
   vibrer(file.length ? 0 : 1);
   if (!file.length) return;
   occupe = true;
