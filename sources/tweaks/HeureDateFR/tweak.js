@@ -1,7 +1,7 @@
-// Heure et Date : la date sous l'heure, en 17 langues, dans la barre d'état, à taille constante.
+// 2nd (Multi-Language) : la date sous l'heure, en 17 langues, dans la barre d'état, à taille constante.
 let actif = true;
 const deja = {};
-function noter(message) { if (!deja[message]) { deja[message] = true; log("Heure et Date :", message); } }
+function noter(message) { if (!deja[message]) { deja[message] = true; log("2nd (Multi-Language) :", message); } }
 const limite = (v, min, max, defaut) => Math.min(max, Math.max(min, Number(v) || defaut));
 
 // ======== heure et date ========

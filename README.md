@@ -19,7 +19,7 @@ https://damiienl.github.io/YV5B0Repo/
 | Tweak | Ce qu'il fait | À désactiver avant |
 | --- | --- | --- |
 | Bonne année 2027 | Une bannière et des confettis pour la nouvelle année | |
-| Heure et Date | La date sous l'heure, dans la barre d'état, en 17 langues | 2nd, 2nd Clock Fix |
+| 2nd (Multi-Language) | La date sous l'heure, dans la barre d'état, en 17 langues | Le 2nd d'origine, 2nd Clock Fix |
 | Horloge | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Lunajin |
 | ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
 | test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | SnowBoard Lite et les autres thèmes |
@@ -37,6 +37,6 @@ Le code lisible de chaque tweak est dans `sources/tweaks`.
 - HideBar est le tweak d'[Alaaaya](https://github.com/Alaaaya/jinsb), traduit et publié avec son accord. Il reste sa propriété et n'est pas couvert par la licence GPLv3 de ce dépôt.
 - iPad Dock est une adaptation pour jinsb du tweak « iPad Dock » de [Cyanide-terminus](https://github.com/kolbicz/Cyanide-terminus) (kolbicz), porté de [hxhlb/cyanide](https://github.com/hxhlb/cyanide) (Banana). Il reste sous licence GNU AGPL v3 : voir `sources/tweaks/IPadDock/LICENSE`.
 - Horloge s'inspire de Lunajin, de Skylo.
-- Heure et Date s'inspire de 2nd, de 34306, et de 2nd Clock Fix, de Lober26.
+- 2nd (Multi-Language) s'inspire de 2nd, de 34306, et de 2nd Clock Fix, de Lober26.
 
 Licence GPLv3 (voir `LICENSE`), sauf pour iPad Dock (AGPL v3), HideBar (Alaaaya) et les icônes de test thème (pack de YV5B0). Les logos et marques appartiennent à leurs propriétaires.

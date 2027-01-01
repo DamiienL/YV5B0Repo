@@ -1,10 +1,10 @@
 {
  "id": "fr.perso.heuredate",
- "name": "Heure et Date",
- "version": "1.1.4",
+ "name": "2nd (Multi-Language)",
+ "version": "1.1.5",
  "author": "YV5B0",
  "section": "Barre d'état · Status bar",
- "description": "La date sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. Remplace 2nd et 2nd Clock Fix. / The date under the time in the status bar, same size in every app. Replaces 2nd and 2nd Clock Fix. 17 languages.",
+ "description": "La date sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. En 17 langues. Inspiré de 2nd (34306) et de 2nd Clock Fix (Lober26), qu'il remplace. / The date under the time in the status bar, same size in every app. 17 languages. Inspired by 2nd (34306) and 2nd Clock Fix (Lober26), which it replaces.",
  "prefs": [
   {
    "key": "langue",
@@ -63,7 +63,7 @@
   },
   {
    "kind": "note",
-   "title": "Désactivez 2nd et 2nd Clock Fix : ce tweak remplace les deux. · Turn off 2nd and 2nd Clock Fix: this tweak replaces both."
+   "title": "Désactivez le 2nd d'origine et 2nd Clock Fix : ce tweak remplace les deux. · Turn off the original 2nd and 2nd Clock Fix: this tweak replaces both."
   },
   {
    "kind": "note",
