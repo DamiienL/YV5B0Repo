@@ -39,10 +39,12 @@ function langue() {
   }
   return "en";
 }
-function dateEcrite(d) {
+// sansJour : « 2 janvier » au lieu de « samedi 2 janvier »
+function dateEcrite(d, sansJour) {
   const l = langue(), [modele, jours, mois] = DATES[l], j = d.getDate();
   // anglais hors États-Unis : le jour passe avant le mois
-  const sens = l === "en" && !/^en-(US|CA)|^en$/.test(regionAnglaise()) ? "{j} {d} {m}" : modele;
+  let sens = l === "en" && !/^en-(US|CA)|^en$/.test(regionAnglaise()) ? "{j} {d} {m}" : modele;
+  if (sansJour) sens = sens.replace(/[,،]?\s*\{j\}[,،]?\s*/, "");
   return sens.replace("{j}", jours.split("|")[d.getDay()]).replace("{d}", l === "fr" && j === 1 ? "1er" : j).replace("{m}", mois.split("|")[d.getMonth()]);
 }
 function regionAnglaise() {
@@ -256,6 +258,7 @@ function trait(vue, chemin, cadre, couleur, epais, plein) {
   c.setFillColor_(plein ? couleur.CGColor() : null);
   if (!plein) { c.setStrokeColor_(couleur.CGColor()); c.setLineWidth_(epais); c.setLineCap_("round"); c.setLineJoin_("round"); }
   vue.layer().addSublayer_(c);
+  return c;
 }
 // ======== la mise en page ========
 // La mise en page vient d'un code fait avec l'éditeur : https://damiienl.github.io/YV5B0Repo/weathertime/
@@ -271,7 +274,7 @@ function lirePlan() {
   const [tete, ...reste] = brut.split("|");
   if (tete === "WT1") for (const e of reste.slice(0, 40)) {
     const [q, taille, x, y, f, c, cote, mot, rot, esp, maj, cadre] = e.split(","), n = [taille, x, y].map(Number);
-    if (!/^[HhmDJNMITCBPRKLZQXFGVAOSEWYU]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
+    if (!/^[HhmDJNMITCBPRKLZQXFGVAOSEWYUajn]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
     plan.push({ q, taille: Math.min(400, Math.max(6, n[0])), x: Math.min(120, Math.max(-20, n[1])), y: Math.min(120, Math.max(-20, n[2])), f, c: parseInt(c, 16), cote: cote === "g" ? 0 : cote === "d" ? 2 : 1, mot: decoder(mot), rot: Math.min(180, Math.max(-180, Number(rot) || 0)), esp: Math.min(100, Math.max(0, Number(esp) || 0)), maj: maj === "1", cadre: cadre === "p" || cadre === "o" ? cadre : "" });
   }
   if (!plan.length) noter("code de mise en page illisible : refaites-le avec l'éditeur");
@@ -359,6 +362,30 @@ function grandeLune(vue, e) {
   // au-dessus du calque : des vues, donc ajoutées dans une vue de plus
   for (const [x, y, q] of [[0.3, 0.3, 0.24], [0.52, 0.24, 0.14], [0.24, 0.56, 0.17], [0.62, 0.52, 0.2], [0.44, 0.74, 0.12]]) boite(vue, d * (x - q / 2), d * (y - q / 2), d * q, d * q, teinte(0.13, 0), d * q / 2);
 }
+// L'horloge à aiguilles : s avec la trotteuse, a sans, c avec un cadran en plus
+function horloge(vue, e, d) {
+  const t = e.taille, c = t / 2, heure = d.getHours() % 12 * 30 + d.getMinutes() / 2, minute = d.getMinutes() * 6;
+  const aiguille = (angle, long, queue, epais, couleur) => {
+    const a = angle * Math.PI / 180, x = Math.sin(a), y = -Math.cos(a), p = cls("UIBezierPath").bezierPath();
+    p.moveToPoint_([c - x * queue * t, c - y * queue * t]); p.addLineToPoint_([c + x * long * t, c + y * long * t]);
+    return trait(vue, p, [0, 0, t, t], couleur, Math.max(0.8, epais * t));
+  };
+  if (e.f === "c") for (let i = 0; i < 12; i++) aiguille(i * 30, 0.49, i % 3 ? -0.46 : -0.43, 0.014, teinte(i % 3 ? 0.45 : 0.9, e.c));
+  const k = e.f === "c" ? 0.84 : 1;
+  aiguille(heure, 0.327 * k, 0.05, 0.037, teinte(1, e.c));
+  aiguille(minute, 0.46 * k, 0.09, 0.037, teinte(0.55, e.c));
+  if (e.f === "a") return;
+  const rouge = teinte(1, 0xff453a), s = d.getSeconds(), pas = aiguille(0, 0.5 * k, 0.075, 0.009, rouge);
+  const point = cls("UIBezierPath").bezierPath();
+  point.moveToPoint_([c, c]); point.addLineToPoint_([c, c + 0.01]);
+  trait(vue, point, [0, 0, t, t], rouge, 0.03 * t);
+  // la trotteuse avance d'un cran par seconde, toute seule ; elle est remise à l'heure chaque minute
+  const a = cls("CAKeyframeAnimation").animationWithKeyPath_("transform.rotation.z");
+  a.setValues_(Array.from({ length: 60 }, (x, i) => (s + i) * Math.PI / 30));
+  a.setCalculationMode_("discrete"); a.setDuration_(60); a.setRepeatCount_(1e9); a.setRemovedOnCompletion_(false);
+  a.setTimeOffset_(d.getMilliseconds() / 1000);
+  pas.addAnimation_forKey_(a, "trotteuse");
+}
 // t trait, f flèche, r rond plein, a rond vide ; la taille est leur longueur
 function forme(bloc, e, largeur) {
   const l = e.taille, c = teinte(1, e.c);
@@ -413,10 +440,11 @@ function ecrire(bloc, e, texte, f, largeur) {
 function remplir(bloc, t, largeur) {
   vider(bloc);
   const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":"), [auj, eau, bat, charge] = mots();
-  const textes = { H: t[4], h, m, D: t[5], S: t[6], J: jour, N: date, M: mois, E: auj, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14],
+  const textes = { H: t[4], h, m, D: t[5], S: t[6], J: jour, N: date, M: mois, E: auj, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14], j: DATES[langue()][1].split("|")[d.getDay()], n: dateEcrite(d, true),
     W: t[1] ? t[2] + ", " + t[1] + (t[13] ? "\n" + eau + " " + t[13] : "") : "", Y: t[9] >= 0 ? bat + " " + t[3].replace(/^\S*⚡\S*\s*/, "") + (t[7] >= 0 ? "\n" + charge : "") : "" };
   for (const e of lirePlan()) try {
     if (e.q === "P") { if (t[9] >= 0) pile(vide(bloc, e, largeurPile(e), e.taille, largeur), e, t); continue; }
+    if (e.q === "a") { horloge(vide(bloc, e, e.taille, e.taille, largeur), e, d); continue; }
     if (e.q === "U") { forme(bloc, e, largeur); continue; }
     if (e.q === "Z" && e.f === "d") { grandeLune(vide(bloc, e, e.taille, e.taille, largeur), e); continue; }
     const emoji = e.q === "I" && e.f === "j";
