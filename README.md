@@ -20,6 +20,7 @@ https://damiienl.github.io/YV5B0Repo/
 | --- | --- | --- |
 | Bonne année 2027 | Une bannière et des confettis pour la nouvelle année | |
 | 2nd (Multi-Language) | La date sous l'heure, dans la barre d'état, en 17 langues | Le 2nd d'origine, 2nd Clock Fix |
+| WeatherLock | Météo, heure, date et batterie côte à côte sur l'écran verrouillé, avec aperçu en direct | Lunajin |
 | Lunajin (Multi-Language) | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Le Lunajin d'origine |
 | LabelBadge | Remplace les badges par une étiquette de couleur sous l'icône : « 3 messages », « 1 appel » | |
 | ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
@@ -35,6 +36,7 @@ Le code lisible de chaque tweak est dans `sources/tweaks`.
 ## Crédits et licence
 
 - HideBar est le tweak d'[Alaaaya](https://github.com/Alaaaya/jinsb), traduit et publié avec son accord. Il reste sa propriété et n'est pas couvert par la licence GPLv3 de ce dépôt.
+- WeatherLock affiche la météo d'[Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 - LabelBadge reprend l'idée de CozyBadges, de NoisyFlake. Le code et l'icône sont originaux.
 - iPad Dock est une adaptation pour jinsb du tweak « iPad Dock » de [Cyanide-terminus](https://github.com/kolbicz/Cyanide-terminus) (kolbicz), porté de [hxhlb/cyanide](https://github.com/hxhlb/cyanide) (Banana). Il reste sous licence GNU AGPL v3 : voir `sources/tweaks/IPadDock/LICENSE`.
 - Lunajin (Multi-Language) est une version indépendante, inspirée de Lunajin, de Skylo.
