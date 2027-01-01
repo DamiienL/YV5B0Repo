@@ -1,0 +1,74 @@
+{
+ "id": "com.yv5b0.labelbadge",
+ "name": "LabelBadge",
+ "version": "1.0",
+ "author": "YV5B0",
+ "section": "Écran d'accueil · Home Screen",
+ "description": "Remplace les badges par une étiquette de couleur sous l'icône : « 3 messages », « 1 appel »... Inspiré de CozyBadges (NoisyFlake). / Replaces badges with a colored label under the icon: “3 messages”, “1 call”... Inspired by CozyBadges (NoisyFlake).",
+ "prefs": [
+  {
+   "key": "texte",
+   "title": "Texte · Text",
+   "kind": "choice",
+   "default": "3 messages",
+   "options": [
+    "3 messages",
+    "Nom (3) · Name (3)",
+    "3"
+   ]
+  },
+  {
+   "key": "unique",
+   "title": "Couleur des étiquettes · Label color",
+   "kind": "choice",
+   "default": "Couleur de chaque app · Each app's color",
+   "options": [
+    "Couleur de chaque app · Each app's color",
+    "Rouge · Red",
+    "Orange · Orange",
+    "Jaune · Yellow",
+    "Vert · Green",
+    "Turquoise · Teal",
+    "Bleu · Blue",
+    "Violet · Purple",
+    "Rose · Pink",
+    "Gris · Gray",
+    "Noir · Black",
+    "Blanc · White",
+    "Personnalisée · Custom"
+   ]
+  },
+  {
+   "key": "couleurUnique",
+   "title": "Couleur personnalisée (hexadécimal) · Custom color (hex)",
+   "kind": "text",
+   "default": "007AFF"
+  },
+  {
+   "key": "lisible",
+   "title": "Assombrir les couleurs trop claires · Darken colors that are too light",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "dossiers",
+   "title": "Aussi sur les dossiers · Folders too",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "couleurDossiers",
+   "title": "Couleur des dossiers (hexadécimal) · Folder color (hex)",
+   "kind": "text",
+   "default": "5E6AD2"
+  },
+  {
+   "kind": "note",
+   "title": "Dans le dock et la bibliothèque d'apps, où les noms ne sont pas affichés, le badge d'iOS reste. · In the Dock and the App Library, where names are not shown, the iOS badge stays."
+  },
+  {
+   "kind": "note",
+   "title": "Par YV5B0 · Twitter/X : @YV5B0"
+  }
+ ]
+}
