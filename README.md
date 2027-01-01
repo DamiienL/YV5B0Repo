@@ -24,7 +24,7 @@ https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 | ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
 | test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | SnowBoard Lite et les autres thèmes |
 | BatteryBar | La barre du bas reste affichée partout et se remplit selon la batterie | |
-| CloseMultitâche | Un bouton dans le sélecteur d'apps pour tout fermer d'un coup, en 17 langues | CloseAll |
+| CloseMultitâche | Un bouton poubelle dans le sélecteur d'apps pour tout fermer d'un coup | CloseAll |
 | MiniBar | Réduit la barre d'iOS en bas de l'écran, en longueur et en épaisseur | BatteryBar |
 | DockBounce | Une app du dock sautille quand elle reçoit une notification | |
 | iPad Dock | Le dock de l'iPad sur iPhone, avec les apps récentes. Bibliothèque d'apps désactivée dans le dock, car elle ne fonctionne pas | ArcDock, ClearDock et autres tweaks de dock |

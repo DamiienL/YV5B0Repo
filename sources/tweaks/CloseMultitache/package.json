@@ -1,80 +1,20 @@
 {
  "id": "fr.yv5b0.toutfermer",
  "name": "CloseMultitâche",
- "version": "1.3",
+ "version": "1.4",
  "author": "YV5B0",
  "section": "Multitâche · Multitasking",
- "description": "Un bouton Liquid Glass dans le sélecteur d'apps pour tout fermer d'un coup. / A Liquid Glass button in the App Switcher that closes every app at once. 17 languages.",
+ "description": "Un bouton rond en verre dans le sélecteur d'apps, avec une poubelle, pour tout fermer d'un coup. / A round glass trash button in the App Switcher that closes every app at once.",
  "prefs": [
   {
-   "key": "langue",
-   "title": "Langue · Language",
-   "kind": "choice",
-   "default": "Automatique · Automatic",
-   "options": [
-    "Automatique · Automatic",
-    "Français",
-    "English",
-    "Español",
-    "Deutsch",
-    "Italiano",
-    "Português",
-    "Nederlands",
-    "Polski",
-    "Türkçe",
-    "Русский",
-    "Українська",
-    "العربية",
-    "Tiếng Việt",
-    "简体中文",
-    "繁體中文",
-    "日本語",
-    "한국어"
-   ]
-  },
-  {
-   "key": "forme",
-   "title": "Forme du bouton · Button shape",
-   "kind": "choice",
-   "default": "Texte · Text",
-   "options": [
-    "Texte · Text",
-    "Rond avec poubelle · Round with trash can"
-   ]
-  },
-  {
-   "key": "position",
-   "title": "Position",
-   "kind": "choice",
-   "default": "En bas · Bottom",
-   "options": [
-    "En bas · Bottom",
-    "En haut · Top",
-    "En bas à gauche · Bottom left",
-    "En bas à droite · Bottom right"
-   ]
-  },
-  {
    "key": "style",
-   "title": "Style",
+   "title": "Thème · Theme",
    "kind": "choice",
-   "default": "Verre · Glass",
+   "default": "Verre transparent · Clear glass",
    "options": [
-    "Verre · Glass",
+    "Verre transparent · Clear glass",
     "Verre rouge · Red glass"
    ]
-  },
-  {
-   "key": "confirmer",
-   "title": "Demander confirmation · Ask to confirm",
-   "kind": "switch",
-   "default": false
-  },
-  {
-   "key": "vibration",
-   "title": "Vibration · Haptics",
-   "kind": "switch",
-   "default": true
   },
   {
    "kind": "note",
