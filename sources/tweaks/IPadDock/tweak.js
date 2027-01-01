@@ -33,6 +33,7 @@ function dejaLa(e) {
 }
 function ouvrirPortes() {
   const C = cls("SBFloatingDockController");
+  if (portes.length) return;
   for (const s of ["isFloatingDockSupported", "isFloatingDockUtilitiesSupported"]) if (connait(C, s)) {
     const tour = always("+SBFloatingDockController", s, 1);
     if (typeof tour === "function") portes.push(tour);
@@ -87,6 +88,7 @@ function bibliotheque(e, c) {
     if (!m) { noter("iOS n'a pas créé la bibliothèque du dock"); return; }
     e.contexte.setModalLibraryController_(m);
   }
+  pose.modale = m;
   const b = lire(m, "libraryViewController");
   if (b && connait(v, "configureForPresentingLibraryViewController:")) v.configureForPresentingLibraryViewController_(b);
 }
@@ -102,6 +104,45 @@ function ranger(c) {
   if (connait(v, "layoutUserControlledIconListsWithAnimationType:forceRelayout:")) v.call("layoutUserControlledIconListsWithAnimationType:forceRelayout:", 0, true);
   const vue = lire(v, "view");
   if (vue) { vue.setNeedsLayout(); vue.layoutIfNeeded(); }
+}
+
+// ======== la page Bibliothèque d'apps ========
+// Avec le dock d'iPad, ses groupes ne s'ouvraient plus. Tant que cette page est affichée (le dock y est caché),
+// iOS retrouve donc ses réponses d'iPhone : pas de dock flottant, pas de bibliothèque à part.
+let surPage = false, decrit = false;
+function pageVisible() {
+  const F = cls("SBFloatingDockWindow"), W = Math.min(device.width, device.height), H = Math.max(device.width, device.height);
+  const A = cls("UIApplication").sharedApplication(), devant = lire(A, ["sb_frontmostApplication", "_accessibilityFrontMostApplication"].find(x => connait(A, x)) || "sb_frontmostApplication");
+  if (devant && String(devant.bundleIdentifier()) !== "com.apple.springboard") return false;      // une app est ouverte par-dessus
+  for (const l of views("SBIconListView")) {
+    if (!/^SBIconLocationAppLibrary/.test(String(l.iconLocation() || ""))) continue;
+    const f = l.window();
+    if (!f || (F && f.isKindOfClass_(F))) continue;
+    const c = l.call("convertRect:toView:", l.bounds(), null), x = c[0] + c[2] / 2, y = c[1] + c[3] / 2;
+    if (c[2] > 20 && x > W * 0.1 && x < W * 0.9 && y > 0 && y < H) return true;
+  }
+  return false;
+}
+function pageBibliotheque(oui) {
+  if (!pose || oui === surPage) return;
+  surPage = oui;
+  for (const t of portes) t(!oui);
+  if (pose.modale) pose.e.contexte.setModalLibraryController_(oui ? null : pose.modale);
+  noter(oui ? "page Bibliothèque : réponses d'iPhone" : "page quittée : réponses d'iPad");
+  if (oui && !decrit) { decrit = true; decrire(); }
+}
+// Pour corriger la suite si besoin : ce que cette version d'iOS propose pour ouvrir un groupe
+function decrire() {
+  for (const nom of ["SBLibraryViewController", "SBHLibraryViewController", "SBHLibraryCategoriesRootFolderController", "SBHLibraryPodFolderController", "SBHLibraryCategoryFolderController"]) try {
+    const C = cls(nom);
+    if (!C) continue;
+    const m = [...new Set(String(C._shortMethodDescription()).match(/[\w:]*(?:[Ee]xpand|[Pp]ush|[Oo]penFolder|[Tt]apped)[\w:]*/g) || [])];
+    log("iPad Dock : " + nom + " - " + (m.slice(0, 14).join(", ") || "rien"));
+  } catch (x) { noter(nom + " : " + x); }
+}
+function suivre() {
+  if (!pose || !actif) return;
+  try { pageBibliotheque(!!pref("reparer") && pageVisible()); } catch (x) { noter("page Bibliothèque : " + x); }
 }
 
 // ======== poser et retirer ========
@@ -131,6 +172,7 @@ function poser() {
 function retirer() {
   const p = pose;
   if (!p) return;
+  try { pageBibliotheque(false); } catch (x) { noter("retour : " + x); }
   pose = null;
   const essai = f => { try { f(); } catch (x) { noter("retour : " + x); } };
   essai(() => p.e.origine.setHidden_(false));                         // d'abord le dock d'origine, quoi qu'il arrive
@@ -151,4 +193,5 @@ onPrefs(() => {
   } catch (x) { noter("réglages : " + x); }
 });
 onSwitch(etat => { actif = etat; avertis = {}; if (etat) essayer(); else { retirer(); log("iPad Dock : dock d'origine remis"); } });
+every(0.3, suivre);
 after(4, essayer);                                                   // laisse l'injection se terminer

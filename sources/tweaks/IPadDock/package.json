@@ -1,15 +1,40 @@
 {
  "id": "com.yv5b0.ipaddock",
  "name": "iPad Dock",
- "version": "1.0",
+ "version": "1.1",
  "author": "kolbicz, Banana ; jinsb : YV5B0",
  "section": "Dock",
  "description": "Le dock de l'iPad sur votre iPhone, avec les apps récentes. Adapté de Cyanide-terminus. / The iPad Dock on your iPhone, with recent apps. Adapted from Cyanide-terminus.",
  "prefs": [
-  { "key": "recentes", "title": "Afficher les apps récentes · Show recent apps", "kind": "switch", "default": true },
-  { "key": "bibliotheque", "title": "Bouton Bibliothèque d'apps (expérimental) · App Library button (experimental)", "kind": "switch", "default": false },
-  { "kind": "note", "title": "Si l'affichage est bizarre, désactivez le tweak, puis faites un respring. · If something looks wrong, turn the tweak off, then respring." },
-  { "kind": "note", "title": "Ne pas activer en même temps que ArcDock, ClearDock ou un autre tweak qui change la forme du dock. · Do not use with ArcDock, ClearDock or another tweak that reshapes the Dock." },
-  { "kind": "note", "title": "iPad Dock de Cyanide-terminus (kolbicz), d'après Banana. Licence AGPL v3. Version jinsb : YV5B0 · Twitter/X : @YV5B0" }
+  {
+   "key": "recentes",
+   "title": "Afficher les apps récentes · Show recent apps",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "bibliotheque",
+   "title": "Bouton Bibliothèque d'apps (expérimental) · App Library button (experimental)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "reparer",
+   "title": "Réparer les groupes de la bibliothèque d'apps · Fix App Library groups",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Si l'affichage est bizarre, désactivez le tweak, puis faites un respring. · If something looks wrong, turn the tweak off, then respring."
+  },
+  {
+   "kind": "note",
+   "title": "Ne pas activer en même temps que ArcDock, ClearDock ou un autre tweak qui change la forme du dock. · Do not use with ArcDock, ClearDock or another tweak that reshapes the Dock."
+  },
+  {
+   "kind": "note",
+   "title": "iPad Dock de Cyanide-terminus (kolbicz), d'après Banana. Licence AGPL v3. Version jinsb : YV5B0 · Twitter/X : @YV5B0"
+  }
  ]
 }
