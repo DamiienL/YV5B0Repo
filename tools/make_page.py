@@ -37,8 +37,8 @@ h1{{font-size:18px;font-weight:600}}
 svg{{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}}
 .lien svg{{width:20px;height:20px}}
 .lien svg:last-child{{color:var(--bleu)}}
-.lien:active,.barre>*:active{{opacity:.6}}
-main{{max-width:640px;margin:auto;padding:4px 20px calc(120px + env(safe-area-inset-bottom))}}
+.lien:active{{opacity:.6}}
+main{{max-width:640px;margin:auto;padding:4px 20px calc(40px + env(safe-area-inset-bottom))}}
 .aide{{padding:0 20px;font-size:14px;color:var(--doux)}}
 h2{{margin:32px 20px 8px;font-size:17px;font-weight:600;color:var(--doux)}}
 .carte{{background:var(--carte);border-radius:26px;overflow:hidden}}
@@ -56,19 +56,17 @@ summary img{{border-radius:12px;flex:none}}
 details[open] .d{{display:block}}
 .f{{width:8px;height:14px;color:#6b6b70;transition:transform .2s}}
 details[open] .f{{transform:rotate(90deg)}}
+
+.x{{display:block;margin:28px auto 0;padding:12px;text-align:center;font-weight:600}}
 footer{{margin:16px 20px 0;font-size:14px;color:var(--doux)}}
-.barre{{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;width:min(388px,calc(100% - 40px));padding:4px;border-radius:32px}}
-.barre>*{{flex:1;display:grid;justify-items:center;gap:3px;padding:8px 0 7px;border-radius:28px;background:none;color:#fff;font-size:11px;font-weight:500}}
-.barre svg{{width:24px;height:24px}}
-.barre button{{background:rgba(0,0,0,.45);color:var(--bleu)}}
 @media(prefers-reduced-motion:reduce){{.f{{transition:none}}}}
 </style></head><body>
 <div class="haut"><div class="titre"><img src="sources/icon.png" alt="" width="32" height="32"><h1>YV5B0 Repo</h1></div>
 <button class="lien verre copier" type="button" aria-label="Copier l'adresse de la source"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.500 1.500M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.500-1.500"/></svg><span id="adresse" aria-live="polite">https://damiienl.github.io/YV5B0Repo/</span><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M15 9V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h2"/></svg></button></div>
 <main><p class="aide">Touchez le lien pour le copier, puis dans jinsb : Sources, + et collez-le.</p>
 {''.join(blocs)}
-<footer>{n} tweaks pour iOS 27, par YV5B0. Ils s'arrêtent au prochain respring : relancez alors Inject. HideBar est d'Alaaaya, iPad Dock est adapté de Cyanide-terminus (kolbicz, Banana). Crédits et licences complets sur GitHub.</footer></main>
-<nav class="barre verre"><button class="copier" type="button"><svg viewBox="0 0 24 24"><path d="m12 2.500 8 4.500v10l-8 4.500L4 17V7zM4 7l8 4.500L20 7M12 11.500V21.500"/></svg>Copier</button><a href="https://github.com/DamiienL/YV5B0Repo"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/></svg>GitHub</a><a href="https://x.com/YV5B0"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>@YV5B0</a></nav>
+<footer>{n} tweaks pour iOS 27, par YV5B0. Ils s'arrêtent au prochain respring : relancez alors Inject. HideBar est d'Alaaaya, iPad Dock est adapté de Cyanide-terminus (kolbicz, Banana). Crédits et licences complets sur <a href="https://github.com/DamiienL/YV5B0Repo">GitHub</a>.</footer>
+<a class="x" href="https://x.com/YV5B0">Twitter/X : @YV5B0</a></main>
 <script>
 const a=document.getElementById('adresse');
 if(/^https?:/.test(location.protocol))a.textContent=location.href.split(/[?#]/)[0].replace(/index\\.html$/,'');
