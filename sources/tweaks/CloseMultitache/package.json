@@ -1,7 +1,7 @@
 {
  "id": "fr.yv5b0.toutfermer",
  "name": "CloseMultitâche",
- "version": "1.2.2",
+ "version": "1.3",
  "author": "YV5B0",
  "section": "Multitâche · Multitasking",
  "description": "Un bouton Liquid Glass dans le sélecteur d'apps pour tout fermer d'un coup. / A Liquid Glass button in the App Switcher that closes every app at once. 17 languages.",
@@ -43,12 +43,6 @@
    ]
   },
   {
-   "key": "texte",
-   "title": "Texte du bouton (vide = automatique) · Button text (empty = automatic)",
-   "kind": "text",
-   "default": ""
-  },
-  {
    "key": "position",
    "title": "Position",
    "kind": "choice",
@@ -77,24 +71,6 @@
    "default": false
   },
   {
-   "key": "musique",
-   "title": "Garder l'app qui joue de la musique · Keep the app playing music",
-   "kind": "switch",
-   "default": true
-  },
-  {
-   "key": "outils",
-   "title": "Garder jinsb et Cyanide · Keep jinsb and Cyanide",
-   "kind": "switch",
-   "default": true
-  },
-  {
-   "key": "garder",
-   "title": "Apps à garder, séparées par des virgules · Apps to keep, separated by commas",
-   "kind": "text",
-   "default": ""
-  },
-  {
    "key": "vibration",
    "title": "Vibration · Haptics",
    "kind": "switch",
@@ -103,6 +79,10 @@
   {
    "kind": "note",
    "title": "Ouvrez le sélecteur d'apps et touchez le bouton : chaque app est fermée comme si vous l'aviez balayée. · Open the App Switcher and tap the button: each app closes as if you had swiped it away."
+  },
+  {
+   "kind": "note",
+   "title": "Toujours gardés ouverts : l'app qui joue de la musique, jinsb et Cyanide. · Always kept open: the app playing music, jinsb and Cyanide."
   },
   {
    "kind": "note",

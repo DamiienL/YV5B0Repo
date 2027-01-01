@@ -90,11 +90,11 @@ function vibrer(type) {
 function toutFermer() {
   const s = selecteur();
   if (!connait(s, "_deleteAppLayoutsMatchingBundleIdentifier:")) { noter("cette version d'iOS ne permet pas de fermer les apps ainsi"); vibrer(1); return; }
-  const musique = pref("musique") ? enLecture() : "", gardes = String(pref("garder") || "").split(",").map(simple).filter(Boolean);
+  const musique = enLecture();                            // toujours gardée, comme jinsb et Cyanide
   const file = identifiants().filter(id => {
     if (id === musique) return false;
     const nom = simple(nomDe(id));
-    return !(pref("outils") && /jinsb|cyanide/i.test(nom + " " + id)) && !gardes.includes(nom);
+    return !/jinsb|cyanide/i.test(nom + " " + id);
   });
   log("CloseMultitâche : " + file.length + " app(s) à fermer");
   vibrer(file.length ? 0 : 1);
@@ -159,7 +159,7 @@ const rond = () => /^Rond/.test(pref("forme"));
 function habiller(demande) {
   if (!bouton) return;
   const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = /rouge/i.test(pref("style")) || !!demande, mots = LANGUES[langue()];
-  const mot = demande ? mots[1] : String(pref("texte") || "").trim() || mots[0];
+  const mot = demande ? mots[1] : mots[0];
   const sorte = (rouge ? ["prominentGlassButtonConfiguration"] : ["glassButtonConfiguration"]).concat("grayButtonConfiguration").find(s => connait(C, s));
   const c = C.call(sorte);
   if (rond()) {                                                 // comme la lampe et l'appareil photo de l'écran verrouillé
