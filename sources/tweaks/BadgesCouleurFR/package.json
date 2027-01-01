@@ -1,11 +1,38 @@
 {
  "id": "fr.yv5b0.badges",
  "name": "ColorBadge",
- "version": "1.2.3",
+ "version": "1.3",
  "author": "YV5B0",
  "section": "Écran d'accueil · Home Screen",
- "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook... / Each notification badge takes the color of its app: green for WhatsApp, blue for Facebook...",
+ "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook... Ou une seule couleur pour tous. / Each notification badge takes the color of its app: green for WhatsApp, blue for Facebook... Or one color for all.",
  "prefs": [
+  {
+   "key": "unique",
+   "title": "Couleur des badges · Badge color",
+   "kind": "choice",
+   "default": "Couleur de chaque app · Each app's color",
+   "options": [
+    "Couleur de chaque app · Each app's color",
+    "Rouge · Red",
+    "Orange · Orange",
+    "Jaune · Yellow",
+    "Vert · Green",
+    "Turquoise · Teal",
+    "Bleu · Blue",
+    "Violet · Purple",
+    "Rose · Pink",
+    "Gris · Gray",
+    "Noir · Black",
+    "Blanc · White",
+    "Personnalisée · Custom"
+   ]
+  },
+  {
+   "key": "couleurUnique",
+   "title": "Couleur personnalisée (hexadécimal) · Custom color (hex)",
+   "kind": "text",
+   "default": "007AFF"
+  },
   {
    "key": "lisible",
    "title": "Assombrir les couleurs trop claires · Darken colors that are too light",
@@ -29,6 +56,10 @@
    "title": "Couleur des dossiers (hexadécimal) · Folder color (hex)",
    "kind": "text",
    "default": "5E6AD2"
+  },
+  {
+   "kind": "note",
+   "title": "Une couleur unique s'applique à toutes les apps et aux dossiers. Les autres réglages de couleur ne servent alors plus. · A single color applies to every app and to folders. The other color settings are then ignored."
   },
   {
    "kind": "note",

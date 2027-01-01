@@ -18,7 +18,7 @@ https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 | --- | --- | --- |
 | Heure et Date | La date sous l'heure, dans la barre d'état, en 17 langues | 2nd, 2nd Clock Fix |
 | Horloge | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Lunajin |
-| ColorBadge | Chaque badge de notification prend la couleur de son app | Les autres tweaks de badges |
+| ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
 | test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | SnowBoard Lite et les autres thèmes |
 | BatteryBar | La barre du bas reste affichée partout et se remplit selon la batterie | |
 | CloseMultitâche | Un bouton dans le sélecteur d'apps pour tout fermer d'un coup, en 17 langues | CloseAll |

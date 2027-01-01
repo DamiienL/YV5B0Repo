@@ -11,10 +11,11 @@ function noter(m) { if (!avertis[m]) { avertis[m] = true; log(m); } }
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 const rvb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
+const lin = x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+const clarte = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 function lisible(c) {
   if (!pref("lisible")) return c;
-  const lin = x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
-  for (let i = 0; i < 30 && 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) > 0.36; i++) c = c.map(x => x * 0.96);
+  for (let i = 0; i < 30 && clarte(c) > 0.36; i++) c = c.map(x => x * 0.96);
   return c;
 }
 // ======== badges ========
@@ -52,6 +53,12 @@ function texteDe(icone) {
   return "";
 }
 function hexa(cle) { const h = String(pref(cle) || "").replace("#", "").trim(); return /^[0-9a-f]{6}$/i.test(h) ? rvb(h) : null; }
+// Une seule couleur pour tous les badges, dossiers compris ; null : chaque app garde la sienne
+const UNIES = { Rouge: "FF3B30", Orange: "FF9500", Jaune: "FFCC00", Vert: "34C759", Turquoise: "30B0C7", Bleu: "007AFF", Violet: "AF52DE", Rose: "FF2D78", Gris: "8E8E93", Noir: "1C1C1E", Blanc: "FFFFFF" };
+function couleurUnique() {
+  const choix = String(pref("unique") || "").split(" · ")[0];
+  return choix === "Personnalisée" ? hexa("couleurUnique") : UNIES[choix] ? rvb(UNIES[choix]) : null;
+}
 // null : garder le rouge
 function couleurPour(vue) {
   const icone = vue.icon(), app = connait(icone, "application") ? icone.application() : null;
@@ -64,9 +71,9 @@ function couleurPour(vue) {
 function colorer(badge, connue) {
   const vue = connue || vueIcone(badge);
   if (!vue) { noter("badge sans icône : " + nomDe(badge)); return; }
-  const c0 = couleurPour(vue), texte = c0 ? texteDe(vue.icon()) : "";
+  const unie = couleurUnique(), c0 = unie || couleurPour(vue), texte = c0 ? texteDe(vue.icon()) : "";
   if (!c0 || !texte) { if (c0) noter("chiffre introuvable"); enlever(badge); return; }
-  const c = lisible(c0), b = badge.bounds();
+  const c = unie || lisible(c0), b = badge.bounds();   // la couleur unique est respectée telle quelle
   if (!(b[2] > 4 && b[3] > 4)) { noter("badge sans taille : " + b.join(" ")); return; }
   let p = badge.viewWithTag_(PASTILLE);
   if (!p) {
@@ -77,7 +84,6 @@ function colorer(badge, connue) {
     const chiffre = cls("UILabel").alloc().init();
     chiffre.setTag_(CHIFFRE);
     chiffre.setTextAlignment_(1);
-    chiffre.setTextColor_(cls("UIColor").whiteColor());
     chiffre.setAdjustsFontSizeToFitWidth_(true);
     p.addSubview_(chiffre);
     whenGone(p, "removeFromSuperview", 0);
@@ -86,7 +92,7 @@ function colorer(badge, connue) {
     const dessus = badge.subviews().pop();
     if (dessus && dessus.tag() !== PASTILLE) badge.bringSubviewToFront_(p);
   }
-  const cle = [c.map(x => Math.round(x * 255)).join(), texte, b[2].toFixed(1), b[3].toFixed(1)].join("|");
+  const cle = [unie ? 1 : 0, c.map(x => Math.round(x * 255)).join(), texte, b[2].toFixed(1), b[3].toFixed(1)].join("|");
   if (String(p.accessibilityIdentifier()) === cle) return;
   const l = b[2] + 1, h = b[3] + 1, chiffre = p.viewWithTag_(CHIFFRE);
   p.setFrame_([-0.5, -0.5, l, h]);
@@ -94,6 +100,8 @@ function colorer(badge, connue) {
   p.setBackgroundColor_(cls("UIColor").call("colorWithRed:green:blue:alpha:", c[0], c[1], c[2], 1));
   chiffre.setFrame_([2, 0, l - 4, h]);
   chiffre.setFont_(cls("UIFont").call("systemFontOfSize:weight:", h * 0.6, 0));
+  const noir = unie && clarte(c) > 0.5;                    // jaune ou blanc : chiffre noir
+  chiffre.setTextColor_(noir ? cls("UIColor").blackColor() : cls("UIColor").whiteColor());
   chiffre.setText_(texte);
   p.setAccessibilityIdentifier_(cle);
   faits++;
@@ -140,5 +148,5 @@ onSwitch(etat => {
   const classe = cls(ICONE);
   for (const liste of views("SBIconListView")) for (const v of liste.subviews()) try { if (v.isKindOfClass_(classe)) enlever(v); } catch (e) { noter("retour : " + e); }
 });
-log("ColorBadge 1.2 : départ dans 4 secondes");
+log("ColorBadge 1.3 : départ dans 4 secondes");
 after(4, demarrer);                                       // laisse l'injection se terminer
