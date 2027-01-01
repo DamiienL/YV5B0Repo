@@ -1,10 +1,10 @@
 {
  "id": "fr.perso.horloge",
- "name": "Horloge",
- "version": "1.2.4",
+ "name": "Lunajin (Multi-Language)",
+ "version": "1.2.5",
  "author": "YV5B0",
  "section": "Écran verrouillé · Lock Screen",
- "description": "Date, heure et batterie sur l'écran verrouillé. Inspiré de Lunajin (Skylo). / Date, time and battery on the Lock Screen. Inspired by Lunajin (Skylo). 17 languages.",
+ "description": "Date, heure et batterie sur l'écran verrouillé, en 17 langues. Version indépendante, inspirée de Lunajin, de Skylo. / Date, time and battery on the Lock Screen, in 17 languages. Independent version, inspired by Lunajin, by Skylo.",
  "prefs": [
   {
    "key": "langue",
@@ -118,7 +118,7 @@
   },
   {
    "kind": "note",
-   "title": "Ne pas activer en même temps que Lunajin. · Do not use together with Lunajin."
+   "title": "Ne pas activer en même temps que le Lunajin d'origine. · Do not use together with the original Lunajin."
   },
   {
    "kind": "note",

@@ -1,4 +1,4 @@
-// Horloge : date, heure et batterie, en 17 langues, sur l'écran verrouillé.
+// Lunajin (Multi-Language) : date, heure et batterie, en 17 langues, sur l'écran verrouillé.
 const CLASSE = "SBFLockScreenDateView";
 const TAG = 730200;            // le bloc ; ses trois lignes portent TAG+1, TAG+2, TAG+3
 let actif = true, enCours = false, dernierTexte = "", derniereMinute = 0;
@@ -181,4 +181,4 @@ onPrefs(toutAfficher);
 onSwitch(etat => { actif = etat; etat ? toutAfficher() : toutRetirer(); });
 every(5, () => { if (actif && JSON.stringify(lignes()) !== dernierTexte) toutAfficher(); });
 toutAfficher();
-log("Horloge : horloges trouvées", views(CLASSE).length);
+log("Lunajin (Multi-Language) : horloges trouvées", views(CLASSE).length);
