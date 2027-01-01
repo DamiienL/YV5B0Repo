@@ -1,14 +1,24 @@
 {
  "id": "com.yv5b0.labelbadge",
  "name": "LabelBadge",
- "version": "1.0.1",
+ "version": "1.1",
  "author": "YV5B0",
  "section": "Écran d'accueil · Home Screen",
- "description": "Remplace les badges par une étiquette de couleur sous l'icône : « 3 messages », « 1 appel »... Inspiré de CozyBadges (NoisyFlake). / Replaces badges with a colored label under the icon: “3 messages”, “1 call”... Inspired by CozyBadges (NoisyFlake).",
+ "description": "Remplace les badges par une étiquette de couleur sous l'icône (« 3 messages », « 1 appel »), ou par une petite barre de couleur sans aucun nom. Inspiré de CozyBadges (NoisyFlake). / Replaces badges with a colored label under the icon (“3 messages”, “1 call”), or with a small colored bar and no names. Inspired by CozyBadges (NoisyFlake).",
  "prefs": [
   {
+   "key": "style",
+   "title": "Style",
+   "kind": "choice",
+   "default": "Étiquette · Label",
+   "options": [
+    "Étiquette · Label",
+    "Barre, sans les noms · Bar, no names"
+   ]
+  },
+  {
    "key": "texte",
-   "title": "Texte · Text",
+   "title": "Texte de l'étiquette · Label text",
    "kind": "choice",
    "default": "3 messages",
    "options": [
@@ -18,8 +28,29 @@
    ]
   },
   {
+   "key": "cacherNoms",
+   "title": "Étiquette : cacher tous les noms · Label: hide all names",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "taille",
+   "title": "Barre : taille (%) · Bar: size (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 50,
+   "max": 200,
+   "step": 10
+  },
+  {
+   "key": "dock",
+   "title": "Barre : aussi dans le dock · Bar: in the Dock too",
+   "kind": "switch",
+   "default": true
+  },
+  {
    "key": "unique",
-   "title": "Couleur des étiquettes · Label color",
+   "title": "Couleur · Color",
    "kind": "choice",
    "default": "Couleur de chaque app · Each app's color",
    "options": [
@@ -64,11 +95,7 @@
   },
   {
    "kind": "note",
-   "title": "Dans le dock et la bibliothèque d'apps, où les noms ne sont pas affichés, le badge d'iOS reste. · In the Dock and the App Library, where names are not shown, the iOS badge stays."
-  },
-  {
-   "kind": "note",
-   "title": "Ne pas activer en même temps que LabelBar. · Do not use together with LabelBar."
+   "title": "Là où l'étiquette ou la barre ne s'affiche pas, comme dans la bibliothèque d'apps, le badge d'iOS reste. · Where the label or bar is not shown, such as the App Library, the iOS badge stays."
   },
   {
    "kind": "note",
