@@ -46,5 +46,9 @@
  "com.yv5b0.weatherlock": {
   "section": "Écran verrouillé",
   "description": "La météo, l'heure, la date et la batterie côte à côte sur l'écran verrouillé, l'écran d'accueil ou les deux, avec un aperçu en direct dans les réglages. 17 langues."
+ },
+ "com.yv5b0.colorbattery": {
+  "section": "Barre d'état",
+  "description": "La batterie de la barre d'état passe au vert, à l'orange ou au rouge selon son niveau. Aucun réglage."
  }
 }

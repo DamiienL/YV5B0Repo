@@ -1,0 +1,9 @@
+{
+ "id": "com.yv5b0.colorbattery",
+ "name": "ColorBattery",
+ "version": "1.0",
+ "author": "YV5B0",
+ "section": "Status Bar",
+ "description": "The battery in the status bar turns green, orange or red depending on its level. No settings. Green above 50%, orange from 50%, red from 20%.",
+ "prefs": []
+}
