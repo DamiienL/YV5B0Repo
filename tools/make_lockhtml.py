@@ -103,4 +103,23 @@ function bubble(X,Y,r,k,t){x.save();x.translate(X,Y);const g=x.createRadialGradi
 const a=t*.3+k,l=x.createLinearGradient(C(a)*r,S(a)*r,-C(a)*r,-S(a)*r);['90,220,255','190,130,255','255,140,190','255,220,140','120,255,210'].forEach((c,i)=>l.addColorStop(i/4,`rgba(${c},.8)`));x.strokeStyle=l;x.lineWidth=Math.max(1.2,r*.045);x.beginPath();x.arc(0,0,r*.965,0,T);x.stroke();
 x.rotate(-.7);x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.ellipse(0,-r*.7,r*.28,r*.1,0,0,T);x.fill();disc(x,r*.4,-r*.6,r*.05,'rgba(255,255,255,.8)');x.strokeStyle='rgba(255,255,255,.4)';x.lineCap='round';x.lineWidth=r*.05;x.beginPath();x.arc(0,0,r*.8,T*.2,T*.32);x.stroke();x.restore()}
 function draw(t){for(const q of B){const y=(1.15-((q.y*1.3+t*q.v)%1.3))*H,r=q.r*W,X=(q.x*.86+.07+.04*S(t*.4+q.k))*W,a=Math.min(1,Math.max(.3,(y/H-.05)/.3));x.globalAlpha=a;bubble(X,y,r,q.k,t)}x.globalAlpha=1}""")
+TH['dandelion']=('Dandelions','#1c1540',STARS+"""
+let hd,sd,P,Q,L,M;const ph=()=>Math.sqrt(R());
+// une graine : tige fine et aigrette en étoile
+function seed(g,X,Y,a,l,p,al){g.save();g.translate(X,Y);g.rotate(a);g.strokeStyle=`rgba(255,244,232,${al})`;g.lineWidth=.55;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(0,-l);g.stroke();g.lineWidth=.45;for(let i=0;i<11;i++){const u=-1.25+2.5*i/10;g.beginPath();g.moveTo(0,-l);g.quadraticCurveTo(S(u)*p*.5,-l-C(u)*p*.62,S(u)*p,-l-C(u)*p*.72);g.stroke()}g.restore()}
+function sprite(w,f){const k=document.createElement('canvas');k.width=k.height=w*D;const g=k.getContext('2d');g.scale(D,D);g.translate(w/2,w/2);f(g);return k}
+function init(){b.fillStyle=grad(b,0,H,'#17123c','#3d2468','#9a4583','#f0876f','#ffc987');b.fillRect(0,0,W,H);stars(70,.32);glow(b,W*.3,H*.72,W*1.05,'255,214,150',.75);glow(b,W*.3,H*.72,W*.3,'255,246,215',.95);
+for(let i=0;i<16;i++)disc(b,R()*W,H*(.5+.35*R()),W*(.012+.045*R()),`rgba(255,225,190,${.05+.1*R()})`);
+const mt=(y,k,a,c)=>{b.fillStyle=c;b.beginPath();b.moveTo(0,H);for(let X=0;X<=W;X+=4)b.lineTo(X,H*y-noise(X/W*1.7,k)*H*a);b.lineTo(W,H);b.fill()};mt(.79,4,.035,'rgba(190,88,112,.8)');mt(.845,1.2,.03,'#7a3a68');mt(.9,7,.025,'#3f2250');
+hd=sprite(200,g=>{glow(g,0,0,98,'255,226,205',.3);for(const[n,r,al]of[[46,.52,.45],[60,.74,.6],[74,.96,.85]])for(let i=0;i<n;i++)seed(g,0,0,i/n*T+R()*.1,70*r*(.84+.2*R()),15+5*R(),al*(.65+.35*R()));const q=g.createRadialGradient(-3,-3,0,0,0,10);q.addColorStop(0,'#c98d62');q.addColorStop(1,'#5a3040');disc(g,0,0,9,q)});
+sd=sprite(64,g=>{g.scale(1.25,1.25);seed(g,0,15,0,24,15,1);g.fillStyle='#8a5040';g.beginPath();g.ellipse(0,18,1.3,3.6,0,0,T);g.fill()});
+P=[[.1,.8,.055,.3],[.5,.77,.07,1.2],[.93,.72,.06,2.1],[.2,.655,.13,3],[.72,.5,.235,4.2]].map(([X,Y,r,k])=>({x:X,y:Y,r,k}));
+L=Array.from({length:150},(_,i)=>({x:R()*1.1-.05,h:.035+.1*ph()*R()+(i%9?0:.06),b:(R()-.5)*.1,w:1.2+R()*2.6,k:R()*9,c:['#2b1740','#1d0f30','#120822'][Math.floor(i/50)]}));
+M=Array.from({length:22},()=>({x:R(),y:.5+.45*R(),k:R()*9,r:.8+R()*1.3}));Q=Array.from({length:24},(_,i)=>({o:i/24,v:.028+.016*R(),z:.35+.75*R()**2,k:R()*9,y:R()}))}
+function draw(t){const wd=S(t*.5)*.6+S(t*.23+1)*.4;
+for(const p of P){const s=(wd+.35*S(t*.9+p.k))*p.r*.16,X=(p.x+s)*W,Y=p.y*H+Math.abs(s)*W*.2,r=p.r*W,bx=(p.x-.05*C(p.k))*W;x.strokeStyle=p.r>.1?'#4a2848':'#6b3a5c';x.lineWidth=Math.max(1,r*.055);x.lineCap='round';x.beginPath();x.moveTo(bx,H);x.quadraticCurveTo(bx+(X-bx)*.2,Y+(H-Y)*.45,X,Y);x.stroke();x.save();x.translate(X,Y);x.rotate(s*2.2+p.k);x.globalAlpha=p.r>.1?1:.75;const q=r*200/178;x.drawImage(hd,-q,-q,2*q,2*q);x.restore()}x.globalAlpha=1;
+// les graines partent de la grande fleur et montent avec le vent
+for(const q of Q){const u=(q.o+t*q.v)%1,X=(.7-u*1.05-.07*S(t*.5+q.k)*u+.16*(q.y-.5))*W,Y=(.5-.13*u-(q.y-.42)*.62*u+.025*S(t*.8+q.k))*H,z=q.z*W*.11;x.save();x.translate(X,Y);x.rotate(-.5+.45*S(t*.7+q.k));x.globalAlpha=Math.min(1,u*9)*Math.min(1,(1-u)*6)*(Y<H*.3?.55:.95);x.drawImage(sd,-z/2,-z/2,z,z);x.restore()}x.globalAlpha=1;
+for(const l of L){const X=l.x*W,y=H*(1.005-l.h),d=(l.b+(wd*.03+.012*S(t*1.3+l.k))*(l.h*9))*W;x.fillStyle=l.c;x.beginPath();x.moveTo(X-l.w,H);x.quadraticCurveTo(X-l.w*.4,(y+H)/2,X+d,y);x.quadraticCurveTo(X+l.w*.6,(y+H)/2,X+l.w,H);x.fill()}
+x.globalCompositeOperation='lighter';for(const m of M){const a=.5+.5*S(t*.8+m.k);glow(x,(m.x+.03*S(t*.3+m.k))*W,(m.y-.02*S(t*.2+m.k*2))*H,m.r*6,'255,215,150',.45*a)}}""")
 for k,(name,col,js) in TH.items(): open(f'lockhtml/{k}.html','w').write(BASE%dict(name=name,col=col,js=js.strip()))
