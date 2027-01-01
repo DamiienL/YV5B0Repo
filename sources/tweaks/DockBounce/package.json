@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.dockbounce",
  "name": "DockBounce",
- "version": "1.2",
+ "version": "1.3",
  "author": "YV5B0",
  "section": "Dock",
  "description": "Une app du dock sautille quand elle reçoit une notification, jusqu'à ce que vous l'ouvriez. / A Dock app bounces when it gets a notification, until you open it.",
@@ -35,6 +35,10 @@
   {
    "kind": "note",
    "title": "Si la notification arrive pendant que vous êtes dans une app, l'icône sautille à votre retour à l'accueil. · If a notification arrives while you are in an app, the icon bounces when you go back Home."
+  },
+  {
+   "kind": "note",
+   "title": "Fonctionne avec iPad Dock, apps récentes comprises. · Works with iPad Dock, recent apps included."
   },
   {
    "kind": "note",

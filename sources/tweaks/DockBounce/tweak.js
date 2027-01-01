@@ -9,9 +9,11 @@ function noter(m) { if (!avertis[m]) { avertis[m] = true; log("DockBounce : " + 
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 
 // ======== ce qu'on regarde ========
+// Avec iPad Dock, le dock d'origine est toujours là mais masqué : seul celui qu'on voit compte, apps récentes comprises
+function cachee(l) { for (let v = l, i = 0; v && i < 4; v = v.superview(), i++) if (v.isHidden()) return true; return false; }
 function listes() {
   if (!dock.length || tour % 10 === 0 || dock.some(l => !l.window()))
-    dock = views("SBIconListView").filter(l => /Dock$/.test(String(l.iconLocation() || "")));
+    dock = views("SBIconListView").filter(l => /Dock(Suggestions)?$/.test(String(l.iconLocation() || "")) && !cachee(l));
   return dock;
 }
 function icones() {
@@ -104,7 +106,7 @@ function arreter() {
 function demarrer() {
   essai = !!pref("essai");
   suivre();
-  log("DockBounce : apps du dock", Object.keys(connues).join(", ") || "aucune");
+  log("DockBounce : docks", dock.map(l => String(l.iconLocation()).replace("SBIconLocation", "")).join(" + ") || "aucun", "- apps", Object.keys(connues).join(", ") || "aucune");
   every(1, suivre);
 }
 onPrefs(() => {
