@@ -1,7 +1,7 @@
 {
- "id": "fr.yv5b0.hidebar",
+ "id": "com.yv5b0.hidebar",
  "name": "HideBar",
- "version": "1.0.3",
+ "version": "1.0.4",
  "author": "Alaaaya ; version FR : YV5B0",
  "section": "Écran verrouillé · Lock Screen",
  "description": "Masque la barre horizontale en bas de l'écran verrouillé, et au choix sur l'écran d'accueil et dans les apps. Le balayage fonctionne toujours. / Hides the bar at the bottom of the Lock Screen, and optionally on the Home Screen and in apps. Swiping still works.",
