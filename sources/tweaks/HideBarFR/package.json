@@ -1,7 +1,7 @@
 {
  "id": "fr.yv5b0.hidebar",
- "name": "HideBar ᴍᴜʟᴛɪ",
- "version": "1.0.2",
+ "name": "HideBar",
+ "version": "1.0.3",
  "author": "Alaaaya ; version FR : YV5B0",
  "section": "Écran verrouillé · Lock Screen",
  "description": "Masque la barre horizontale en bas de l'écran verrouillé, et au choix sur l'écran d'accueil et dans les apps. Le balayage fonctionne toujours. / Hides the bar at the bottom of the Lock Screen, and optionally on the Home Screen and in apps. Swiping still works.",
@@ -32,7 +32,7 @@
   },
   {
    "kind": "note",
-   "title": "Seule la barre visible est masquée : balayer vers le haut déverrouille et ramène toujours à l'accueil. Le centre de contrôle, la bibliothèque d'apps et le sélecteur d'apps gardent leur barre. Désactiver HideBar ᴍᴜʟᴛɪ la fait revenir. · Only the visible bar is hidden: swiping up still unlocks and goes Home. Control Center, the App Library and the App Switcher keep their bar. Turning HideBar ᴍᴜʟᴛɪ off brings it back."
+   "title": "Seule la barre visible est masquée : balayer vers le haut déverrouille et ramène toujours à l'accueil. Le centre de contrôle, la bibliothèque d'apps et le sélecteur d'apps gardent leur barre. Désactiver HideBar la fait revenir. · Only the visible bar is hidden: swiping up still unlocks and goes Home. Control Center, the App Library and the App Switcher keep their bar. Turning HideBar off brings it back."
   },
   {
    "kind": "note",

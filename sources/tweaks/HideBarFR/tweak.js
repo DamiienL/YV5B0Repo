@@ -1,4 +1,4 @@
-// HideBar ᴍᴜʟᴛɪ : version française de HideBar 1.0, créé par Alaaaya et publié avec son accord (https://github.com/Alaaaya/jinsb).
+// HideBar : version française de HideBar 1.0, créé par Alaaaya et publié avec son accord (https://github.com/Alaaaya/jinsb).
 // Traduction : YV5B0.
 
 // HideBar 1.0 - hides the bottom home indicator (grabber pill) on the lock screen, optionally on the home screen / in apps.

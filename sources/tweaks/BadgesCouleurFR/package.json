@@ -1,7 +1,7 @@
 {
  "id": "fr.yv5b0.badges",
- "name": "Badges Couleur ᴍᴜʟᴛɪ",
- "version": "1.2.2",
+ "name": "ColorBadge",
+ "version": "1.2.3",
  "author": "YV5B0",
  "section": "Écran d'accueil · Home Screen",
  "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook... / Each notification badge takes the color of its app: green for WhatsApp, blue for Facebook...",
