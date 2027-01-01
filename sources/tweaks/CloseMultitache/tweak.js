@@ -90,12 +90,13 @@ function toutFermer() {
   const s = selecteur();
   if (!connait(s, "_deleteAppLayoutsMatchingBundleIdentifier:")) { noter("cette version d'iOS ne permet pas de fermer les apps ainsi"); vibrer(1); return; }
   const musique = enLecture();                            // toujours gardée, comme jinsb et Cyanide
+  const exceptions = String(pref("garder") || "").split(/[,;،、，\n]/).map(simple).filter(Boolean);
   const file = identifiants().filter(id => {
     if (id === musique) return false;
     const nom = simple(nomDe(id));
-    return !/jinsb|cyanide/i.test(nom + " " + id);
+    return !/jinsb|cyanide/i.test(nom + " " + id) && !exceptions.includes(nom) && !exceptions.includes(id.toLowerCase());
   });
-  log("CloseMultitâche : " + file.length + " app(s) à fermer");
+  log("CloseMultitâche : " + file.length + " app(s) à fermer" + (exceptions.length ? ", exceptions : " + exceptions.join(", ") : ""));
   vibrer(file.length ? 0 : 1);
   if (!file.length) return;
   occupe = true;
