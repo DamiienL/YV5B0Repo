@@ -1,8 +1,8 @@
-// GlassClose : un bouton dans le sélecteur d'apps, qui ferme toutes les apps d'un coup.
+// CloseMultitâche : un bouton dans le sélecteur d'apps, qui ferme toutes les apps d'un coup.
 // Le bouton a sa propre petite fenêtre, montrée seulement quand le sélecteur est ouvert. Licence GPLv3.
 const ETIQUETTE = 730600, CARTE = "SBFluidSwitcherItemContainer";
 let actif = true, fenetre = null, bouton = null, visible = false, vus = 0, attente = 0, occupe = false, cartes = [], avertis = {};
-function noter(m) { if (!avertis[m]) { avertis[m] = true; log("GlassClose : " + m); } }
+function noter(m) { if (!avertis[m]) { avertis[m] = true; log("CloseMultitâche : " + m); } }
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 const app = () => cls("UIApplication").sharedApplication();
 const simple = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -96,7 +96,7 @@ function toutFermer() {
     const nom = simple(nomDe(id));
     return !(pref("outils") && /jinsb|cyanide/i.test(nom + " " + id)) && !gardes.includes(nom);
   });
-  log("GlassClose : " + file.length + " app(s) à fermer");
+  log("CloseMultitâche : " + file.length + " app(s) à fermer");
   vibrer(file.length ? 0 : 1);
   if (!file.length) return;
   occupe = true;
@@ -251,7 +251,7 @@ function demarrer() {
     return orig();
   });
   const s = selecteur();
-  log("GlassClose : crochets", a, b, "- sélecteur", s ? String(s).slice(0, 48) : "introuvable", "- visible :", annonce(), "- liste :", connait(s, "recentAppLayouts"), "- langue :", langue(), "- fermeture :", connait(s, "_deleteAppLayoutsMatchingBundleIdentifier:"));
+  log("CloseMultitâche : crochets", a, b, "- sélecteur", s ? String(s).slice(0, 48) : "introuvable", "- visible :", annonce(), "- liste :", connait(s, "recentAppLayouts"), "- langue :", langue(), "- fermeture :", connait(s, "_deleteAppLayoutsMatchingBundleIdentifier:"));
   every(0.35, verifier);
 }
 onPrefs(() => { if (fenetre) { habiller(); placer(); } });
