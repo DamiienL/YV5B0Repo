@@ -1,0 +1,8 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>LS0, d'après Toqozz · YV5B0</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- LS0 : la vague avance avec la journée. Thème créé par Toqozz pour LockHTML4 (2018), https://github.com/Toqozz/LockHTML-Themes
+     Réécrit par YV5B0 avec l'accord de l'auteur, pour LockHTML Reborn (jinsb). Ajouter ?heure=0 à l'adresse pour cacher la petite heure. -->
+<style>html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden}#h{position:absolute;top:40%;left:10.9%;font:600 6vw/1.2 "Avenir Next",Avenir,Futura,sans-serif;letter-spacing:.8px}svg{position:absolute;top:50%;left:2.5%;width:95%;overflow:visible}</style></head><body>
+<div id="h"></div><svg viewBox="0 0 300 150" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M30 0V150"/><path id="v" stroke-linejoin="round"/></svg><script>
+const h=document.getElementById('h'),v=document.getElementById('v'),voir=!/[?&]heure=0/.test(location.search);
+function maj(){const d=new Date(),j=(d.getHours()+d.getMinutes()/60+d.getSeconds()/3600)/24,o=4.35+6.3*j;let p='';for(let i=0;i<=300;i+=3)p+=(i?'L':'M')+i+' '+(75-60*Math.sin(.013*i+o)).toFixed(2);v.setAttribute('d',p);h.textContent=voir?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):''}
+maj();setInterval(()=>{if(!document.hidden)maj()},2000);document.addEventListener('visibilitychange',maj)</script></body></html>
