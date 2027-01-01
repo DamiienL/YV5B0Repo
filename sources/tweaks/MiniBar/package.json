@@ -1,0 +1,16 @@
+{
+ "id": "com.yv5b0.minibar",
+ "name": "MiniBar",
+ "version": "1.0",
+ "author": "YV5B0",
+ "section": "Barre d'accueil · Home bar",
+ "description": "Réduit la barre d'iOS en bas de l'écran : plus courte et plus fine, à votre goût. Les gestes ne changent pas. / Shrinks the iOS bar at the bottom of the screen: shorter and thinner, as you like. Gestures stay the same.",
+ "prefs": [
+  { "key": "longueur", "title": "Longueur (%) · Length (%)", "kind": "slider", "default": 50, "min": 20, "max": 100, "step": 5 },
+  { "key": "epaisseur", "title": "Épaisseur (%) · Thickness (%)", "kind": "slider", "default": 80, "min": 40, "max": 100, "step": 5 },
+  { "key": "verrouille", "title": "Réduire aussi sur l'écran verrouillé · Also on the Lock Screen", "kind": "switch", "default": true },
+  { "kind": "note", "title": "100 % : la taille d'origine. Le balayage vers le haut fonctionne toujours sur toute la largeur. · 100%: the original size. Swiping up still works across the full width." },
+  { "kind": "note", "title": "Désactivez BatteryBar : elle recouvre la barre d'iOS, vous ne verriez pas la différence. · Turn off BatteryBar: it covers the iOS bar, so you would not see the change." },
+  { "kind": "note", "title": "Par YV5B0 · Twitter/X : @YV5B0" }
+ ]
+}
