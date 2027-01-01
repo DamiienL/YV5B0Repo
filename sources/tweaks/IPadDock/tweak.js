@@ -124,12 +124,21 @@ function regard() {
   }
   return false;
 }
+// Le mode d'iOS, quand il le donne : 1 accueil, 2 sélecteur, 3 app
+function mode() {
+  const c = lire(pose.e.scene, "switcherController"), e = lire(c, "layoutState");
+  for (const o of [e, c]) if (connait(o, "unlockedEnvironmentMode")) return Number(o.call("unlockedEnvironmentMode"));
+  return null;
+}
+let etatVu = "", etats = 0, dejaFerme = false;
 function ouvert() {
-  const a = annonce();
-  if (a === false) return false;
-  const r = regard();
-  if (a && r === false) noter("iOS dit ouvert, les cartes disent non");
-  return a === null ? r === true : r !== false;
+  const a = annonce(), m = mode(), r = regard();
+  const etat = "iOS " + a + ", mode " + m + ", cartes " + cartes.length + " " + r;
+  if (etat !== etatVu && etats < 24) { etatVu = etat; etats++; log("iPad Dock : état : " + etat); }      // pour comprendre à distance
+  if (m === 1 || m === 3) { dejaFerme = true; return false; }
+  if (a === false) dejaFerme = true;
+  if (m === 2 || r === true) return true;
+  return a === true && dejaFerme;                          // une réponse toujours « oui » ne veut rien dire
 }
 function retenir(vue) { if (!cartes.some(c => c.vue.isEqual_(vue))) cartes.push({ vue, page: null }); if (cartes.length > 40) cartes.shift(); }
 function guetterCartes() {
@@ -141,7 +150,7 @@ function guetterCartes() {
 // À l'accueil le dock est un peu relevé, pour laisser la place de la barre du bas. Il s'efface sur la page Bibliothèque et dans le sélecteur d'apps.
 // Quand une app est ouverte, iOS le place et le cache lui-même : on ne change rien.
 const HAUSSE = 14, W = Math.min(device.width, device.height);
-let page = null, tour = 0, hausse = 0, alpha = 1, dedans = false;
+let page = null, tour = 0, hausse = 0, dedans = false;
 const decale = y => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, y, 0, 1];
 function appOuverte() {
   const a = cls("UIApplication").sharedApplication();
@@ -164,23 +173,23 @@ function part() {
   if (page && !page.window()) page = null;
   if (!page && tour % 6 === 0) page = trouverPage();
   if (!page) return 0;
+  noter("page Bibliothèque repérée : " + String(page).slice(1, 48));
   for (let v = page, i = 0; v && i < 16; v = v.superview(), i++) if (v.isHidden() || v.alpha() < 0.05) return 0;
   const b = page.bounds(), c = page.call("convertRect:toView:", b, null);
   return Math.max(0, Math.min(1, 1 - Math.abs(c[0] + c[2] / 2 - W / 2) / W));
 }
-function support(c) {
-  const vue = lire(vueDe(c), "view"), f = lire(vue, "window"), F = cls("SBFloatingDockWindow");
-  return { calque: vue && vue.superview() ? vue.superview().layer() : null, voile: f && F && f.isKindOfClass_(F) ? f : vue };
-}
+// Le conteneur du dock : c'est lui qu'on relève et qu'on efface. iOS peut le remettre comme avant : on vérifie à chaque passage.
 function mettre(y, a, duree) {
-  if (y === hausse && Math.abs(a - alpha) < 0.02) return;
-  const s = support(pose.controleur), V = cls("UIView");
-  if (!s.calque || !s.voile) { noter("vue du dock introuvable"); return; }
-  hausse = y; alpha = a;
+  const vue = lire(vueDe(pose.controleur), "view"), boite = vue ? vue.superview() : null;
+  if (!boite) { noter("vue du dock introuvable"); return; }
+  const calque = boite.layer(), t = calque.sublayerTransform();
+  if (Math.abs(boite.alpha() - a) < 0.02 && t && Math.abs(t[13] + y) < 0.5) return;
+  const V = cls("UIView");
+  hausse = y;
   V.beginAnimations_context_(null, null);
   V.setAnimationDuration_(duree);
-  s.calque.setSublayerTransform_(decale(-y));
-  s.voile.setAlpha_(a);
+  calque.setSublayerTransform_(decale(-y));
+  boite.setAlpha_(a);
   V.commitAnimations();
 }
 function suivre() {
