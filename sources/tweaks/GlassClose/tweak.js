@@ -1,8 +1,8 @@
-// Tout Fermer FR : un bouton dans le sélecteur d'apps, qui ferme toutes les apps d'un coup.
+// GlassClose : un bouton dans le sélecteur d'apps, qui ferme toutes les apps d'un coup.
 // Le bouton a sa propre petite fenêtre, montrée seulement quand le sélecteur est ouvert. Licence GPLv3.
 const ETIQUETTE = 730600, CARTE = "SBFluidSwitcherItemContainer";
 let actif = true, fenetre = null, bouton = null, visible = false, vus = 0, attente = 0, occupe = false, cartes = [], avertis = {};
-function noter(m) { if (!avertis[m]) { avertis[m] = true; log("Tout Fermer FR : " + m); } }
+function noter(m) { if (!avertis[m]) { avertis[m] = true; log("GlassClose : " + m); } }
 const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
 const app = () => cls("UIApplication").sharedApplication();
 const simple = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -96,7 +96,7 @@ function toutFermer() {
     const nom = simple(nomDe(id));
     return !(pref("outils") && /jinsb|cyanide/i.test(nom + " " + id)) && !gardes.includes(nom);
   });
-  log("Tout Fermer FR : " + file.length + " app(s) à fermer");
+  log("GlassClose : " + file.length + " app(s) à fermer");
   vibrer(file.length ? 0 : 1);
   if (!file.length) return;
   occupe = true;
@@ -112,14 +112,36 @@ function toucher() {
   if (!actif || !visible || occupe) return;
   if (pref("confirmer") && Date.now() > attente) {
     attente = Date.now() + 2500;
-    habiller("Confirmer ?");
-    after(2.6, () => { if (Date.now() >= attente) habiller(); });
+    habiller(true); placer();
+    after(2.6, () => { if (Date.now() >= attente) { habiller(); placer(); } });
     return;
   }
   attente = 0;
-  habiller();
+  habiller(); placer();
   toutFermer();
 }
+
+// ======== langues ========
+// [bouton, confirmation]
+const LANGUES = {
+  fr: ["Tout fermer", "Confirmer ?"], en: ["Close All", "Confirm?"], es: ["Cerrar todo", "¿Confirmar?"], de: ["Alle schließen", "Bestätigen?"],
+  it: ["Chiudi tutto", "Confermi?"], pt: ["Fechar tudo", "Confirmar?"], nl: ["Sluit alles", "Bevestigen?"], pl: ["Zamknij wszystko", "Potwierdzić?"],
+  tr: ["Tümünü kapat", "Onayla?"], ru: ["Закрыть все", "Подтвердить?"], uk: ["Закрити все", "Підтвердити?"], ar: ["إغلاق الكل", "تأكيد؟"], vi: ["Đóng tất cả", "Xác nhận?"],
+  zh: ["全部关闭", "确认？"], "zh-Hant": ["全部關閉", "確認？"], ja: ["すべて閉じる", "確認しますか？"], ko: ["모두 닫기", "확인할까요?"]
+};
+const CHOIX = { "Français": "fr", "English": "en", "Español": "es", "Deutsch": "de", "Italiano": "it", "Português": "pt", "Nederlands": "nl", "Polski": "pl", "Türkçe": "tr",
+  "Русский": "ru", "Українська": "uk", "العربية": "ar", "Tiếng Việt": "vi", "简体中文": "zh", "繁體中文": "zh-Hant", "日本語": "ja", "한국어": "ko" };
+function langue() {
+  const choix = CHOIX[pref("langue")];
+  if (choix) return choix;
+  for (const l of cls("NSLocale").preferredLanguages() || []) {        // celles de l'iPhone, par ordre de préférence
+    const t = String(l);
+    if (/^zh/.test(t)) return /Hant|TW|HK|MO/.test(t) ? "zh-Hant" : "zh";
+    if (LANGUES[t.slice(0, 2)]) return t.slice(0, 2);
+  }
+  return "en";
+}
+const largeur = t => Math.round(Math.min(300, Math.max(140, 66 + Array.from(t).reduce((n, c) => n + (c.charCodeAt(0) > 0x2E00 ? 17.5 : 9.3), 0))));
 
 // ======== le bouton ========
 function scene() {
@@ -131,13 +153,15 @@ function scene() {
   const f = a.keyWindow() || (a.windows() || [])[0];
   return f ? f.windowScene() : null;
 }
-function habiller(mot) {
+function habiller(demande) {
   if (!bouton) return;
-  const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = pref("style") === "Verre rouge" || !!mot;
+  const C = cls("UIButtonConfiguration"), U = cls("UIColor"), rouge = /rouge/i.test(pref("style")) || !!demande, mots = LANGUES[langue()];
+  const mot = demande ? mots[1] : String(pref("texte") || "").trim() || mots[0];
   const sorte = (rouge ? ["prominentGlassButtonConfiguration"] : ["glassButtonConfiguration"]).concat("grayButtonConfiguration").find(s => connait(C, s));
   const c = C.call(sorte);
-  c.setTitle_(mot || String(pref("texte") || "").trim() || "Tout fermer");
-  c.setImage_(cls("UIImage").systemImageNamed_(mot ? "exclamationmark" : "xmark"));
+  c.setTitle_(mot);
+  TAILLE[0] = largeur(mot);
+  c.setImage_(cls("UIImage").systemImageNamed_(demande ? "exclamationmark" : "xmark"));
   c.setImagePadding_(8);
   c.setCornerStyle_(4);                                        // en gélule
   c.setBaseForegroundColor_(U.whiteColor());
@@ -171,7 +195,7 @@ function orientation() {
   return o >= 1 && o <= 4 ? o : 1;
 }
 function placer() {
-  const o = orientation(), cote = o >= 3, haut = pref("position") === "En haut", d = haut ? (cote ? 30 : 74) : (cote ? 42 : 76);
+  const o = orientation(), cote = o >= 3, haut = /haut/i.test(pref("position")), d = haut ? (cote ? 30 : 74) : (cote ? 42 : 76);
   const loin = (cote ? W : H) / 2 - d, dy = haut ? -loin : loin;          // du centre de l'écran, dans le sens de l'interface
   const [x, y] = { 1: [W / 2, H / 2 + dy], 2: [W / 2, H / 2 - dy], 3: [W / 2 - dy, H / 2], 4: [W / 2 + dy, H / 2] }[o];
   const [l, h] = TAILLE, [a, b] = cote ? [h, l] : [l, h], angle = [0, 0, Math.PI, Math.PI / 2, -Math.PI / 2][o], c = Math.cos(angle), s = Math.sin(angle);
@@ -227,7 +251,7 @@ function demarrer() {
     return orig();
   });
   const s = selecteur();
-  log("Tout Fermer FR : crochets", a, b, "- sélecteur", s ? String(s).slice(0, 48) : "introuvable", "- visible :", annonce(), "- liste :", connait(s, "recentAppLayouts"), "- fermeture :", connait(s, "_deleteAppLayoutsMatchingBundleIdentifier:"));
+  log("GlassClose : crochets", a, b, "- sélecteur", s ? String(s).slice(0, 48) : "introuvable", "- visible :", annonce(), "- liste :", connait(s, "recentAppLayouts"), "- langue :", langue(), "- fermeture :", connait(s, "_deleteAppLayoutsMatchingBundleIdentifier:"));
   every(0.35, verifier);
 }
 onPrefs(() => { if (fenetre) { habiller(); placer(); } });
