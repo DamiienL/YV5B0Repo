@@ -1,14 +1,40 @@
 {
  "id": "fr.perso.horloge",
  "name": "Horloge FR",
- "version": "1.1.1",
+ "version": "1.2",
  "author": "YV5B0",
- "section": "Écran verrouillé",
- "description": "Date, heure et batterie en français sur l'écran verrouillé. Inspiré de Lunajin (Skylo).",
+ "section": "Écran verrouillé · Lock Screen",
+ "description": "Date, heure et batterie sur l'écran verrouillé. Inspiré de Lunajin (Skylo). / Date, time and battery on the Lock Screen. Inspired by Lunajin (Skylo). 17 languages.",
  "prefs": [
   {
+   "key": "langue",
+   "title": "Langue · Language",
+   "kind": "choice",
+   "default": "Automatique · Automatic",
+   "options": [
+    "Automatique · Automatic",
+    "Français",
+    "English",
+    "Español",
+    "Deutsch",
+    "Italiano",
+    "Português",
+    "Nederlands",
+    "Polski",
+    "Türkçe",
+    "Русский",
+    "Українська",
+    "العربية",
+    "Tiếng Việt",
+    "简体中文",
+    "繁體中文",
+    "日本語",
+    "한국어"
+   ]
+  },
+  {
    "key": "position",
-   "title": "Alignement",
+   "title": "Alignement · Alignment (left, center, right)",
    "kind": "choice",
    "default": "Gauche",
    "options": [
@@ -19,25 +45,25 @@
   },
   {
    "key": "voirDate",
-   "title": "Afficher la date",
+   "title": "Afficher la date · Show the date",
    "kind": "switch",
    "default": true
   },
   {
    "key": "voirBatterie",
-   "title": "Afficher la batterie",
+   "title": "Afficher la batterie · Show the battery",
    "kind": "switch",
    "default": true
   },
   {
    "key": "batterieCentree",
-   "title": "Centrer la batterie sous l'heure",
+   "title": "Centrer la batterie sous l'heure · Center the battery under the time",
    "kind": "switch",
    "default": true
   },
   {
    "key": "tailleHeure",
-   "title": "Taille de l'heure",
+   "title": "Taille de l'heure · Time size",
    "kind": "slider",
    "default": 72,
    "min": 40,
@@ -46,7 +72,7 @@
   },
   {
    "key": "tailleTexte",
-   "title": "Taille de la date et de la batterie",
+   "title": "Taille de la date et de la batterie · Date and battery size",
    "kind": "slider",
    "default": 22,
    "min": 12,
@@ -55,7 +81,7 @@
   },
   {
    "key": "haut",
-   "title": "Décalage vertical",
+   "title": "Décalage vertical · Vertical offset",
    "kind": "slider",
    "default": 0,
    "min": -40,
@@ -64,7 +90,7 @@
   },
   {
    "key": "marge",
-   "title": "Marge sur les côtés",
+   "title": "Marge sur les côtés · Side margin",
    "kind": "slider",
    "default": 24,
    "min": 0,
@@ -73,7 +99,7 @@
   },
   {
    "key": "opacite",
-   "title": "Opacité (%)",
+   "title": "Opacité (%) · Opacity (%)",
    "kind": "slider",
    "default": 100,
    "min": 10,
@@ -82,17 +108,17 @@
   },
   {
    "key": "couleur",
-   "title": "Couleur (hexadécimal)",
+   "title": "Couleur (hexadécimal) · Color (hex)",
    "kind": "text",
    "default": "FFFFFF"
   },
   {
    "kind": "note",
-   "title": "Les widgets liés à l'horloge d'origine sont masqués avec elle."
+   "title": "Les widgets liés à l'horloge d'origine sont masqués avec elle. · Widgets attached to the original clock are hidden with it."
   },
   {
    "kind": "note",
-   "title": "Ne pas activer en même temps que Lunajin."
+   "title": "Ne pas activer en même temps que Lunajin. · Do not use together with Lunajin."
   },
   {
    "kind": "note",

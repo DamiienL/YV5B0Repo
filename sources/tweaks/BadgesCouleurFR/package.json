@@ -1,42 +1,42 @@
 {
  "id": "fr.yv5b0.badges",
  "name": "Badges Couleur FR",
- "version": "1.2",
+ "version": "1.2.1",
  "author": "YV5B0",
- "section": "Écran d'accueil",
- "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook...",
+ "section": "Écran d'accueil · Home Screen",
+ "description": "Chaque badge de notification prend la couleur de son app : vert pour WhatsApp, bleu pour Facebook... / Each notification badge takes the color of its app: green for WhatsApp, blue for Facebook...",
  "prefs": [
   {
    "key": "lisible",
-   "title": "Assombrir les couleurs trop claires",
+   "title": "Assombrir les couleurs trop claires · Darken colors that are too light",
    "kind": "switch",
    "default": true
   },
   {
    "key": "autres",
-   "title": "Couleur des autres apps (vide = rouge)",
+   "title": "Couleur des autres apps (vide = rouge) · Color for other apps (empty = red)",
    "kind": "text",
    "default": ""
   },
   {
    "key": "dossiers",
-   "title": "Colorer aussi les dossiers",
+   "title": "Colorer aussi les dossiers · Color folders too",
    "kind": "switch",
    "default": false
   },
   {
    "key": "couleurDossiers",
-   "title": "Couleur des dossiers (hexadécimal)",
+   "title": "Couleur des dossiers (hexadécimal) · Folder color (hex)",
    "kind": "text",
    "default": "5E6AD2"
   },
   {
    "kind": "note",
-   "title": "La couleur est connue pour plus de 300 apps. Les autres gardent le rouge, ou la couleur de votre choix."
+   "title": "La couleur est connue pour plus de 300 apps. Les autres gardent le rouge, ou la couleur de votre choix. · The color is known for more than 300 apps. Others stay red, or use the color you choose."
   },
   {
    "kind": "note",
-   "title": "Le chiffre reste blanc : gardez « Assombrir » activé pour bien le lire sur le jaune."
+   "title": "Le chiffre reste blanc : gardez « Assombrir » activé pour bien le lire sur le jaune. · The number stays white: keep “Darken” on so it is readable on yellow."
   },
   {
    "kind": "note",

@@ -1,14 +1,14 @@
 {
  "id": "fr.yv5b0.barrebatterie",
  "name": "BatteryBar FR",
- "version": "1.1.1",
+ "version": "1.1.2",
  "author": "YV5B0",
- "section": "Barre d'accueil",
- "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé.",
+ "section": "Barre d'accueil · Home bar",
+ "description": "La barre du bas reste affichée partout et se remplit selon la batterie : accueil, apps et écran verrouillé. / The bottom bar stays visible everywhere and fills with your battery level: Home Screen, apps and Lock Screen.",
  "prefs": [
   {
    "key": "longueur",
-   "title": "Longueur",
+   "title": "Longueur · Length",
    "kind": "slider",
    "default": 160,
    "min": 156,
@@ -17,7 +17,7 @@
   },
   {
    "key": "epaisseur",
-   "title": "Épaisseur",
+   "title": "Épaisseur · Thickness",
    "kind": "slider",
    "default": 5,
    "min": 3,
@@ -26,19 +26,19 @@
   },
   {
    "key": "chiffre",
-   "title": "Afficher le pourcentage dans la barre",
+   "title": "Afficher le pourcentage dans la barre · Show the percentage in the bar",
    "kind": "switch",
    "default": false
   },
   {
    "key": "anime",
-   "title": "Animer pendant la charge",
+   "title": "Animer pendant la charge · Animate while charging",
    "kind": "switch",
    "default": true
   },
   {
    "key": "fond",
-   "title": "Fond de la barre",
+   "title": "Fond de la barre · Bar background (dark gray, light gray, black, white)",
    "kind": "choice",
    "default": "Gris foncé",
    "options": [
@@ -50,21 +50,21 @@
   },
   {
    "key": "couleur",
-   "title": "Couleur fixe (hexadécimal, vide = automatique)",
+   "title": "Couleur fixe (hexadécimal, vide = automatique) · Fixed color (hex, empty = automatic)",
    "kind": "text",
    "default": ""
   },
   {
    "kind": "note",
-   "title": "Couleur automatique : verte au-dessus de 50 %, orange de 21 à 50 %, rouge à 20 % ou moins, verte pendant la charge, jaune en mode économie."
+   "title": "Couleur automatique : verte au-dessus de 50 %, orange de 21 à 50 %, rouge à 20 % ou moins, verte pendant la charge, jaune en mode économie. · Automatic color: green above 50%, orange from 21 to 50%, red at 20% or less, green while charging, yellow in Low Power Mode."
   },
   {
    "kind": "note",
-   "title": "Avec le pourcentage, la barre fait au moins 13 points d'épaisseur pour rester lisible."
+   "title": "Avec le pourcentage, la barre fait au moins 13 points d'épaisseur pour rester lisible. · With the percentage, the bar is at least 13 points thick so it stays readable."
   },
   {
    "kind": "note",
-   "title": "En dessous de 5, la barre d'iOS peut dépasser derrière : activez alors « Masquer dans les apps » dans HideBar FR."
+   "title": "En dessous de 5, la barre d'iOS peut dépasser derrière : activez alors « Masquer dans les apps » dans HideBar FR. · Below 5, the iOS bar may show behind it: then turn on “Hide in apps” in HideBar FR."
   },
   {
    "kind": "note",

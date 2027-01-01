@@ -1,4 +1,4 @@
-// Horloge FR : date, heure et batterie en français sur l'écran verrouillé.
+// Horloge FR : date, heure et batterie, en 17 langues, sur l'écran verrouillé.
 const CLASSE = "SBFLockScreenDateView";
 const TAG = 730200;            // le bloc ; ses trois lignes portent TAG+1, TAG+2, TAG+3
 let actif = true, enCours = false, dernierTexte = "", derniereMinute = 0;
@@ -7,11 +7,58 @@ const nombre = cle => Number(pref(cle)) || 0;
 const minuteActuelle = () => Math.floor(Date.now() / 60000);
 
 // ---- textes ----
-const JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+// [modèle, jours depuis dimanche, mois] ; noms tirés des données de langue Unicode (CLDR)
+const DATES = {
+  fr: ["{j} {d} {m}", "dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi", "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"],
+  en: ["{j}, {m} {d}", "Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday", "January|February|March|April|May|June|July|August|September|October|November|December"],
+  es: ["{j}, {d} de {m}", "domingo|lunes|martes|miércoles|jueves|viernes|sábado", "enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre"],
+  de: ["{j}, {d}. {m}", "Sonntag|Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag", "Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"],
+  it: ["{j} {d} {m}", "domenica|lunedì|martedì|mercoledì|giovedì|venerdì|sabato", "gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre"],
+  pt: ["{j}, {d} de {m}", "domingo|segunda-feira|terça-feira|quarta-feira|quinta-feira|sexta-feira|sábado", "janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"],
+  nl: ["{j} {d} {m}", "zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag", "januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december"],
+  pl: ["{j}, {d} {m}", "niedziela|poniedziałek|wtorek|środa|czwartek|piątek|sobota", "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia"],
+  tr: ["{d} {m} {j}", "Pazar|Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi", "Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık"],
+  ru: ["{j}, {d} {m}", "воскресенье|понедельник|вторник|среда|четверг|пятница|суббота", "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря"],
+  uk: ["{j}, {d} {m}", "неділя|понеділок|вівторок|середа|четвер|пʼятниця|субота", "січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня"],
+  ar: ["{j}، {d} {m}", "الأحد|الاثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت", "يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر"],
+  vi: ["{j}, {d} {m}", "Chủ Nhật|Thứ Hai|Thứ Ba|Thứ Tư|Thứ Năm|Thứ Sáu|Thứ Bảy", "tháng 1|tháng 2|tháng 3|tháng 4|tháng 5|tháng 6|tháng 7|tháng 8|tháng 9|tháng 10|tháng 11|tháng 12"],
+  zh: ["{m}月{d}日{j}", "星期日|星期一|星期二|星期三|星期四|星期五|星期六", "1|2|3|4|5|6|7|8|9|10|11|12"],
+  "zh-Hant": ["{m}月{d}日{j}", "星期日|星期一|星期二|星期三|星期四|星期五|星期六", "1|2|3|4|5|6|7|8|9|10|11|12"],
+  ja: ["{m}月{d}日{j}", "日曜日|月曜日|火曜日|水曜日|木曜日|金曜日|土曜日", "1|2|3|4|5|6|7|8|9|10|11|12"],
+  ko: ["{m} {d}일 {j}", "일요일|월요일|화요일|수요일|목요일|금요일|토요일", "1월|2월|3월|4월|5월|6월|7월|8월|9월|10월|11월|12월"]
+};
+const CHOIX = { "Français": "fr", "English": "en", "Español": "es", "Deutsch": "de", "Italiano": "it", "Português": "pt", "Nederlands": "nl", "Polski": "pl", "Türkçe": "tr",
+  "Русский": "ru", "Українська": "uk", "العربية": "ar", "Tiếng Việt": "vi", "简体中文": "zh", "繁體中文": "zh-Hant", "日本語": "ja", "한국어": "ko" };
+function langue() {
+  const choix = CHOIX[pref("langue")];
+  if (choix) return choix;
+  for (const l of cls("NSLocale").preferredLanguages() || []) {        // celles de l'iPhone, par ordre de préférence
+    const t = String(l);
+    if (/^zh/.test(t)) return /Hant|TW|HK|MO/.test(t) ? "zh-Hant" : "zh";
+    if (DATES[t.slice(0, 2)]) return t.slice(0, 2);
+  }
+  return "en";
+}
+function dateEcrite(d) {
+  const l = langue(), [modele, jours, mois] = DATES[l], j = d.getDate();
+  // anglais hors États-Unis : le jour passe avant le mois
+  const sens = l === "en" && !/^en-(US|CA)|^en$/.test(regionAnglaise()) ? "{j} {d} {m}" : modele;
+  return sens.replace("{j}", jours.split("|")[d.getDay()]).replace("{d}", l === "fr" && j === 1 ? "1er" : j).replace("{m}", mois.split("|")[d.getMonth()]);
+}
+function regionAnglaise() {
+  for (const t of cls("NSLocale").preferredLanguages() || []) if (/^en/.test(String(t))) return String(t);
+  return "en";
+}
+// [batterie, en charge, chargée]
+const MOTS = {
+  fr: ["Batterie", "En charge", "Chargée"], en: ["Battery", "Charging", "Charged"], es: ["Batería", "Cargando", "Cargada"], de: ["Batterie", "Lädt", "Geladen"],
+  it: ["Batteria", "In carica", "Carica"], pt: ["Bateria", "Carregando", "Carregada"], nl: ["Batterij", "Laadt op", "Opgeladen"], pl: ["Bateria", "Ładowanie", "Naładowana"],
+  tr: ["Pil", "Şarj oluyor", "Şarj oldu"], ru: ["Аккумулятор", "Зарядка", "Заряжен"], uk: ["Акумулятор", "Заряджання", "Заряджено"], ar: ["البطارية", "جارٍ الشحن", "مشحونة"],
+  vi: ["Pin", "Đang sạc", "Đã sạc"], zh: ["电池", "正在充电", "已充满"], "zh-Hant": ["電池", "正在充電", "已充飽"], ja: ["バッテリー", "充電中", "充電済み"], ko: ["배터리", "충전 중", "충전됨"]
+};
 function texteDate(d) {
-  const j = d.getDate();
-  return JOURS[d.getDay()] + " " + (j === 1 ? "1er" : j) + " " + MOIS[d.getMonth()];
+  const t = dateEcrite(d);
+  return langue() === "tr" ? t : t.charAt(0).toUpperCase() + t.slice(1);
 }
 const texteHeure = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 function texteBatterie() {
@@ -19,8 +66,8 @@ function texteBatterie() {
   appareil.setBatteryMonitoringEnabled_(true);
   const niveau = appareil.batteryLevel(), etat = appareil.batteryState();
   if (niveau < 0) return "";
-  const mot = etat === 3 ? "Chargée" : etat === 2 ? "En charge" : "Batterie";
-  return mot + " " + Math.round(niveau * 100) + " %";
+  const l = langue(), mot = MOTS[l][etat === 3 ? 2 : etat === 2 ? 1 : 0], n = Math.round(niveau * 100);
+  return mot + " " + (l === "tr" ? "%" + n : n + (/^(fr|es|de|ru|uk)$/.test(l) ? " %" : "%"));
 }
 function lignes() {
   const d = new Date();

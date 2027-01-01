@@ -1,6 +1,6 @@
 # YV5B0 Repo
 
-Tweaks jinsb en français pour iOS 27, utilisés sur iPhone 14 Plus (iOS 27.0).
+Tweaks jinsb en français et en anglais pour iOS 27, utilisés sur iPhone 14 Plus (iOS 27.0).
 
 Par **YV5B0** · Twitter/X : [@YV5B0](https://x.com/YV5B0)
 
@@ -16,8 +16,8 @@ https://raw.githubusercontent.com/DamiienL/YV5B0Repo/main/repo.json
 
 | Tweak | Ce qu'il fait | À désactiver avant |
 | --- | --- | --- |
-| Heure et Date FR | La date en français sous l'heure, dans la barre d'état | 2nd, 2nd Clock Fix |
-| Horloge FR | Date, heure et batterie en français sur l'écran verrouillé | Lunajin |
+| Heure et Date FR | La date sous l'heure, dans la barre d'état, en 17 langues | 2nd, 2nd Clock Fix |
+| Horloge FR | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Lunajin |
 | Badges Couleur FR | Chaque badge de notification prend la couleur de son app | Les autres tweaks de badges |
 | test thème | Les icônes du pack Bold, de YV5B0, pour 66 apps | SnowBoard Lite et les autres thèmes |
 | BatteryBar FR | La barre du bas reste affichée partout et se remplit selon la batterie | |
