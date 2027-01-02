@@ -595,11 +595,77 @@ function barres() {
 const essayerBarres = () => { try { barres(); } catch (e) { noter("barre d'état : " + e); } };
 
 // ======== la grille de l'accueil ========
+const ICONE = 68;                                          // la plus grande icône d'iPhone
 const marges = {};                                         // les marges d'iOS, par configuration
 // Un grand widget prend toute la largeur : sa page doit être réduite pour laisser la place au dock. Les autres gardent de grandes icônes
 function aDesWidgets(l) {
   const C = cls("SBWidgetIcon"), i = lire(l, "icons") || lire(lire(l, "model"), "icons") || l.subviews().map(v => lire(v, "icon")).filter(x => x);
   return !!C && i.some(x => x.isKindOfClass_(C));
+}
+// Une autre grille que la 4 x 6 d'iOS. La page reçoit sa propre copie de la disposition d'iOS ; c'est la méthode d'Atria pour jinsb (ren7995, 34306).
+// Une page trop remplie pour la grille choisie garde la sienne : sinon iOS enverrait des apps sur une autre page. Les pages à widgets aussi : un widget large n'entre pas dans 3 colonnes.
+const LIEUX = ["Root", "RootWithWidgets", "Dock", "FloatingDock", "FloatingDockUtilities", "FloatingDockSuggestions", "Folder", "AppLibrary", "AppLibraryCategoryPod", "AppLibraryCategoryPodAdditionalItems", "AppLibraryCategoryPodExpanded", "AppLibraryCategoryPodRecents", "AppLibraryCategoryPodSuggestions", "AppLibraryOverlay", "AppLibrarySearch", "TodayView", "TodayViewOverlay", "StackConfiguration", "WidgetConfiguration", "AddWidgetSheet"].map(x => "SBIconLocation" + x);
+let refaites = [], grilleSure = true;                      // { l, origine, g } : les pages qui ont une autre grille
+const grilleVoulue = () => { const x = String(pref("colonnes")).match(/^([34]) x ([4-8])/); return x ? [Number(x[1]), Number(x[2])] : [4, 6]; };
+const memeGrille = (a, b) => a[0] === b[0] && a[1] === b[1];
+const colonnesDe = l => { const c = lire(lire(l, "layout"), "layoutConfiguration"); return c && connait(c, "numberOfPortraitColumns") ? [c.numberOfPortraitColumns(), c.numberOfPortraitRows()] : [0, 0]; };
+function rendreGrille(f) {
+  refaites = refaites.filter(x => x !== f);
+  f.l.setLayoutProvider_(f.origine);
+  const m = f.l.model(); if (m && connait(m, "setGridSize:")) m.setGridSize_([4, 6]);
+  if (connait(f.l, "setIconsNeedLayout")) f.l.setIconsNeedLayout();
+}
+// Combien de places la page occupe, trous compris : la dernière place prise, dans la grille 4 x 6 d'iOS. null si la page n'est pas encore dessinée
+function placesPrises(l) {
+  const C = cls("SBIconView"), v = l.subviews().filter(x => x.isKindOfClass_(C)), n = lire(l.model(), "numberOfIcons"), i = l.layout().layoutConfiguration().portraitLayoutInsets(), p = l.additionalLayoutInsets(), b = l.bounds();
+  if (typeof n !== "number" || v.length < n) return null;
+  const k = l.iconContentScale() || 1, t = ICONE * Math.min(1, k), x0 = i[1] + p[1] + t / 2, y0 = i[0] + p[0] + t / 2;
+  const px = (b[2] - i[1] - p[1] - i[3] - p[3] - t) / 3, py = (b[3] - i[0] - p[0] - i[2] - p[2] - t) / 5;
+  let fin = n;
+  for (const w of v) { const c = w.center(), co = Math.round((c[0] - b[0] - x0) / px), li = Math.round((c[1] - b[1] - y0) / py); fin = Math.max(fin, Math.max(0, Math.min(5, li)) * 4 + Math.max(0, Math.min(3, co)) + 1); }
+  return fin;
+}
+// La grille de la page, après l'avoir changée s'il le faut ; change[0] passe à vrai si elle vient de changer
+function disposer(l, vraiment, change) {
+  const a = colonnesDe(l), C = cls("SBHCustomIconListLayoutProvider"), V = [4, 6], voulue = vraiment && grilleSure && !aDesWidgets(l) ? grilleVoulue() : V;
+  let f = refaites.find(x => x.l.isEqual_(l));
+  // laissée par une injection précédente
+  if (!f && !memeGrille(a, V) && a[0] && C && l.layoutProvider().isKindOfClass_(C)) { const o = lire(pose ? pose.racine : views("SBRootFolderView")[0], "listLayoutProvider"); if (o && !o.isKindOfClass_(C)) { f = { l, origine: o, g: a }; refaites.push(f); } }
+  if (f && memeGrille(f.g, voulue) && memeGrille(a, voulue)) return voulue;
+  // 4 x 8 a plus de places que la grille d'iOS : tant que la page en a trop, elle la garde
+  if (f && vraiment && memeGrille(f.g, a) && lire(l.model(), "numberOfIcons") > 24) { noter("une page garde " + a.join(" x ") + " : elle a plus de 24 apps"); return f.g; }
+  if (f) {
+    if (l.layoutProvider().isKindOfClass_(C)) { rendreGrille(f); l.layoutIconsNow(); change[0] = true; }
+    else refaites = refaites.filter(x => x !== f);         // iOS a remis la sienne
+  }
+  if (memeGrille(voulue, V)) return V;
+  const L = cls("SBIconListFlowExtendedLayout"), m = l.model(), o = l.layoutProvider();
+  if (!C || !L || !m || !connait(m, "setGridSize:") || !connait(l, "setLayoutProvider:")) { grilleSure = false; log("DockDuo : autre grille impossible sur cette version d'iOS"); return V; }
+  if (!memeGrille(colonnesDe(l), V) || o.isKindOfClass_(C)) { noter("grille déjà changée par un autre tweak ou par iOS : " + colonnesDe(l)); return V; }
+  const places = voulue[0] * voulue[1], nom = voulue.join(" x ");
+  if (places < 24) {
+    const n = placesPrises(l);
+    if (n === null) return V;                              // on réessaie dans deux secondes
+    if (n > places) { noter("grille " + nom + " : une page garde 4 x 6, elle occupe " + n + " places sur " + places); return V; }
+  }
+  f = { l, origine: o, g: voulue };
+  try {
+    const avant = l.layout(), c = avant.layoutConfiguration().copy();
+    c.setNumberOfPortraitColumns_(voulue[0]); c.setNumberOfPortraitRows_(voulue[1]);
+    if (!memeGrille(colonnesDe(l), V)) throw "copie partagée";
+    const n = L.alloc().initWithLayoutConfiguration_(c), tous = {};
+    for (const x of LIEUX) { const y = o.layoutForIconLocation_(x); if (y) tous[x] = y; }
+    tous[String(l.iconLocation())] = n;
+    refaites.push(f);
+    l.setLayoutProvider_(C.alloc().initWithListLayouts_defaultLayout_(tous, avant));
+    m.setGridSize_(voulue);
+    if (connait(l, "setIconsNeedLayout")) l.setIconsNeedLayout();
+    const b = colonnesDe(l), g = m.gridSize();
+    if (!memeGrille(b, voulue) || !memeGrille(g, voulue)) throw "refusée par iOS " + b + " / " + g;
+    log("DockDuo : page en", nom + ", icônes", lire(m, "numberOfIcons"));
+  } catch (e) { grilleSure = false; log("DockDuo : grille " + nom + " annulée :", String(e)); try { rendreGrille(f); } catch (x) { log("DockDuo : grille d'origine :", String(x)); } change[0] = true; return V; }
+  change[0] = true;
+  return voulue;
 }
 function grille(vraiment) {
   const m = vraiment ? mesurer() : null;
@@ -609,24 +675,34 @@ function grille(vraiment) {
     if (!["setAdditionalLayoutInsets:", "additionalLayoutInsets", "setIconContentScale:", "iconContentScale", "layoutIconsNow"].every(s => connait(l, s))) { noter("la grille ne peut pas être resserrée sur cette version d'iOS"); return; }
     vues++;
     let plus = [0, 0, 0, 0], taille = 1;
+    const change = [false], [colonnes, lignes] = disposer(l, vraiment, change);
     if (vraiment) {
       const c = lire(lire(l, "layout"), "layoutConfiguration"), i = c && connait(c, "portraitLayoutInsets") ? c.portraitLayoutInsets() : null;
       if (!i) { noter("marges de la grille introuvables"); return; }
       const g = i[1], d = i[3], place = MARGE + m.large + BORD;                                  // la place du dock
       taille = Math.max(0.6, Math.min(1, (W - place - BORD) / (W - g - d)));
-      const choisie = nombre("icone", 75, 100, 100) / 100;
-      taille = aDesWidgets(l) ? Math.min(taille, choisie) : choisie;
+      const choisie = nombre("icone", 60, 140, 100) / 100, widgets = aDesWidgets(l);
+      taille = widgets ? Math.min(taille, choisie) : choisie;
       // « Center » : au milieu de l'ensemble cercle, dock et loupe ; 14 points de plus en bas pour le nom des apps
       // l'ancien dock, et Recherche si elle est sous le dock, laissent de la place en bas : les icônes peuvent y descendre
       const jeu = Math.max(0, loupeVoulue() ? i[2] - 70 : Math.min(50, i[2] - 70)), ou = String(pref("grille"));
       const bas = Math.round(/^Bottom/.test(ou) ? jeu : /^Center/.test(ou) ? Math.max(0, Math.min(jeu, m.milieu - (i[0] + H - i[2] + 14) / 2)) : 0);
       // Étirer : à 100, la grille prend toute la hauteur, de l'encoche (ou de l'île) au bas de l'écran ; iOS écarte lui-même les lignes
       const marge = l.window() && connait(l.window(), "safeAreaInsets") ? Number(l.window().safeAreaInsets()[0]) || 0 : 0;
-      const e = nombre("etirer", 0, 100, 0) / 100, dessus = Math.round(bas + (Math.min(0, Math.max(marge, 47) + 9 - i[0]) - bas) * e), dessous = Math.round(-bas + (bas - jeu) * e);
-      plus = agauche() ? [dessus, place - g, dessous, BORD - d] : [dessus, BORD - g, dessous, place - d];
+      const haut = Math.min(0, Math.max(marge, 47) + 9 - i[0]), base = H - i[0] - i[2], plus100 = jeu - haut;
+      // 8 lignes ne tiennent pas dans la hauteur d'iOS, et des icônes agrandies non plus : on étire au moins ce qu'il faut (icône et nom : 94 points)
+      if (taille > 1) taille = Math.max(1, Math.min(taille, (W - place - BORD - 6 * (colonnes - 1)) / (ICONE * colonnes), (base + plus100) / (94 * (lignes - 1) + ICONE)));
+      const serre = (94 * (lignes - 1) + ICONE) * taille, besoin = plus100 > 0 && (lignes > 6 || taille > 1) && serre > base ? (serre - base) / plus100 : -1;
+      const e = Math.min(1, Math.max(nombre("etirer", widgets ? 0 : -100, 100, 0) / 100, besoin));
+      let dessus = Math.round(bas + (haut - bas) * e), dessous = Math.round(-bas + (bas - jeu) * e);
+      // lignes resserrées : la place gagnée va en bas, des deux côtés ou en haut, d'après la position choisie
+      if (e < 0) { const gain = Math.max(0, base - serre) * -e, part = /^Bottom/.test(ou) ? 1 : /^Center/.test(ou) ? 0.5 : 0; dessus = Math.round(bas + gain * part); dessous = Math.round(-bas + gain * (1 - part)); }
+      // colonnes resserrées : la grille reste au milieu de la place libre à côté du dock
+      const libre = W - place - BORD, etroit = (ICONE * taille + 8) * (colonnes - 1) + ICONE * taille, cote = widgets ? 0 : Math.round(ICONE * Math.max(0, taille - 1) / 2 + Math.max(0, libre - etroit) * (1 - nombre("ecart", 0, 100, 100) / 100) / 2);
+      plus = agauche() ? [dessus, place - g + cote, dessous, BORD - d + cote] : [dessus, BORD - g + cote, dessous, place - d + cote];
       noter("grille : marges d'iOS " + i.map(x => x.toFixed(1)) + " - ajout " + plus.map(x => x.toFixed(1)) + " - taille " + taille.toFixed(3));
     }
-    if (proche(l.additionalLayoutInsets(), plus) && Math.abs(l.iconContentScale() - taille) < 0.001) continue;
+    if (!change[0] && proche(l.additionalLayoutInsets(), plus) && Math.abs(l.iconContentScale() - taille) < 0.001) continue;
     l.setAdditionalLayoutInsets_(plus);
     l.setIconContentScale_(taille);
     l.layoutIconsNow();

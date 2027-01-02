@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.dockduo",
  "name": "DockDuo",
- "version": "1.1.0",
+ "version": "1.2.0",
  "author": "YV5B0",
  "section": "Dock",
  "description": "Puts the Dock on the right or left edge, like on the iPhone Duo, with a status ring above it, and makes room for both on the Home Screen.",
@@ -53,12 +53,27 @@
    "default": true
   },
   {
+   "key": "colonnes",
+   "title": "App grid (columns x rows)",
+   "kind": "choice",
+   "default": "4 x 6",
+   "options": [
+    "4 x 6",
+    "4 x 8",
+    "4 x 5",
+    "4 x 4",
+    "3 x 8",
+    "3 x 5",
+    "3 x 4"
+   ]
+  },
+  {
    "key": "icone",
-   "title": "App icons size (%)",
+   "title": "App icons size (%, if it fits)",
    "kind": "slider",
    "default": 100,
-   "min": 75,
-   "max": 100,
+   "min": 60,
+   "max": 140,
    "step": 5
   },
   {
@@ -73,13 +88,26 @@
    ]
   },
   {
-   "key": "etirer",
-   "title": "Stretch apps vertically (%)",
+   "key": "ecart",
+   "title": "Column spacing (0 tight, 100 full width)",
    "kind": "slider",
-   "default": 0,
+   "default": 100,
    "min": 0,
    "max": 100,
    "step": 5
+  },
+  {
+   "key": "etirer",
+   "title": "Row spacing (-100 tight, 0 iOS, 100 full height)",
+   "kind": "slider",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "kind": "note",
+   "title": "App grid: a page with widgets, or with too many apps for the grid, stays 4 x 6, so no app changes page. Avoid moving or adding apps in another grid: iOS may save the new order, and after a respring a page holds 24 apps again."
   },
   {
    "kind": "note",
