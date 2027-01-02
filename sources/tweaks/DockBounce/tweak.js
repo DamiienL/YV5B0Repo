@@ -36,6 +36,23 @@ function pastille(icone) {
   }
   return 0;
 }
+// Badges désactivés dans les réglages d'iOS (ou par un mode de concentration) : l'app garde son nombre, mais iOS ne pose aucun badge.
+// On s'y fie si un badge a déjà été trouvé dans le dock, ou s'il n'y en a aucun à l'écran ; sinon, cette version d'iOS les range ailleurs.
+const BADGE = "SBIconBadgeView";
+let badgeVu = false;
+function badgeAffiche(vue) {
+  let etage = vue.subviews();
+  for (let i = 0; i < 3 && etage.length; i++) {
+    const suivant = [];
+    for (const v of etage) {
+      const nom = (String(v).match(/^<([^:;> ]+)/) || [])[1] || "";
+      if (/Badge/i.test(nom)) { badgeVu = true; return !v.isHidden(); }
+      if (!/Image|Label/i.test(nom)) suivant.push(...v.subviews());
+    }
+    etage = suivant.slice(0, 20);
+  }
+  return !badgeVu && !(cls(BADGE) && !views(BADGE).length);
+}
 // L'app ouverte : son identifiant, "" à l'accueil
 function devant() {
   const a = cls("UIApplication").sharedApplication();
@@ -90,9 +107,10 @@ function passer() {
     if (avant && n > avant.pastille && id !== ouverte) demander(id);
     if (id === ouverte || n === 0) delete sauts[id];                                          // app ouverte, ou plus de badge
     const s = sauts[id];
-    if (s && dockVu && !s.fin) s.fin = maintenant + duree();                                  // le compte commence quand on voit le dock
+    const vu = dockVu && !!s && badgeAffiche(vue);
+    if (vu && !s.fin) s.fin = maintenant + duree();                                  // le compte commence quand on voit le dock
     if (s && s.fin && maintenant >= s.fin) delete sauts[id];
-    animer(vue, dockVu && (!!sauts[id] || maintenant < finEssai));
+    animer(vue, (vu && !!sauts[id]) || (dockVu && maintenant < finEssai));
   }
 }
 function suivre() { if (actif) try { passer(); } catch (e) { noter("suivi : " + e); } }

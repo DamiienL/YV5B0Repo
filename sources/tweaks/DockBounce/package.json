@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.dockbounce",
  "name": "DockBounce",
- "version": "1.4",
+ "version": "1.4.1",
  "author": "YV5B0",
  "section": "Dock",
  "description": "A Dock app bounces when it gets a new badge, until you open it.",
