@@ -606,7 +606,7 @@ function aDesWidgets(l) {
 // Une page trop remplie pour la grille choisie garde la sienne : sinon iOS enverrait des apps sur une autre page. Les pages à widgets aussi : un widget large n'entre pas dans 3 colonnes.
 const LIEUX = ["Root", "RootWithWidgets", "Dock", "FloatingDock", "FloatingDockUtilities", "FloatingDockSuggestions", "Folder", "AppLibrary", "AppLibraryCategoryPod", "AppLibraryCategoryPodAdditionalItems", "AppLibraryCategoryPodExpanded", "AppLibraryCategoryPodRecents", "AppLibraryCategoryPodSuggestions", "AppLibraryOverlay", "AppLibrarySearch", "TodayView", "TodayViewOverlay", "StackConfiguration", "WidgetConfiguration", "AddWidgetSheet"].map(x => "SBIconLocation" + x);
 let refaites = [], grilleSure = true;                      // { l, origine, g } : les pages qui ont une autre grille
-const grilleVoulue = () => { const x = String(pref("colonnes")).match(/^(4 x [456]|3 x [458])/); return x ? x[1].split(" x ").map(Number) : [4, 6]; };
+const grilleVoulue = () => { const x = String(pref("colonnes")).match(/^(4 x [4568]|3 x [458])/); return x ? x[1].split(" x ").map(Number) : [4, 6]; };
 const memeGrille = (a, b) => a[0] === b[0] && a[1] === b[1];
 const colonnesDe = l => { const c = lire(lire(l, "layout"), "layoutConfiguration"); return c && connait(c, "numberOfPortraitColumns") ? [c.numberOfPortraitColumns(), c.numberOfPortraitRows()] : [0, 0]; };
 function rendreGrille(f) {
@@ -632,7 +632,7 @@ function disposer(l, vraiment, change) {
   // laissée par une injection précédente
   if (!f && !memeGrille(a, V) && a[0] && C && l.layoutProvider().isKindOfClass_(C)) { const o = lire(pose ? pose.racine : views("SBRootFolderView")[0], "listLayoutProvider"); if (o && !o.isKindOfClass_(C)) { f = { l, origine: o, g: a }; refaites.push(f); } }
   if (f && memeGrille(f.g, voulue) && memeGrille(a, voulue)) return voulue;
-  // La 4 x 8 de la version 1.2.0 avait plus de places que la grille d'iOS : tant que la page en a trop, elle la garde
+  // 4 x 8 a plus de places que la grille d'iOS : tant que la page a trop d'apps pour une autre grille, elle la garde
   if (f && vraiment && memeGrille(f.g, a) && lire(l.model(), "numberOfIcons") > 24) { noter("une page garde " + a.join(" x ") + " : elle a plus de 24 apps"); return f.g; }
   if (f) {
     if (l.layoutProvider().isKindOfClass_(C)) { rendreGrille(f); l.layoutIconsNow(); change[0] = true; }

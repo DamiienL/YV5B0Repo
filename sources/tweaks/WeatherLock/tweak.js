@@ -622,8 +622,8 @@ function retirerVerrou() {
 }
 
 // ======== aperçu ========
-// Une carte au-dessus des réglages de jinsb, qui suit chaque changement et s'en va 6 secondes après le dernier
-let carte = null, finApercu = 0, minis = [];          // minis : un écran réduit et son titre, pour chaque mise en page
+// Une fiche monte du bas de l'écran, comme celle des AirPods : l'iPhone y montre chaque changement. Elle repart 7 secondes après le dernier, ou avec OK
+let carte = null, fiche = null, telephones = null, finApercu = 0, minis = [], jeton = null, ficheNoire = false, guette = false;   // minis : un iPhone et son titre, pour chaque mise en page ; jeton : retiré quand on touche OK ou la croix
 function scene() {
   const a = cls("UIApplication").sharedApplication(), G = connait(a, "windowSceneManager") ? a.windowSceneManager() : null;
   const s = connait(G, "activeDisplayWindowScene") ? G.activeDisplayWindowScene() : null;
@@ -631,47 +631,116 @@ function scene() {
   const f = a.keyWindow() || (a.windows() || [])[0];
   return f ? f.windowScene() : null;
 }
-function fermerApercu() { if (carte) { carte.setHidden_(true); carte = null; minis = []; } }
+function fermerApercu(doux) {
+  if (!carte) return;
+  const c = carte, h = c.bounds()[3];
+  if (doux) try { animer(fiche, "transform.translation.y", 0, h, 0.28, true); after(0.26, () => c.setHidden_(true)); } catch (e) { c.setHidden_(true); } else c.setHidden_(true);
+  carte = fiche = telephones = jeton = null; minis = []; guette = false;
+}
+function animer(v, cle, de, a, duree, reste) {
+  const m = cls("CABasicAnimation").animationWithKeyPath_(cle);
+  m.setFromValue_(de); m.setToValue_(a); m.setDuration_(duree);
+  if (reste) { m.setRemovedOnCompletion_(false); m.setFillMode_("forwards"); }
+  v.layer().addAnimation_forKey_(m, "wt." + cle);
+  return m;
+}
+// Un bouton qui ferme la fiche : le toucher retire une petite vue invisible, ce que le script remarque aussitôt
+function bouton(x, y, l, h, fond, rond) {
+  const b = cls("UIButton").buttonWithType_(0);
+  b.setFrame_([x, y, l, h]); b.setBackgroundColor_(fond); b.layer().setCornerRadius_(rond);
+  b.addTarget_action_forControlEvents_(jeton, "removeFromSuperview", 64);
+  fiche.addSubview_(b);
+  return b;
+}
+const TEL = 318;                                           // la hauteur de l'iPhone dans la fiche
+function monterFiche() {
+  const s = scene();
+  if (!s) return false;
+  const haut = 62 + TEL + 34 + 50 + 22 + 6;
+  carte = cls("UIWindow").alloc().initWithWindowScene_(s);
+  carte.setWindowLevel_(9600);
+  carte.setFrame_([0, H - haut, W, haut]);
+  let noir = true;
+  try { noir = carte.traitCollection().userInterfaceStyle() === 2; } catch (e) { noter("apparence : " + e); }
+  const l = W - 12, encre = noir ? 0xffffff : 0x000000;
+  fiche = boite(carte, 6, 0, l, haut - 6, teinte(1, noir ? 0x2c2c2e : 0xffffff), 40);
+  ficheNoire = noir;
+  const titre = cls("UILabel").alloc().init();
+  titre.setText_("WeatherTime"); titre.setFont_(cls("UIFont").call("systemFontOfSize:weight:", 24, 0.3)); titre.setTextColor_(teinte(1, encre)); titre.setTextAlignment_(1);
+  titre.setFrame_([50, 20, l - 100, 32]); fiche.addSubview_(titre);
+  telephones = boite(fiche, 0, 62, l, TEL + 34);
+  try {
+    fiche.layer().setCornerCurve_("continuous");
+    fiche.layer().setShadowColor_(tenir(teinte(1, 0x000000)).CGColor()); fiche.layer().setShadowOpacity_(0.45); fiche.layer().setShadowRadius_(24); fiche.layer().setShadowOffset_([0, -2]);
+    telephones.layer().setSublayerTransform_([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -1 / 900, 0, 0, 0, 1]);
+    jeton = boite(fiche, 0, 0, 1, 1);
+    const ok = bouton(22, 62 + TEL + 34, l - 44, 50, teinte(1, 0x0a84ff), 25);
+    ok.setTitle_forState_("OK", 0); ok.titleLabel().setFont_(cls("UIFont").call("systemFontOfSize:weight:", 17, 0.3));
+    const x = bouton(l - 48, 18, 30, 30, teinte(0.1, encre), 15);
+    x.setImage_forState_(cls("UIImage").call("systemImageNamed:withConfiguration:", "xmark", cls("UIImageSymbolConfiguration").configurationWithPointSize_weight_(12, 7)), 0); x.setTintColor_(teinte(0.6, encre));
+  } catch (e) { noter("fiche : " + e); }
+  try {
+    const m = cls("CASpringAnimation").animationWithKeyPath_("transform.translation.y");
+    m.setFromValue_(haut); m.setToValue_(0); m.setStiffness_(190); m.setDamping_(24); m.setDuration_(m.settlingDuration());
+    fiche.layer().addAnimation_forKey_(m, "wt.entree");
+  } catch (e) { noter("arrivée de la fiche : " + e); }
+  return true;
+}
+// Un iPhone noir, son écran, et la mise en page dedans
+function iphone(chezAccueil) {
+  const e = (TEL - 10) / H, l = Math.round(W * e), corps = boite(telephones, 0, 0, l + 10, TEL, teinte(1, 0x0b0b0d), 29), ecran = boite(corps, 5, 5, l, TEL - 10, teinte(1, 0x5b33b0), 24), u = l / W;
+  try {
+    corps.layer().setCornerCurve_("continuous"); ecran.layer().setCornerCurve_("continuous");
+    corps.layer().setBorderWidth_(1.5); corps.layer().setBorderColor_(tenir(teinte(1, 0x77777d)).CGColor());
+    corps.layer().setShadowColor_(tenir(teinte(1, 0x000000)).CGColor()); corps.layer().setShadowOpacity_(0.28); corps.layer().setShadowRadius_(14); corps.layer().setShadowOffset_([0, 9]);
+    const g = cls("SBHGradientView").alloc().init();
+    g.setFrame_([0, 0, l, TEL - 10]); g.setStartPoint_([0.5, 0]); g.setEndPoint_([0.5, 1]); g.setColors_([teinte(1, 0x4a2bd8), teinte(1, 0x8b5cf6), teinte(1, 0xe79be0)]);
+    ecran.addSubview_(g);
+  } catch (x) { noter("iPhone de la fiche : " + x); }
+  ecran.setClipsToBounds_(true);
+  // ce qu'on trouve sur chaque écran : le dock, ou la lampe et l'appareil photo
+  if (chezAccueil) boite(ecran, 13 * u, 816 * u, 402 * u, 97 * u, teinte(0.28, 0xffffff), 36 * u);
+  else for (const x of [47, 329]) boite(ecran, x * u, 826 * u, 52 * u, 52 * u, teinte(0.28, 0xffffff), 26 * u);
+  boite(ecran, (W / 2 - 52) * u, 0, 104 * u, 24 * u, teinte(1, 0x0b0b0d), 9 * u);
+  const bloc = creerBloc(), titre = cls("UILabel").alloc().init();
+  ecran.addSubview_(bloc);
+  titre.setFont_(cls("UIFont").call("systemFontOfSize:weight:", 13, 0.23)); titre.setTextColor_(teinte(0.55, ficheNoire ? 0xffffff : 0x000000)); titre.setTextAlignment_(1);
+  telephones.addSubview_(titre);
+  if (pref("profondeur")) try { const m = animer(corps, "transform.rotation.y", -0.3, 0.3, 2.6); m.setAutoreverses_(true); m.setRepeatCount_(1e6); m.setTimingFunction_(cls("CAMediaTimingFunction").functionWithName_("easeInEaseOut")); corps.layer().addAnimation_forKey_(m, "wt.balance"); corps.layer().removeAnimationForKey_("wt.transform.rotation.y"); } catch (x) { noter("balancement : " + x); }
+  return { corps, bloc, titre, l: l + 10, e, chezAccueil };
+}
 function apercu() {
-  const U = cls("UIColor"), haut = H, e = 300 / haut, h = Math.round(haut * e + 52);
-  if (!carte) {
-    const s = scene();
-    if (!s) return;
-    carte = cls("UIWindow").alloc().initWithWindowScene_(s);
-    carte.setWindowLevel_(9600);
-    carte.setUserInteractionEnabled_(false);               // les réglages restent utilisables dessous
-    for (const m of ["_setWindowIgnoresHitTest:", "setWindowIgnoresHitTest:"]) if (connait(carte, m)) carte.call(m, true);
-    carte.setBackgroundColor_(U.call("colorWithRed:green:blue:alpha:", 0.36, 0.2, 0.5, 1));
-    carte.layer().setCornerRadius_(30);
-    carte.setClipsToBounds_(true);
-  }
+  if (!carte && !monterFiche()) return;
   // deux mises en page différentes : les deux écrans, côte à côte
   const fr = langue() === "fr", deux = surVerrou() && surAccueil() && codeDe(false) !== codeDe(true);
-  const ecrans = deux ? [[false, fr ? "Écran verrouillé" : "Lock Screen"], [true, fr ? "Accueil" : "Home Screen"]] : [[surAccueil() && !surVerrou(), fr ? "Aperçu" : "Preview"]];
-  while (minis.length > ecrans.length) { const m = minis.pop(); m.bloc.removeFromSuperview(); m.titre.removeFromSuperview(); }
-  while (minis.length < ecrans.length) {
-    const titre = cls("UILabel").alloc().init(), bloc = creerBloc();
-    titre.setFont_(cls("UIFont").call("systemFontOfSize:weight:", 12, 0.3));
-    titre.setTextColor_(U.call("colorWithRed:green:blue:alpha:", 1, 1, 1, 0.7));
-    titre.setTextAlignment_(1);
-    carte.addSubview_(titre); carte.addSubview_(bloc);
-    minis.push({ titre, bloc });
+  const ecrans = deux ? [[false, fr ? "Écran verrouillé" : "Lock Screen"], [true, fr ? "Accueil" : "Home Screen"]] : surAccueil() && !surVerrou() ? [[true, fr ? "Accueil" : "Home Screen"]] : [[false, surAccueil() ? (fr ? "Écran verrouillé et accueil" : "Lock Screen and Home Screen") : fr ? "Écran verrouillé" : "Lock Screen"]];
+  if (minis.length !== ecrans.length || minis.some((m, i) => m.chezAccueil !== ecrans[i][0])) {
+    for (const m of minis) { m.corps.removeFromSuperview(); m.titre.removeFromSuperview(); }
+    minis = ecrans.map(x => iphone(x[0]));
   }
-  carte.setFrame_([12, H - 104 - h, W - 24, h]);
-  const t = lignes(true), part = (W - 24) / ecrans.length;
+  const t = lignes(true), l = W - 12, ecart = 34, tout = minis.reduce((a, m) => a + m.l, 0) + ecart * (minis.length - 1);
+  let x = (l - tout) / 2;
   ecrans.forEach(([chezAccueil, nom], i) => {
-    const { titre, bloc } = minis[i];
+    const { corps, titre, bloc, e, l: large } = minis[i];
+    corps.setCenter_([x + large / 2, TEL / 2]);
     titre.setText_(nom);
-    titre.setFrame_([part * i, 10, part, 16]);
+    titre.setFrame_([deux ? x - ecart / 2 : 20, TEL + 8, deux ? large + ecart : l - 40, 18]);
+    x += large + ecart;
     bloc.setTransform_([1, 0, 0, 1, 0, 0]);
-    bloc.setFrame_([0, 0, W, haut]);
+    bloc.setFrame_([0, 0, W, H]);
     remplir(bloc, t, W, chezAccueil);
+    try { for (const m of bloc.motionEffects() || []) bloc.removeMotionEffect_(m); } catch (z) { noter("aperçu : " + z); }   // ici, c'est l'iPhone entier qui bouge
     bloc.setTransform_([e, 0, 0, e, 0, 0]);                // à l'échelle de l'écran
-    bloc.setCenter_([part * (i + 0.5), 34 + haut * e / 2]);
+    bloc.setCenter_([W * e / 2, H * e / 2]);
   });
   carte.setHidden_(false);
-  finApercu = Date.now() + 6000;
-  after(6.2, () => { if (Date.now() >= finApercu) fermerApercu(); });
+  finApercu = Date.now() + 7000;
+  const c = carte;
+  const guetter = () => {
+    if (!carte || carte !== c) return;
+    if (Date.now() >= finApercu || jeton && !jeton.superview()) fermerApercu(true); else after(0.08, guetter);
+  };
+  if (!guette) { guette = true; after(0.08, guetter); }
 }
 
 // ======== branchements ========

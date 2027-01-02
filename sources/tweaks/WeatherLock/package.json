@@ -1,14 +1,20 @@
 {
  "id": "com.yv5b0.weatherlock",
  "name": "WeatherTime",
- "version": "2.2.0",
+ "version": "2.3.0",
  "author": "YV5B0",
  "section": "Lock Screen",
  "description": "Time, date, weather, battery, moon and your own text, wherever you want on the Lock Screen and the Home Screen. Design a layout for each screen with the online editor, then paste its code. 17 languages.",
  "prefs": [
   {
+   "key": "partie1",
+   "title": "𝗟𝗔𝗬𝗢𝗨𝗧",
+   "kind": "text",
+   "default": ""
+  },
+  {
    "key": "editeur",
-   "title": "Open the layout editor (tap the switch)",
+   "title": "Open the layout editor",
    "kind": "switch",
    "default": false
   },
@@ -20,13 +26,7 @@
   },
   {
    "key": "planAccueil",
-   "title": "Home Screen code (empty: same as Lock Screen)",
-   "kind": "text",
-   "default": ""
-  },
-  {
-   "key": "ville",
-   "title": "City",
+   "title": "Home Screen code",
    "kind": "text",
    "default": ""
   },
@@ -52,16 +52,22 @@
    ]
   },
   {
-   "key": "heures",
-   "title": "Time format",
-   "kind": "choice",
-   "default": "Automatic",
-   "options": [
-    "Automatic",
-    "24-hour",
-    "12-hour",
-    "12-hour AM/PM"
-   ]
+   "key": "apercu",
+   "title": "Live preview",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "partie2",
+   "title": "\n𝗪𝗘𝗔𝗧𝗛𝗘𝗥",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "ville",
+   "title": "City",
+   "kind": "text",
+   "default": ""
   },
   {
    "key": "unite",
@@ -72,6 +78,24 @@
     "Automatic",
     "°C",
     "°F"
+   ]
+  },
+  {
+   "key": "partie3",
+   "title": "\n𝗢𝗣𝗧𝗜𝗢𝗡𝗦",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "heures",
+   "title": "Time format",
+   "kind": "choice",
+   "default": "Automatic",
+   "options": [
+    "Automatic",
+    "24-hour",
+    "12-hour",
+    "12-hour AM/PM"
    ]
   },
   {
@@ -107,14 +131,8 @@
    "default": true
   },
   {
-   "key": "apercu",
-   "title": "Live preview",
-   "kind": "switch",
-   "default": true
-  },
-  {
    "kind": "note",
-   "title": "1. Write your city. 2. Tap “Open the layout editor”. 3. Place your items and tap Copy. 4. Come back and paste it in “Lock Screen code” or “Home Screen code”: each screen can have its own layout. Editor: damiienl.github.io/YV5B0Repo/weathertime\n\nOn the Home Screen it sits under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
+   "title": "1. Write your city. 2. Flip the “Open the layout editor” switch. 3. Place your items and tap Copy. 4. Come back and paste it in “Lock Screen code” or “Home Screen code”: each screen can have its own layout. An empty Home Screen code uses the Lock Screen one. Editor: damiienl.github.io/YV5B0Repo/weathertime\n\nOn the Home Screen it sits under the icons: leave an empty space there. Your city is only sent to Open-Meteo.com to get the weather. Do not use with Lunajin."
   },
   {
    "kind": "note",
