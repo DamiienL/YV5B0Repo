@@ -121,7 +121,7 @@ function fahrenheit() {
 function echec(m) { occupe = false; prochaine = Date.now() + 300000; noter(m + ", nouvel essai dans 5 minutes"); }
 function chercherMeteo() {
   const v = ville();
-  if (!actif || occupe || !v || !/[ITCFGVAOW]/.test(lirePlan().map(e => e.q).join(""))) return;
+  if (!actif || occupe || !v || ![false, true].some(a => (a ? surAccueil() : surVerrou()) && /[ITCFGVAOW]/.test(lirePlan(a).map(e => e.q).join("")))) return;
   if (endroit && endroit.demande === v) { lireMeteo(); return; }
   occupe = true;
   telecharger("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=" + langue().slice(0, 2) + "&name=" + encodeURIComponent(v), r => {
@@ -292,12 +292,17 @@ function trait(vue, chemin, cadre, couleur, epais, plein) {
 // WT1|élément,taille,x,y,police ou style,couleur,côté,texte,rotation,espacement,majuscules,cadre|… ; x et y en % de l'écran, côté : g, c ou d, cadre : p plein, o contour
 const DEPART = "WT1|B,18,91.5,9.5,r,FFFFFF,d|I,42,8.5,14,p,FFFFFF,g|T,48,22.5,14,r,FFFFFF,g|H,50,91.5,14,r,FFFFFF,d|C,18,8.5,18.5,r,FFFFFF,g|D,18,91.5,18.5,r,FFFFFF,d";
 const POLICES = { av: "AvenirNext-Bold", fu: "Futura-Medium", di: "Didot-Bold", ba: "Baskerville-SemiBold", ty: "AmericanTypewriter-Bold", co: "Copperplate-Bold", ch: "Chalkduster", ma: "MarkerFelt-Wide", no: "Noteworthy-Bold", sn: "SnellRoundhand-Bold", br: "BradleyHandITCTT-Bold", dc: "DINCondensed-Bold", he: "HelveticaNeue-UltraLight", op: "Optima-Bold" };
-let planLu = "", plan = [];
+const PLANS = new Map();                                   // les derniers codes lus : code -> éléments
 const decoder = m => { try { return decodeURIComponent(m || "").slice(0, 60); } catch (e) { return ""; } };
-function lirePlan() {
-  const brut = String(pref("plan") || "").replace(/\s/g, "") || DEPART;
-  if (brut === planLu) return plan;
-  planLu = brut; plan = [];
+// Un code pour l'écran verrouillé, un pour l'accueil ; sans le second, l'accueil reprend le premier
+const net = cle => String(pref(cle) || "").replace(/\s/g, "");
+const codeDe = chezAccueil => (chezAccueil && net("planAccueil")) || net("plan") || DEPART;
+function lirePlan(chezAccueil) {
+  const brut = codeDe(chezAccueil);
+  if (PLANS.has(brut)) return PLANS.get(brut);
+  if (PLANS.size > 8) PLANS.clear();
+  const plan = [];
+  PLANS.set(brut, plan);
   const [tete, ...reste] = brut.split("|");
   if (tete === "WT1") for (const e of reste.slice(0, 40)) {
     const [q, taille, x, y, f, c, cote, mot, rot, esp, maj, cadre] = e.split(","), n = [taille, x, y].map(Number);
@@ -496,13 +501,14 @@ function matinOuSoir(bloc, e, v, mot, largeur) {
   const f = v.frame(), q = w.frame(), trop = Math.min(q[0] + q[2] - largeur + 10, f[0] - 6);
   if (trop > 0) for (const [vue, r] of [[v, f], [w, q]]) vue.setFrame_([r[0] - trop, r[1], r[2], r[3]]);
 }
-function remplir(bloc, t, largeur) {
+function remplir(bloc, t, largeur, chezAccueil) {
+  const plan = lirePlan(chezAccueil);
   vider(bloc);
   profondeur(bloc);
   const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":"), [auj, eau, bat, charge] = mots();
   const textes = { H: t[4], h: deux(h), m, p: d.getHours() < 12 ? "AM" : "PM", D: t[5], S: t[6], J: jour, N: date, M: mois, E: auj, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14], j: DATES[langue()][1].split("|")[d.getDay()], n: dateEcrite(d, true),
     W: t[1] ? t[2] + ", " + t[1] + (t[13] ? "\n" + eau + " " + t[13] : "") : "", Y: t[9] >= 0 ? bat + " " + t[3].replace(/^\S*⚡\S*\s*/, "") + (t[7] >= 0 ? "\n" + charge : "") : "" };
-  for (const e of lirePlan()) try {
+  for (const e of plan) try {
     if (e.q === "P") { if (t[9] >= 0) pile(vide(bloc, e, largeurPile(e), e.taille, largeur), e, t); continue; }
     if (e.q === "a") { horloge(vide(bloc, e, e.taille, e.taille, largeur), e, d); continue; }
     if (e.q === "U") { forme(bloc, e, largeur); continue; }
@@ -533,7 +539,7 @@ function afficher(hote, t, refaire) {
   const voulu = [parent ? -cadre[0] : 0, -cadre[1], largeur, H];      // tout l'écran
   const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);
   if (bouge) bloc.setFrame_(voulu);
-  if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);
+  if (neuf || bouge || refaire) remplir(bloc, t, voulu[2], false);
   masquer(hote, true);
   bloc.setAlpha_(hote.timeAlpha());
 }
@@ -564,7 +570,7 @@ function accueil(t, refaire) {
       const voulu = [(largeur - W) / 2, -hautPage, W, H];
       const a = bloc.frame(), bouge = voulu.some((v, i) => Math.abs(v - a[i]) > 0.5);
       if (bouge) bloc.setFrame_(voulu);
-      if (neuf || bouge || refaire) remplir(bloc, t, voulu[2]);
+      if (neuf || bouge || refaire) remplir(bloc, t, voulu[2], true);
     }
     if (premiere) noter(partout ? "affiché sur toutes les pages de l'accueil : " + pages.length : "affiché sur la première page de l'accueil");
   } catch (e) { noter("accueil : " + e); }
@@ -580,7 +586,7 @@ function retirerVerrou() {
 
 // ======== aperçu ========
 // Une carte au-dessus des réglages de jinsb, qui suit chaque changement et s'en va 6 secondes après le dernier
-let carte = null, finApercu = 0;
+let carte = null, finApercu = 0, minis = [];          // minis : un écran réduit et son titre, pour chaque mise en page
 function scene() {
   const a = cls("UIApplication").sharedApplication(), G = connait(a, "windowSceneManager") ? a.windowSceneManager() : null;
   const s = connait(G, "activeDisplayWindowScene") ? G.activeDisplayWindowScene() : null;
@@ -588,7 +594,7 @@ function scene() {
   const f = a.keyWindow() || (a.windows() || [])[0];
   return f ? f.windowScene() : null;
 }
-function fermerApercu() { if (carte) { carte.setHidden_(true); carte = null; } }
+function fermerApercu() { if (carte) { carte.setHidden_(true); carte = null; minis = []; } }
 function apercu() {
   const U = cls("UIColor"), haut = H, e = 300 / haut, h = Math.round(haut * e + 52);
   if (!carte) {
@@ -601,22 +607,31 @@ function apercu() {
     carte.setBackgroundColor_(U.call("colorWithRed:green:blue:alpha:", 0.36, 0.2, 0.5, 1));
     carte.layer().setCornerRadius_(30);
     carte.setClipsToBounds_(true);
-    const titre = cls("UILabel").alloc().init();
+  }
+  // deux mises en page différentes : les deux écrans, côte à côte
+  const fr = langue() === "fr", deux = surVerrou() && surAccueil() && codeDe(false) !== codeDe(true);
+  const ecrans = deux ? [[false, fr ? "Écran verrouillé" : "Lock Screen"], [true, fr ? "Accueil" : "Home Screen"]] : [[surAccueil() && !surVerrou(), fr ? "Aperçu" : "Preview"]];
+  while (minis.length > ecrans.length) { const m = minis.pop(); m.bloc.removeFromSuperview(); m.titre.removeFromSuperview(); }
+  while (minis.length < ecrans.length) {
+    const titre = cls("UILabel").alloc().init(), bloc = creerBloc();
     titre.setFont_(cls("UIFont").call("systemFontOfSize:weight:", 12, 0.3));
     titre.setTextColor_(U.call("colorWithRed:green:blue:alpha:", 1, 1, 1, 0.7));
     titre.setTextAlignment_(1);
-    titre.setFrame_([0, 10, W - 24, 16]);
-    titre.setText_(langue() === "fr" ? "Aperçu" : "Preview");
-    carte.addSubview_(titre);
-    carte.addSubview_(creerBloc());
+    carte.addSubview_(titre); carte.addSubview_(bloc);
+    minis.push({ titre, bloc });
   }
   carte.setFrame_([12, H - 104 - h, W - 24, h]);
-  const b = carte.viewWithTag_(TAG), l = W;
-  b.setTransform_([1, 0, 0, 1, 0, 0]);
-  b.setFrame_([0, 0, l, haut]);
-  remplir(b, lignes(true), l);
-  b.setTransform_([e, 0, 0, e, 0, 0]);                     // à l'échelle de l'écran
-  b.setCenter_([(W - 24) / 2, 34 + haut * e / 2]);
+  const t = lignes(true), part = (W - 24) / ecrans.length;
+  ecrans.forEach(([chezAccueil, nom], i) => {
+    const { titre, bloc } = minis[i];
+    titre.setText_(nom);
+    titre.setFrame_([part * i, 10, part, 16]);
+    bloc.setTransform_([1, 0, 0, 1, 0, 0]);
+    bloc.setFrame_([0, 0, W, haut]);
+    remplir(bloc, t, W, chezAccueil);
+    bloc.setTransform_([e, 0, 0, e, 0, 0]);                // à l'échelle de l'écran
+    bloc.setCenter_([part * (i + 0.5), 34 + haut * e / 2]);
+  });
   carte.setHidden_(false);
   finApercu = Date.now() + 6000;
   after(6.2, () => { if (Date.now() >= finApercu) fermerApercu(); });
@@ -640,8 +655,12 @@ function ouvrirEditeur() {
   try { cls("UIApplication").sharedApplication().openURL_options_completionHandler_(cls("NSURL").URLWithString_("https://damiienl.github.io/YV5B0Repo/weathertime/"), {}, null); }
   catch (e) { noter("ouverture de l'éditeur : " + e); }
 }
-let villeVue = ville();
+let villeVue = ville(), accueilVu = net("planAccueil");
 onPrefs(() => {
+  // un code vient d'être collé pour l'accueil : il doit s'y voir, même si « Show on » est resté sur l'écran verrouillé
+  const code = net("planAccueil"), nouveau = code && !accueilVu;
+  accueilVu = code;
+  if (nouveau && !surAccueil()) { setPref("ou", "Both"); noter("code de l'accueil reçu : affiché aussi sur l'accueil"); }
   if (!!pref("editeur") !== editeurVu) { editeurVu = !editeurVu; ouvrirEditeur(); return; }
   if (!actif) return;
   try { toutAfficher(); if (pref("apercu")) apercu(); else fermerApercu(); } catch (e) { noter("réglages : " + e); }
