@@ -34,15 +34,28 @@ function placer() {
   pose.support.setBounds_(pose.cadre);
   pose.support.setCenter_([m.x - t[0] * e[0] - t[2] * e[1], m.y - t[1] * e[0] - t[3] * e[1]]);
 }
+// Sans animation : sinon iOS ferait tourner l'icône sous les yeux
+function orienter(v, m) {
+  const c = v.layer(), T = cls("CATransaction");
+  if (proche(c.sublayerTransform(), m)) return;
+  T.begin(); T.setDisableActions_(true);
+  try { c.setSublayerTransform_(m); } finally { T.commit(); }
+}
+// Une icône vient de changer de place : on la redresse tout de suite, avant qu'elle soit affichée
+function changeDePlace(v) {
+  if (!actif || !pose) return;
+  const p = v.superview(), i = redressees.findIndex(x => x.isEqual_(v));
+  if (p && p.isEqual_(pose.liste)) { orienter(v, REDRESSE); if (i < 0) redressees.push(v); }
+  else if (i >= 0 && p) { orienter(v, DROIT); redressees.splice(i, 1); }
+}
 function redresser() {
-  const voulu = REDRESSE, garde = [];
-  for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) { v.layer().setSublayerTransform_(DROIT); } else garde.push(v); }
+  const garde = [];
+  for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) orienter(v, DROIT); else garde.push(v); }
   redressees = garde;
   const C = cls("SBIconView");
   for (const v of pose.liste.subviews()) {
     if (!v.isKindOfClass_(C)) continue;
-    const c = v.layer();
-    if (!proche(c.sublayerTransform(), voulu)) c.setSublayerTransform_(voulu);
+    orienter(v, REDRESSE);
     if (!redressees.some(x => x.isEqual_(v))) redressees.push(v);
   }
 }
@@ -84,7 +97,7 @@ function poser() {
 function retirer() {
   const p = pose;
   pose = null;
-  for (const v of redressees) try { v.layer().setSublayerTransform_(DROIT); } catch (e) { noter("icône : " + e); }
+  for (const v of redressees) try { orienter(v, DROIT); } catch (e) { noter("icône : " + e); }
   redressees = [];
   if (!p) return;
   const c = p.dock.viewWithTag_(TAG);
@@ -175,6 +188,40 @@ function cercle() {
 }
 const essayerCercle = () => { try { cercle(); } catch (e) { noter("cercle : " + e); } };
 
+// ======== les icônes d'état du haut ========
+// Sur l'accueil, la moitié droite de la barre d'état est masquée : le cercle donne déjà ces informations. Les apps et l'écran verrouillé gardent la leur.
+let masquees = [];
+function surAccueil() {
+  const a = cls("UIApplication").sharedApplication(), q = ["sb_frontmostApplication", "_accessibilityFrontMostApplication"].find(x => connait(a, x));
+  const app = q ? a.call(q) : null, L = cls("SBLockScreenManager"), m = L ? lire(L, "sharedInstanceIfExists") || lire(L, "sharedInstance") : null;
+  return (!app || String(app.bundleIdentifier()) === "com.apple.springboard") && !(m && lire(m, "isUILocked"));
+}
+const AILLEURS = /Application|Scene(View|Host)|Switcher|Deck|CoverSheet|^CS|^CCUI|ControlCenter|Notification/;
+function barresAccueil() {
+  return views("STUIStatusBarForegroundView").filter(f => {
+    const b = f.bounds();
+    if (!f.window() || b[2] < W * 0.9 || b[2] > W + 2) return false;
+    for (let v = f, i = 0; v && i < 14; v = v.superview(), i++) if (AILLEURS.test(genre(v))) return false;
+    noter("barre d'état de l'accueil : " + lignee(f));
+    return true;
+  });
+}
+function rendreBarres() { for (const f of masquees.splice(0)) try { f.layer().setMask_(null); } catch (e) { noter("barre d'état : " + e); } }
+function barres() {
+  if (!pose || !actif || !cercleVoulu() || !pref("icones") || !surAccueil()) { rendreBarres(); return; }
+  if (masquees.length && masquees.every(f => f.window() && f.layer().mask())) return;
+  rendreBarres();
+  for (const f of barresAccueil()) {
+    const b = f.bounds(), m = cls("CALayer").layer();
+    m.setFrame_([0, -60, b[2] / 2, 240]);
+    m.setBackgroundColor_(teinte(0, 1).CGColor());
+    f.layer().setMask_(m);
+    masquees.push(f);
+  }
+  if (!masquees.length) noter("barre d'état de l'accueil introuvable : " + views("STUIStatusBarForegroundView").map(lignee).join(" | "));
+}
+const essayerBarres = () => { try { barres(); } catch (e) { noter("barre d'état : " + e); } };
+
 // ======== la grille de l'accueil ========
 const marges = {};                                         // les marges d'iOS, par configuration
 function grille(vraiment) {
@@ -244,11 +291,14 @@ function demarrer() {
   suivre();
   every(0.5, suivre);
   every(0.15, effacer);
+  every(0.3, essayerBarres);
+  const h = ["didMoveToSuperview", "didMoveToWindow"].map(m => !!hook("SBIconView", m, (v, orig) => { orig(); try { changeDePlace(v); } catch (e) { noter("déplacement : " + e); } }));
+  log("DockDuo : crochets", h.join(" "));
   every(2, () => { if (actif && pose) { grille(true); essayerCercle(); } });
 }
-onPrefs(() => { if (actif && pose) try { placer(); redresser(); grille(true); essayerCercle(); } catch (e) { noter("réglages : " + e); } });
+onPrefs(() => { if (actif && pose) try { placer(); redresser(); grille(true); essayerCercle(); essayerBarres(); } catch (e) { noter("réglages : " + e); } });
 onSwitch(etat => {
   actif = etat; avertis = {};
-  try { if (etat) { suivre(); if (pose) { grille(true); essayerCercle(); } } else { retirer(); grille(false); log("DockDuo : dock d'origine remis"); } } catch (e) { noter("interrupteur : " + e); }
+  try { if (etat) { suivre(); if (pose) { grille(true); essayerCercle(); } } else { retirer(); rendreBarres(); grille(false); log("DockDuo : dock d'origine remis"); } } catch (e) { noter("interrupteur : " + e); }
 });
 after(4, demarrer);                                       // laisse l'injection se terminer

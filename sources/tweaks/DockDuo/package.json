@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.dockduo",
  "name": "DockDuo",
- "version": "0.2",
+ "version": "0.3",
  "author": "YV5B0",
  "section": "Dock",
  "description": "Beta. Puts the Dock on the right or left edge, like on the iPhone Duo, with a status ring above it, and makes room for both on the Home Screen.",
@@ -37,6 +37,12 @@
   {
    "key": "cercle",
    "title": "Status ring (battery, Wi-Fi, 5G)",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "icones",
+   "title": "Hide the top status icons on Home",
    "kind": "switch",
    "default": true
   },
