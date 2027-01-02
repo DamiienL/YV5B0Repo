@@ -279,6 +279,42 @@ function chiffre(vue, n, x, u, couleur, coupe) {
   });
   trait(vue, p, [x, 0, (coupe ? 80 : 60) * u, 90 * u], couleur, (coupe ? 24 : 22) * u);
 }
+// Les chiffres en ballon : les mêmes tracés, empilés du plus large et sombre au plus fin et clair. Chaque couche glisse un peu plus que celle du dessous
+// quand on incline l'iPhone : le relief et les reflets suivent le mouvement
+const PENCHE = [-5, 4, -3, 5], COUCHES = 12;
+const melange = (a, b, t) => [16, 8, 0].reduce((v, i) => v | Math.round(((a >> i) & 255) * (1 - t) + ((b >> i) & 255) * t) << i, 0);
+function glisser(v, x, y) {
+  const axe = (cle, sens, n) => { const e = cls("UIInterpolatingMotionEffect").alloc().initWithKeyPath_type_(cle, sens); e.setMinimumRelativeValue_(-n); e.setMaximumRelativeValue_(n); return e; };
+  const g = cls("UIMotionEffectGroup").alloc().init();
+  g.setMotionEffects_([axe("center.x", 0, x), axe("center.y", 1, y)]);
+  v.addMotionEffect_(g);
+}
+function ballon(bloc, e, texte, largeur) {
+  const u = e.taille / 90, pas = c => c === ":" ? 28 : 54, long = [...texte].reduce((a, c) => a + pas(c), 6), l = long * u, h = e.taille, v = vide(bloc, e, l, h, largeur), p = cls("UIBezierPath").bezierPath();
+  let x = 0;
+  [...texte].forEach((c, i) => {
+    const a = PENCHE[i % 4] * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), bas = i % 2 ? 3 : 0;
+    const pt = (q, j) => [(x + 30 + (q[j] - 30) * co - (q[j + 1] - 45) * si) * u, (bas + 45 + (q[j] - 30) * si + (q[j + 1] - 45) * co) * u];
+    if (c === ":") for (const y of [30, 62]) { p.moveToPoint_([(x + 17) * u, y * u]); p.addLineToPoint_([(x + 17.05) * u, y * u]); }
+    else CHIFFRES[Number(c)].forEach((q, n) => { if (q.length === 6) p.addCurveToPoint_controlPoint1_controlPoint2_(pt(q, 4), pt(q, 0), pt(q, 2)); else if (n) p.addLineToPoint_(pt(q, 0)); else p.moveToPoint_(pt(q, 0)); });
+    x += pas(c);
+  });
+  const fonce = melange(e.c, 0, 0.48), clair = melange(e.c, 0xffffff, 0.55), bouge = !!pref("profondeur"), cadre = [0, 0, l, h];
+  const couche = (dx, dy, couleur, epais, mx, my) => {
+    const w = boite(v, dx * u, dy * u, l, h), c = trait(w, p, cadre, teinte(1, couleur), epais * u);
+    if (bouge) try { glisser(w, mx * u, my * u); } catch (x) { noter("ballon : " + x); }
+    return c;
+  };
+  const o = couche(0, 0, fonce, 23, -2, -2);               // elle porte l'ombre
+  try { o.setShadowColor_(tenir(teinte(1, 0x101820)).CGColor()); o.setShadowOpacity_(0.34); o.setShadowRadius_(5 * u); o.setShadowOffset_([3 * u, 8 * u]); } catch (x) { noter("ombre : " + x); }
+  for (let k = 0; k < COUCHES; k++) {
+    const t = k / (COUCHES - 1), a = Math.sin(t * Math.PI / 2) * 5.2;
+    couche(-0.45 * a, -0.75 * a, t < 0.55 ? melange(fonce, e.c, t / 0.55) : melange(e.c, clair, (t - 0.55) / 0.45), 24 - t * 19, 0.95 * a, 0.8 * a);
+  }
+  const r = couche(-3.3, -5.5, 0xffffff, 3.4, 9, 7);       // les reflets : deux petits traits blancs au début de chaque chiffre
+  try { r.setLineDashPattern_([24, 36, 9, 430].map(x => x * u)); r.setLineDashPhase_(491 * u); } catch (x) { r.setHidden_(true); noter("reflets : " + x); }
+  return v;
+}
 function trait(vue, chemin, cadre, couleur, epais, plein) {
   const c = cls("CAShapeLayer").layer();
   c.setFrame_(cadre); c.setContentsScale_(3); c.setPath_(tenir(chemin).CGPath());
@@ -316,7 +352,7 @@ function policeLibre(f, taille) {
   const F = cls("UIFont");
   if (POLICES[f]) { const p = F.fontWithName_size_(POLICES[f], taille); if (p) return p; noter("police absente : " + POLICES[f]); }
   if (f === "m") return chasse(taille, 0.3);
-  const p = F.call("systemFontOfSize:weight:", taille, f === "l" ? -0.6 : f === "b" ? 0.56 : 0.3), dessin = f === "r" ? "NSCTFontUIFontDesignRounded" : f === "e" ? "NSCTFontUIFontDesignSerif" : null;
+  const p = F.call("systemFontOfSize:weight:", taille, f === "l" ? -0.6 : f === "b" || f === "z" ? 0.56 : 0.3), dessin = f === "r" || f === "z" ? "NSCTFontUIFontDesignRounded" : f === "e" ? "NSCTFontUIFontDesignSerif" : null;
   const d = dessin ? p.fontDescriptor().fontDescriptorWithDesign_(dessin) : null;
   return d ? F.fontWithDescriptor_size_(d, taille) : p;
 }
@@ -475,6 +511,7 @@ function ecrire(bloc, e, texte, f, largeur) {
     }
     return v;
   }
+  if (f === "z" && /^[\d:]+$/.test(texte)) return ballon(bloc, e, texte, largeur);
   const v = cls("UILabel").alloc().init();
   let ecrit = false;
   if (e.esp) try { v.setAttributedText_(cls("NSAttributedString").alloc().call("initWithString:attributes:", texte, { NSKern: e.taille * e.esp / 100 })); ecrit = true; } catch (x) { noter("espacement : " + x); }
@@ -496,7 +533,7 @@ function ecrire(bloc, e, texte, f, largeur) {
 function matinOuSoir(bloc, e, v, mot, largeur) {
   const s = Math.max(9, e.taille * 0.26), l = v.bounds()[2], a = e.rot * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
   const loin = l * (1 - e.cote / 2) + e.taille * 0.05, bas = 0.36 * (e.taille - s), x = e.x / 100 * largeur + loin * c - bas * n, y = e.y / 100 * H + loin * n + bas * c;
-  const w = ecrire(bloc, { ...e, taille: s, x: x / largeur * 100, y: y / H * 100, cote: 0, esp: 0, cadre: "" }, mot, /^[gk]$/.test(e.f) ? "r" : e.f, largeur);
+  const w = ecrire(bloc, { ...e, taille: s, x: x / largeur * 100, y: y / H * 100, cote: 0, esp: 0, cadre: "" }, mot, /^[gkz]$/.test(e.f) ? "r" : e.f, largeur);
   if (e.rot) return;
   const f = v.frame(), q = w.frame(), trop = Math.min(q[0] + q[2] - largeur + 10, f[0] - 6);
   if (trop > 0) for (const [vue, r] of [[v, f], [w, q]]) vue.setFrame_([r[0] - trop, r[1], r[2], r[3]]);
