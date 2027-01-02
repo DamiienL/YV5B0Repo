@@ -94,6 +94,7 @@ function poser() {
   if (!acces) noter("bouton Recherche introuvable, laissé en place");
   pose = { racine, parent, acces, dock, liste, cadre, fond: null, base: null, long: null, support, rang };
   pose.base = pose.fond = fondDe(dock);
+  pose.cadreListe = liste.frame();
   log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", parent.subviews().length, "- icônes", liste.subviews().length, "- contenu :", dock.subviews().map(v => genre(v) + (v.isHidden() ? " caché" : "") + " " + v.alpha().toFixed(2)).join(", "));
   log("DockDuo : vues", lignee(dock), "- voisines :", parent.subviews().map(genre).join(", "), "- accueil :", racine.subviews().map(genre).join(", "));
   placer();
@@ -154,37 +155,34 @@ function capacite(n) {
   }
   return n;
 }
-// Le milieu et l'écart réels des apps du dock, ou null pendant un déplacement
+// Le milieu et l'écart des apps, d'après l'image de chaque icône vue depuis le dock (iOS peut décaler leur liste entière) ; null pendant un déplacement
 function mesurerApps() {
-  const C = cls("SBIconView"), x = pose.liste.subviews().filter(v => v.isKindOfClass_(C)).map(v => v.center()[0]).sort((a, b) => a - b);
-  return x.length < 2 || x.length !== nbApps() ? null : { milieu: (x[0] + x[x.length - 1]) / 2, pas: (x[x.length - 1] - x[0]) / (x.length - 1) };
+  const C = cls("SBIconView"), vues = pose.liste.subviews().filter(v => v.isKindOfClass_(C));
+  if (vues.length < 2 || vues.length !== nbApps()) return null;
+  const x = vues.map(v => { const i = lire(v, "_iconImageView") || v, r = i.convertRect_toView_(i.bounds(), pose.dock); return r[0] + r[2] / 2; }).sort((a, b) => a - b), n = x.length - 1;
+  return { milieu: (x[0] + x[n]) / 2, pas: (x[n] - x[0]) / n };
 }
 function marge(a, b) { const l = pose.liste; l.setAdditionalLayoutInsets_([0, a, 0, b]); l.setIconsNeedLayout(); l.layoutIconsNow(); return mesurerApps(); }
-// Étend les apps sur toute la longueur, puis les recentre d'après leur vraie position : dans le dock, iOS compte la marge ajoutée deux fois (vu sur iPhone 14 Plus)
-let reglage = null;                                         // { cle, a, b, bon }
+// Étend les apps sur toute la longueur. iOS décale alors la liste entière (vu sur iPhone 14 Plus) : on la remet au milieu d'après la position mesurée
+let reglage = null;                                         // { cle, cadre, bon }
+function remettreListe() { if (reglage && reglage.bon && !proche(pose.liste.frame(), reglage.cadre)) pose.liste.setFrame_(reglage.cadre); }
 function etendre(i) {
-  const l = pose.liste, cle = [nbApps(), i, pose.cadre[2]].join(), but = pose.cadre[2] / 2, bien = m => m && Math.abs(m.milieu - but) < 2;
+  const l = pose.liste, cle = [nbApps(), i, pose.cadre[2]].join(), but = pose.cadre[2] / 2, voulu = [0, -i[1], 0, -i[3]];
   if (reglage && reglage.cle === cle) {
     if (!reglage.bon) return false;
-    if (!proche(l.additionalLayoutInsets(), [0, reglage.a, 0, reglage.b])) marge(reglage.a, reglage.b);
+    if (!proche(l.additionalLayoutInsets(), voulu)) marge(voulu[1], voulu[3]);
+    remettreListe();
     return true;
   }
-  const total = -(i[1] + i[3]);
-  let a = -i[1], m = marge(a, total - a);
-  if (!m) { marge(0, 0); return false; }                   // on réessaiera quand l'app sera posée
-  const suite = [[a, m.milieu]];
-  for (let n = 0; n < 4 && !bien(m); n++) {
-    const e = m.milieu - but, p = suite.length > 1 ? suite[suite.length - 2] : null, gain = p && Math.abs(a - p[0]) > 0.1 ? (m.milieu - p[1]) / (a - p[0]) : 2;
-    if (Math.abs(gain) < 0.2) break;
-    a = Math.max(total, Math.min(0, a - e / gain));
-    m = marge(a, total - a);
-    if (!m) break;
-    suite.push([a, m.milieu]);
-  }
-  reglage = { cle, a, b: total - a, bon: !!bien(m) };
-  noter("dock : réglage des apps " + suite.map(x => x.map(y => y.toFixed(1)).join("->")).join(", ") + (reglage.bon ? "" : " - abandon, dock à sa longueur normale"));
-  if (!reglage.bon) { const z = marge(0, 0); noter("dock : sans allongement, milieu " + (z ? z.milieu.toFixed(1) + ", écart " + z.pas.toFixed(1) : "?")); }
-  return reglage.bon;
+  const avant = l.frame(), m = marge(voulu[1], voulu[3]);
+  if (!m) return false;                                     // une app est en l'air : on réessaiera
+  const f = l.frame(), c = [f[0] + but - m.milieu, f[1], f[2], f[3]];
+  l.setFrame_(c);
+  const n = mesurerApps(), bon = !!n && Math.abs(n.milieu - but) < 2;
+  reglage = { cle, cadre: c, bon };
+  noter("dock : liste " + avant.map(Math.round) + " -> " + f.map(Math.round) + " -> " + c.map(Math.round) + ", contenu " + l.bounds().map(Math.round) + ", milieu " + m.milieu.toFixed(1) + " -> " + (n ? n.milieu.toFixed(1) : "?") + ", écart " + m.pas.toFixed(1) + (bon ? "" : " - abandon, dock à sa longueur normale"));
+  if (!bon) { marge(0, 0); l.setFrame_(pose.cadreListe); }
+  return bon;
 }
 // À cinq, les apps occupent toute la longueur du dock, et le fond les suit ; le cercle et la loupe s'écartent d'autant
 function longueur(places) {
@@ -199,7 +197,7 @@ function longueur(places) {
       const w = Math.max((Math.max(4, nbApps()) - 1) * m.pas + icone + 2 * (i[1] - b[0]), b[2] * 0.9);
       fond = [m.milieu - w / 2, b[1], w, b[3]];
     }
-  } else if (peut && !proche(l.additionalLayoutInsets(), [0, 0, 0, 0])) { reglage = null; l.setAdditionalLayoutInsets_([0, 0, 0, 0]); l.layoutIconsNow(); }
+  } else if (peut && !proche(l.additionalLayoutInsets(), [0, 0, 0, 0])) { reglage = null; l.setAdditionalLayoutInsets_([0, 0, 0, 0]); l.setFrame_(pose.cadreListe); l.layoutIconsNow(); }
   if (f && !proche(f.frame(), fond)) f.setFrame_(fond);
   const avant = pose.fond;
   pose.long = fond === b ? null : fond;
@@ -540,7 +538,7 @@ function demarrer() {
   every(0.3, essayerBarres);
   const h = ["didMoveToSuperview", "didMoveToWindow"].map(m => !!hook("SBIconView", m, (v, orig) => { orig(); try { changeDePlace(v); } catch (e) { noter("déplacement : " + e); } }));
   // iOS remet le fond à sa taille quand il redessine le dock, et copie parfois sa liste d'apps avec 4 places
-  h.push(!!hook("SBDockView", "layoutSubviews", (v, orig) => { orig(); if (actif && pose && pose.long && v.isEqual_(pose.dock)) try { const f = pose.dock.backgroundView(); if (!proche(f.frame(), pose.long)) f.setFrame_(pose.long); } catch (e) { noter("fond : " + e); } }));
+  h.push(!!hook("SBDockView", "layoutSubviews", (v, orig) => { orig(); if (actif && pose && pose.long && v.isEqual_(pose.dock)) try { const f = pose.dock.backgroundView(); if (!proche(f.frame(), pose.long)) f.setFrame_(pose.long); remettreListe(); } catch (e) { noter("fond : " + e); } }));
   h.push(!!hook("SBIconListModel", "copyWithZone:", (m, orig) => {
     const c = orig();
     if (actif && modele && c) try { if (m.isEqual_(modele)) { const g = c.gridSize(), i = g[0] === 1 ? 1 : 0; if (g[i] === 4 && g[1 - i] === 1) { const k = g.slice(); k[i] = 5; c.setGridSize_(k); } } } catch (e) { noter("copie : " + e); }
