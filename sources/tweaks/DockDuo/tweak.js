@@ -48,6 +48,7 @@ function orienter(v, droite, modif) {
   const t = vue ? QUART : PLAT, m = droite || vue ? DROIT : REDRESSE;
   // une icône rendue à iOS : on n'enlève que notre quart de tour, pas ses propres effets
   const bouge = droite ? proche(v.transform(), QUART) : !proche(v.transform(), t) && (vue || proche(v.transform(), QUART)), contenu = !proche(c.sublayerTransform(), m);
+  if (!droite && !vue) noter("icône redressée par son contenu : " + b.slice(2).map(Math.round) + " modification " + !!lire(v, "isEditing") + " animations " + (c.animationKeys() || []).join());
   if (!bouge && !contenu) return;
   T.begin(); T.setDisableActions_(true);
   try { if (bouge) v.setTransform_(t); if (contenu) c.setSublayerTransform_(m); } finally { T.commit(); }
@@ -69,6 +70,39 @@ function redresser() {
     orienter(v, false);
     if (!redressees.some(x => x.isEqual_(v))) redressees.push(v);
   }
+}
+// À la fin de la fermeture d'une app, iOS remet sa vue à plat juste avant de la montrer : on la redresse dans le même instant
+function verifier() {
+  for (const v of redressees) { const p = v.superview(); if (p && p.isEqual_(pose.liste) && !proche(v.transform(), QUART) && !enModif(v)) orienter(v, false); }
+}
+// Pour comprendre à distance où iOS fait arriver une app qui se ferme : les mesures des trois premières fermetures
+let etaitApp = false, fermetures = 0;
+const arrondi = a => (a || []).map(x => +Number(x).toFixed(2)).join();
+function mesures(quand) {
+  const ic = pose.liste.subviews().filter(v => v.isKindOfClass_(cls("SBIconView")));
+  const l = ic.map(v => arrondi(v.convertRect_toView_(v.bounds(), null)) + " alpha " + v.alpha() + (v.isHidden() ? " caché" : "")).join(" | "), haut = [];
+  for (let v = pose.support, i = 0; v && i < 12; v = v.superview(), i++) { const t = v.transform(), q = v.layer().sublayerTransform(); if (!proche(t, PLAT) || !proche(q, DROIT)) haut.push(genre(v) + " " + arrondi(t) + (proche(q, DROIT) ? "" : " contenu " + arrondi([q[0], q[5], q[12], q[13]]))); }
+  const autres = views("SBIconView").concat(cls("SBIconImageView") ? views("SBIconImageView") : []).filter(v => { let n = 0; for (let q = v.superview(); q && n < 14; q = q.superview(), n++) if (/IconListView|DockView|Folder/.test(genre(q))) return false; return !!v.window(); });
+  log("DockDuo : fermeture", fermetures, quand, "- dock", l, "- zooms", haut.join(" ; ") || "aucun", "- en vol", autres.slice(0, 4).map(v => lignee(v) + " " + arrondi(v.convertRect_toView_(v.bounds(), null)) + " " + arrondi(v.transform())).join(" | ") || "rien");
+}
+function guetterFermeture() {
+  if (fermetures >= 3) return;
+  const app = !surAccueil();
+  if (etaitApp && !app) {
+    fermetures++;
+    for (const d of [0.01, 0.12, 0.3, 0.6, 1]) after(d, () => { if (actif && pose) try { mesures(d + " s"); } catch (e) { noter("mesures : " + e); } });
+    if (fermetures === 1) after(2, methodes);
+  }
+  etaitApp = app;
+}
+function methodes() {
+  for (const n of ["SBFullScreenToHomeIconZoomSwitcherModifier", "SBFluidSwitcherViewController", "SBHomeScreenViewController", "SBIconController", "SBHomeScreenController", "SBIconView", "SBRootFolderView"]) try {
+    const C = cls(n);
+    if (!C) { log("DockDuo : classe absente", n); continue; }
+    const m = [...new Set((String(C.call("_shortMethodDescription")).match(/[-+] \([^)]*\) ?[^;\n]*/g) || []).map(x => x.replace(/\s+/g, " ")).filter(x => /icon.*(frame|center|scale|zoom|rect|position)|homeScreen.*(scale|frame)|(zoom|scale).*icon|iconImage.*alpha/i.test(x)))];
+    for (let i = 0; i < m.length && i < 60; i += 12) log("DockDuo :", n, m.slice(i, i + 12).join(" ; "));
+    if (!m.length) log("DockDuo :", n, "rien");
+  } catch (e) { log("DockDuo : méthodes de", n, String(e)); }
 }
 function trouver() {
   for (const r of views("SBRootFolderView")) {
@@ -525,7 +559,7 @@ function suivreAccueil() {
 function effacer() {
   if (!actif || !pose) return;
   try {
-    guetterDefilement();
+    guetterDefilement(); verifier(); guetterFermeture();
     const d = Math.abs(pose.dock.frame()[0] - pose.cadre[0]), a = d < 1 ? 1 : Math.max(0, 1 - d / 140);
     if (Math.abs(pose.support.alpha() - a) > 0.02) pose.support.setAlpha_(a);
     if (porte && porte.vue.isHidden() !== a < 0.5) porte.vue.setHidden_(a < 0.5);
@@ -557,6 +591,8 @@ function demarrer() {
   h.push(!!hook("UIControl", "sendAction:to:forEvent:", (c, orig, a, b, e) => { if (porte) try { avantRecherche(c); } catch (x) { noter("recherche : " + x); } return orig(a, b, e); }));
   h.push(!!hook("SBIconListView", "layoutIconsNow", (l, orig) => { orig(); if (actif && pose && l.isEqual_(pose.liste)) try { redresser(); } catch (e) { noter("dock replacé : " + e); } }));
   h.push(!!hook("SBIconView", "setEditing:animated:", (v, orig, oui, anime) => { if (actif && pose && oui) try { const p = v.superview(); if (p && p.isEqual_(pose.liste)) orienter(v, false, true); } catch (e) { noter("modification : " + e); } return orig(oui, anime); }));
+  // les méthodes par lesquelles iOS remontre une icône après un zoom
+  for (const m of ["setIconImageAlpha:", "setIconImageAndAccessoryAlpha:", "setIconAccessoryAlpha:"]) h.push(!!hook("SBIconView", m, (v, orig, a) => { orig(a); if (actif && pose) try { const p = v.superview(); if (p && p.isEqual_(pose.liste)) orienter(v, false); } catch (e) { noter("retour d'une icône : " + e); } }));
   log("DockDuo : crochets", h.join(" "));
   every(2, () => { if (actif && pose) { grille(true); essayerCercle(); essayerLoupe(); } });
 }
