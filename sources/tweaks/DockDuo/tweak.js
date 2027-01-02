@@ -2,6 +2,7 @@
 // Le dock reste celui d'iOS : il est placé dans un support tourné, et chaque icône est redressée.
 // La grille de l'accueil est resserrée avec les réglages prévus par iOS 27 (les mêmes que dans « home_layout » de Cyanide-terminus).
 // Le cercle d'état (batterie, Wi-Fi ou réseau mobile, points de réception) est dessiné ici ; l'idée vient de l'iPhone Duo et de DuoBar (34306), sans reprise de code.
+// La cinquième app : la façon d'agrandir le dock sur iOS 27 a été comprise en lisant Dock5 (34306) et ArcDock (Alaaaya).
 // Par YV5B0. Licence GPLv3.
 const W = Math.min(device.width, device.height), H = Math.max(device.width, device.height), MARGE = 10, BORD = 14;
 let actif = true, avertis = {}, pose = null, echelles = null;
@@ -20,7 +21,9 @@ const tourne = s => [0, s, -s, 0, 0, 0];
 const REDRESSE = [0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 // Le fond du dock dans la vue du dock : c'est lui qu'on aligne
 function fondDe(dock) {
-  const f = lire(dock, "backgroundView"), r = f ? f.frame() : null, b = dock.bounds();
+  const f = lire(dock, "backgroundView"), b = dock.bounds();
+  let r = f ? f.frame() : null;
+  if (r && pose && pose.long && proche(r, pose.long)) return pose.base;      // notre fond allongé : c'est celui d'iOS qu'on veut
   return r && r[2] > 100 && r[3] > 30 && r[2] <= b[2] + 1 ? r : [0, 0, b[2], b[3]];
 }
 function mesurer() {
@@ -88,7 +91,8 @@ function poser() {
   const support = cls("UIView").alloc().init(), rang = parent.subviews().findIndex(v => v.isEqual_(dock));
   const acces = parent.subviews().find(v => /ScrollAccessory/.test(genre(v))) || null;
   if (!acces) noter("bouton Recherche introuvable, laissé en place");
-  pose = { racine, parent, acces, dock, liste, cadre, fond: fondDe(dock), support, rang };
+  pose = { racine, parent, acces, dock, liste, cadre, fond: null, base: null, long: null, support, rang };
+  pose.base = pose.fond = fondDe(dock);
   log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", parent.subviews().length, "- icônes", liste.subviews().length, "- contenu :", dock.subviews().map(v => genre(v) + (v.isHidden() ? " caché" : "") + " " + v.alpha().toFixed(2)).join(", "));
   log("DockDuo : vues", lignee(dock), "- voisines :", parent.subviews().map(genre).join(", "), "- accueil :", racine.subviews().map(genre).join(", "));
   placer();
@@ -98,10 +102,12 @@ function poser() {
   grille(true);
   essayerCercle();
   essayerLoupe();
+  essayerCinq();
 }
 function retirer() {
   const p = pose;
   try { ranger(); } catch (e) { noter("Recherche : " + e); }
+  if (pose) try { capacite(4); longueur(4); } catch (e) { noter("retour à 4 apps : " + e); }
   pose = null;
   for (const v of redressees) try { orienter(v, DROIT); } catch (e) { noter("icône : " + e); }
   redressees = [];
@@ -116,6 +122,60 @@ function retirer() {
   p.support.removeFromSuperview();
   p.racine.setNeedsLayout();
 }
+
+// ======== cinq apps ========
+let modele = null;
+const nbApps = () => { const l = pose.liste, m = lire(l, "model"); return connait(m, "numberOfIcons") ? Number(m.numberOfIcons()) : (lire(l, "icons") || []).length; };
+function reglagesDock() {
+  const l = pose.liste, t = [lire(lire(l, "layout"), "layoutConfiguration")], f = lire(l, "layoutProvider");
+  if (connait(f, "layoutForIconLocation:")) t.push(lire(f.layoutForIconLocation_(l.iconLocation()), "layoutConfiguration"));
+  return t.filter(c => c);
+}
+// La place est limitée à deux endroits : la grille du modèle et le réglage de mise en page
+function capacite(n) {
+  const l = pose.liste, m = lire(l, "model");
+  if (!connait(m, "gridSize") || !connait(m, "setGridSize:")) { noter("dock : la taille ne peut pas être changée sur cette version d'iOS"); return 4; }
+  const g = m.gridSize(), i = g[0] === 1 ? 1 : 0;
+  if (g[1 - i] !== 1 || (g[i] !== 4 && g[i] !== 5)) { noter("dock : grille inattendue " + g); return 4; }
+  if (n < nbApps()) { noter("dock : retirez une app pour revenir à 4"); n = 5; }
+  modele = n === 5 ? m : null;
+  let change = false;
+  for (const c of reglagesDock()) for (const [un, autre] of [["PortraitColumns", "PortraitRows"], ["LandscapeRows", "LandscapeColumns"]]) {
+    const a = "numberOf" + un;
+    if (!connait(c, a) || Number(c.call("numberOf" + autre)) !== 1 || ![4, 5].includes(Number(c.call(a))) || Number(c.call(a)) === n) continue;
+    c.call("setNumberOf" + un + ":", n); change = true;
+  }
+  if (g[i] !== n) { const h = g.slice(); h[i] = n; m.setGridSize_(h); change = true; }
+  if (change) {
+    if (connait(l, "setVisibleColumnRange:visibleRowRange:")) l.setVisibleColumnRange_visibleRowRange_([0, n], [0, 1]);
+    l.setIconsNeedLayout(); l.layoutIconsNow();
+    noter("dock : " + n + " places, grille " + g + " -> " + m.gridSize());
+  }
+  return n;
+}
+// À cinq, les apps occupent toute la longueur du dock, et le fond les suit ; le cercle et la loupe s'écartent d'autant
+function longueur(places) {
+  const l = pose.liste, f = lire(pose.dock, "backgroundView"), b = pose.base, c = reglagesDock()[0], i = c && connait(c, "portraitLayoutInsets") ? c.portraitLayoutInsets() : null;
+  let plus = [0, 0, 0, 0], fond = b;
+  if (places === 5 && f && i && i[1] > 5 && i[1] < 70 && connait(l, "setAdditionalLayoutInsets:")) {
+    const v = l.subviews().find(x => x.isKindOfClass_(cls("SBIconView"))), large = v ? v.bounds()[2] : 0, icone = large > 48 && large < 84 ? large : 64;
+    const pas = (pose.cadre[2] - icone) / 4, w = (Math.max(4, nbApps()) - 1) * pas + icone + 2 * (i[1] - b[0]);
+    plus = [0, -i[1], 0, -i[3]];
+    fond = [b[0] + (b[2] - w) / 2, b[1], w, b[3]];
+  }
+  if (connait(l, "setAdditionalLayoutInsets:") && !proche(l.additionalLayoutInsets(), plus)) { l.setAdditionalLayoutInsets_(plus); l.layoutIconsNow(); }
+  if (f && !proche(f.frame(), fond)) f.setFrame_(fond);
+  const avant = pose.fond;
+  pose.long = fond === b ? null : fond;
+  pose.fond = fond;
+  return !proche(avant, fond);
+}
+function cinqApps() {
+  if (!longueur(capacite(pref("cinq") ? 5 : 4))) return;
+  noter("dock : " + nbApps() + " apps, fond " + pose.fond.map(Math.round));
+  placer(); essayerCercle(); essayerLoupe(); grille(true);
+}
+const essayerCinq = () => { if (actif && pose) try { cinqApps(); } catch (e) { noter("cinq apps : " + e); } };
 
 // ======== le cercle d'état ========
 const CERCLE = 50, ECART = 14, TAG = 731500;
@@ -218,6 +278,29 @@ function invisible(v, oui) {
   m.setFrame_([0, 0, 0, 0]);
   c.setMask_(m);
 }
+// Le verre d'iOS ignore la transparence et les masques : il faut l'éteindre lui-même, et empêcher iOS de le rallumer
+let verreBloque = null;
+const avecVerre = a => { const l = [a]; for (const v of a.subviews()) l.push(v, ...v.subviews()); return l.slice(0, 24); };
+function eteindreVerre(a) {
+  const C = "SBFolderScrollAccessoryView", S = "setShowsGlassBackground:";
+  if (!verreBloque && connait(a, S)) { a.setShowsGlassBackground_(false); verreBloque = always(C, S, 0); noter("verre de Recherche éteint"); }
+  const E = cls("UIVisualEffectView");
+  for (const v of avecVerre(a)) {
+    if (lire(v, "sbh_hasGlass") && connait(v, "sbh_removeGlass")) { v.sbh_removeGlass(); noter("verre retiré de " + genre(v)); }
+    if (E && v.isKindOfClass_(E) && v.effect()) { v.setEffect_(null); noter("effet retiré de " + genre(v)); }
+  }
+}
+function rallumerVerre(a) {
+  if (typeof verreBloque === "function") { verreBloque(false); a.setShowsGlassBackground_(true); }
+  verreBloque = null;
+  const r = pose ? pose.racine : null;
+  if (connait(r, "updatePageControlConfiguration")) r.updatePageControlConfiguration();
+}
+// Pour comprendre à distance comment iOS reçoit le toucher
+function decrire(a) {
+  const U = cls("UIControl");
+  return avecVerre(a).map(v => genre(v) + (U && v.isKindOfClass_(U) ? " [bouton]" : "") + ((v.gestureRecognizers() || []).length ? " [" + v.gestureRecognizers().map(genre).join("+") + "]" : "")).join(", ");
+}
 function dessinerLoupe() {
   const ancien = pose.dock.viewWithTag_(TAGL);
   if (!loupeVoulue()) { if (ancien) ancien.removeFromSuperview(); loupeFaite = ""; return; }
@@ -245,6 +328,7 @@ function ranger() {
   const p = porte;
   porte = null;
   invisible(p.acces, false);
+  rallumerVerre(p.acces);
   const v = vuePastille(p.acces);
   if (v) invisible(v, false);
   p.parent.insertSubview_atIndex_(p.acces, Math.max(0, p.rang));
@@ -258,7 +342,7 @@ function loupe() {
     const vue = cls("UIView").alloc().init(), rang = pose.parent.subviews().findIndex(v => v.isEqual_(pose.acces));
     if (rang < 0) { noter("bouton Recherche rangé ailleurs, laissé en place"); pose.acces = null; dessinerLoupe(); placer(); return; }
     porte = { vue, rang, acces: pose.acces, parent: pose.parent, cle: "" };
-    log("DockDuo : bouton Recherche", pose.acces.frame().map(Math.round).join(), "- pastille", pastille().map(Math.round).join(), "- contenu :", pose.acces.subviews().map(genre).join(", "));
+    log("DockDuo : bouton Recherche", pose.acces.frame().map(Math.round).join(), "- pastille", pastille().map(Math.round).join(), "- contenu :", decrire(pose.acces));
     pose.parent.addSubview_(vue);
     vue.addSubview_(pose.acces);
   }
@@ -270,12 +354,15 @@ function loupe() {
   const mot = vuePastille(porte.acces);
   if (mot) invisible(mot, true);                            // le mot « Recherche » ne doit pas revenir avec les points
   invisible(porte.acces, !points);
+  eteindreVerre(porte.acces);
   const m = mesurer(), cle = [points, r.map(x => x.toFixed(1)), m.x, m.y, m.haut].join();
   if (cle === porte.cle) return;
   porte.cle = cle;
   porte.vue.setTransform_(points ? [1, 0, 0, 1, 0, 0] : [CERCLE / r[2], 0, 0, CERCLE / r[3], 0, 0]);
   porte.vue.setBounds_(r);
-  porte.vue.setCenter_(points ? [r[0] + r[2] / 2, r[1] + r[3] / 2] : [m.x, m.y + m.haut / 2 + ECART + CERCLE / 2]);
+  // comme sur l'iPhone Duo : les points tout en bas, centrés sous les icônes et non sur l'écran
+  const cote = MARGE + m.large + BORD;
+  porte.vue.setCenter_(points ? [(agauche() ? W - BORD + cote : W - cote + BORD) / 2, H - 40] : [m.x, m.y + m.haut / 2 + ECART + CERCLE / 2]);
   porte.vue.setAlpha_(points ? 1 : PRESQUE);
 }
 const essayerLoupe = () => { try { loupe(); } catch (e) { noter("loupe : " + e); } };
@@ -324,6 +411,11 @@ const essayerBarres = () => { try { barres(); } catch (e) { noter("barre d'état
 
 // ======== la grille de l'accueil ========
 const marges = {};                                         // les marges d'iOS, par configuration
+// Un grand widget prend toute la largeur : sa page doit être réduite pour laisser la place au dock. Les autres gardent de grandes icônes
+function aDesWidgets(l) {
+  const C = cls("SBWidgetIcon"), i = lire(l, "icons") || lire(lire(l, "model"), "icons") || l.subviews().map(v => lire(v, "icon")).filter(x => x);
+  return !!C && i.some(x => x.isKindOfClass_(C));
+}
 function grille(vraiment) {
   const m = vraiment ? mesurer() : null;
   let faites = 0, vues = 0;
@@ -337,6 +429,8 @@ function grille(vraiment) {
       if (!i) { noter("marges de la grille introuvables"); return; }
       const g = i[1], d = i[3], place = MARGE + m.large + BORD;                                  // la place du dock
       taille = Math.max(0.6, Math.min(1, (W - place - BORD) / (W - g - d)));
+      const choisie = nombre("icone", 75, 100, 100) / 100;
+      taille = aDesWidgets(l) ? Math.min(taille, choisie) : choisie;
       // « Center » : au milieu de l'ensemble cercle, dock et loupe ; 14 points de plus en bas pour le nom des apps
       // l'ancien dock, et Recherche si elle est sous le dock, laissent de la place en bas : les icônes peuvent y descendre
       const jeu = Math.max(0, loupeVoulue() ? i[2] - 70 : Math.min(50, i[2] - 70)), ou = String(pref("grille"));
@@ -369,7 +463,7 @@ function suivreAccueil() {
   const f = pose.dock.frame();
   if (f.every((x, i) => Math.abs(x - pose.cadre[i]) < 1) || f[1] + f[3] > H + 2 || !accueilEnFace()) return;
   log("DockDuo : place du dock", pose.cadre.map(Math.round).join(), "->", f.map(Math.round).join());
-  pose.cadre = f; pose.fond = fondDe(pose.dock);
+  pose.cadre = f; pose.base = fondDe(pose.dock); if (!pose.long) pose.fond = pose.base;
   placer(); essayerCercle(); essayerLoupe();
 }
 function effacer() {
@@ -390,8 +484,10 @@ function suivre() {
     const s = pose.dock.superview();
     if (!s || !s.isEqual_(pose.support)) { noter("iOS a repris le dock"); pose.support.addSubview_(pose.dock); }
     suivreAccueil();
+    if (porte) eteindreVerre(porte.acces);
     if (porte) { const q = porte.acces.superview(); if (!q || !q.isEqual_(porte.vue)) essayerLoupe(); }
     redresser();
+    essayerCinq();
   } catch (e) { noter("suivi : " + e); }
 }
 function demarrer() {
@@ -402,10 +498,17 @@ function demarrer() {
   every(0.15, effacer);
   every(0.3, essayerBarres);
   const h = ["didMoveToSuperview", "didMoveToWindow"].map(m => !!hook("SBIconView", m, (v, orig) => { orig(); try { changeDePlace(v); } catch (e) { noter("déplacement : " + e); } }));
+  // iOS remet le fond à sa taille quand il redessine le dock, et copie parfois sa liste d'apps avec 4 places
+  h.push(!!hook("SBDockView", "layoutSubviews", (v, orig) => { orig(); if (actif && pose && pose.long && v.isEqual_(pose.dock)) try { const f = pose.dock.backgroundView(); if (!proche(f.frame(), pose.long)) f.setFrame_(pose.long); } catch (e) { noter("fond : " + e); } }));
+  h.push(!!hook("SBIconListModel", "copyWithZone:", (m, orig) => {
+    const c = orig();
+    if (actif && modele && c) try { if (m.isEqual_(modele)) { const g = c.gridSize(), i = g[0] === 1 ? 1 : 0; if (g[i] === 4 && g[1 - i] === 1) { const k = g.slice(); k[i] = 5; c.setGridSize_(k); } } } catch (e) { noter("copie : " + e); }
+    return c;
+  }));
   log("DockDuo : crochets", h.join(" "));
   every(2, () => { if (actif && pose) { grille(true); essayerCercle(); essayerLoupe(); } });
 }
-onPrefs(() => { if (actif && pose) try { placer(); redresser(); grille(true); essayerCercle(); essayerLoupe(); essayerBarres(); } catch (e) { noter("réglages : " + e); } });
+onPrefs(() => { if (actif && pose) try { placer(); redresser(); essayerCinq(); grille(true); essayerCercle(); essayerLoupe(); essayerBarres(); } catch (e) { noter("réglages : " + e); } });
 onSwitch(etat => {
   actif = etat; avertis = {};
   try { if (etat) { suivre(); if (pose) { grille(true); essayerCercle(); } } else { retirer(); rendreBarres(); grille(false); log("DockDuo : dock d'origine remis"); } } catch (e) { noter("interrupteur : " + e); }
