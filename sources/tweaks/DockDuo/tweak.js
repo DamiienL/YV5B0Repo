@@ -55,19 +55,24 @@ function trouver() {
   }
   return null;
 }
+const genre = v => (String(v).match(/^<([^:;> ]+)/) || [])[1] || "?";
+function lignee(v) { const n = []; for (let i = 0; v && i < 8; v = v.superview(), i++) n.push(genre(v)); return n.join(" < "); }
 function poser() {
   const t = trouver();
   if (!t) { noter("dock introuvable, nouvel essai dans une seconde"); return; }
   const { racine, dock, liste } = t, cadre = dock.frame(), b = racine.bounds(), parent = dock.superview();
   if (dock.isHidden()) { noter("le dock d'origine est caché : désactivez iPad Dock, puis faites un respring"); return; }
-  if (!parent || !parent.isEqual_(racine)) { noter("le dock est rangé ailleurs (" + String(parent).slice(0, 60) + "), rien n'a été changé"); return; }
+  // le dock est dans la vue de l'accueil, ou dans une vue plein écran posée dedans (iPhone 14 Plus, iOS 27.0)
+  const pb = parent ? parent.bounds() : null;
+  if (!pb || Math.abs(pb[2] - b[2]) > 2 || Math.abs(pb[3] - b[3]) > 2 || Math.abs(pb[0]) > 2 || Math.abs(pb[1]) > 2) { noter("le dock est rangé ailleurs (" + String(parent).slice(0, 60) + "), rien n'a été changé"); return; }
   if (!dock.translatesAutoresizingMaskIntoConstraints()) { noter("le dock est attaché par des contraintes, rien n'a été changé"); return; }
   if (b[2] > b[3] || cadre[2] < W * 0.8 || cadre[1] + cadre[3] > H + 2) { noter("dock pas encore en place : " + cadre.map(Math.round)); return; }
-  const support = cls("UIView").alloc().init(), rang = racine.subviews().findIndex(v => v.isEqual_(dock));
-  pose = { racine, dock, liste, cadre, fond: fondDe(dock), support, rang };
-  log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", racine.subviews().length, "- icônes", liste.subviews().length, "- bord d'iOS", connait(racine, "dockEdge") ? String(racine.dockEdge()) : "absent");
+  const support = cls("UIView").alloc().init(), rang = parent.subviews().findIndex(v => v.isEqual_(dock));
+  pose = { racine, parent, dock, liste, cadre, fond: fondDe(dock), support, rang };
+  log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", parent.subviews().length, "- icônes", liste.subviews().length, "- bord d'iOS", connait(racine, "dockEdge") ? String(racine.dockEdge()) : "absent");
+  log("DockDuo : vues", lignee(dock), "- voisines :", parent.subviews().map(genre).join(", "), "- accueil :", racine.subviews().map(genre).join(", "));
   placer();
-  racine.addSubview_(support);                             // au-dessus des pages, pour recevoir les touches
+  parent.addSubview_(support);                             // au-dessus des pages, pour recevoir les touches
   support.addSubview_(dock);
   redresser();
 }
@@ -80,7 +85,7 @@ function retirer() {
   const c = p.dock.viewWithTag_(TAG);
   if (c) c.removeFromSuperview();
   cercleFait = "";
-  p.racine.insertSubview_atIndex_(p.dock, Math.max(0, p.rang));
+  p.parent.insertSubview_atIndex_(p.dock, Math.max(0, p.rang));
   p.dock.setFrame_(p.cadre);
   p.support.removeFromSuperview();
   p.racine.setNeedsLayout();
