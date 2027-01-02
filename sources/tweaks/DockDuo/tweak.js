@@ -12,6 +12,8 @@ const lire = (o, s) => connait(o, s) ? o.call(s) : null;
 const nombre = (cle, bas, haut, defaut) => { const n = Number(pref(cle)); return Math.min(haut, Math.max(bas, Number.isFinite(n) ? n : defaut)); };
 const agauche = () => /^Left/.test(pref("cote"));
 const proche = (a, b) => !!a && a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 0.01);
+const exact = (a, b) => a.every((x, i) => Math.abs(x - b[i]) < 0.002);
+const agrandi = (m, k) => [m[0] * k, m[1] * k, 0, 0, m[4] * k, m[5] * k, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 const DROIT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 // ======== le dock ========
@@ -49,20 +51,44 @@ let rangSur = true;                                        // faux si l'essai du
 const memePoint = (a, b) => Math.abs(a[0] - b[0]) < 0.3 && Math.abs(a[1] - b[1]) < 0.3;
 const icones = () => { const C = cls("SBIconView"); return pose.liste.subviews().filter(v => v.isKindOfClass_(C)); };
 function calme(fn) { const T = cls("CATransaction"); T.begin(); T.setDisableActions_(true); try { fn(); } finally { T.commit(); } }
+// Mesuré sur un iPhone 14 Plus : une app arrivait à côté de son icône, de la distance au centre de l'écran fois (1 - taille du dock). iOS ne connaît pas un dock rétréci.
+// Le contenu de la liste annule donc aussi la taille du dock, et la taille est donnée à iOS par son propre réglage, iconContentScale.
+const regleTaille = v => connait(v, "setIconContentScale:") && connait(v, "iconContentScale");
+function donnerTaille(v, k) { if (regleTaille(v) && Math.abs(v.iconContentScale() - k) > 0.001) v.setIconContentScale_(k); }
+// Ce que le contenu d'une icône doit valoir : iOS la rétrécit peut-être déjà par un autre moyen, on le voit à la taille de son image
+function contenuVoulu() {
+  const k = pose.taille || 1;
+  if (k > 0.985) return DROIT;
+  for (const v of icones()) {
+    const i = lire(v, "_iconImageView") || lire(v, "iconImageView"), p = i && i.superview(), l = i ? i.bounds()[2] : 0;
+    if (!p || l < 10 || !i.isDescendantOfView_(v)) continue;
+    if (i.isHidden() || v.isHidden()) continue;
+    const c = v.layer(), q = c.sublayerTransform(), vu = Math.hypot(q[0], q[1]), t = i.convertRect_toView_(i.bounds(), v)[2] / l;
+    const seul = Math.abs(t / vu - k) < 0.02, change = seul !== pose.seul;
+    pose.seul = seul;
+    if (change) log("DockDuo : taille des icônes", k.toFixed(2), "réglage d'iOS", regleTaille(v), lire(v, "effectiveIconContentScale"), "contenu", vu.toFixed(3), "image", t.toFixed(3));
+    break;
+  }
+  return pose.seul ? DROIT : agrandi(DROIT, k);
+}
 function mettreEnRang(oui) {
-  const l = pose.liste, c = l.layer(), m = oui ? REDRESSE : DROIT, b = l.bounds(), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2;
+  const l = pose.liste, c = l.layer(), b = l.bounds(), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2, k = oui ? mesurer().s : 1, m = oui ? agrandi(REDRESSE, 1 / k) : DROIT;
   if (!oui && !pose.rangee) return;
   const garde = [];
   calme(() => {
     for (const v of icones()) {
-      const k = v.center(), p = (pose.places || []).find(x => x.v.isEqual_(v)), ios = p && memePoint(k, p.nous) ? p.ios : k;
-      const nous = [mx - (ios[1] - my), my + (ios[0] - mx)], but = oui ? nous : ios;
-      if (!memePoint(k, but)) v.setCenter_(but);
+      const la = v.center(), p = (pose.places || []).find(x => x.v.isEqual_(v)), ios = p && memePoint(la, p.nous) ? p.ios : la;
+      const nous = [mx - k * (ios[1] - my), my + k * (ios[0] - mx)], but = oui ? nous : ios;
+      if (!memePoint(la, but)) v.setCenter_(but);
+      if (!oui && pose.contenu && exact(v.layer().sublayerTransform(), pose.contenu)) v.layer().setSublayerTransform_(DROIT);
+      donnerTaille(v, k);
       if (oui) garde.push({ v, ios, nous });
     }
-    if (!proche(c.sublayerTransform(), m)) c.setSublayerTransform_(m);
+    if (!exact(c.sublayerTransform(), m)) c.setSublayerTransform_(m);
   });
-  pose.places = garde; pose.rangee = oui;
+  pose.places = garde; pose.rangee = oui; pose.taille = k;
+  pose.contenu = oui ? contenuVoulu() : null;
+  if (oui) calme(() => { for (const v of icones()) { const q = v.layer(); if (!exact(q.sublayerTransform(), pose.contenu)) q.setSublayerTransform_(pose.contenu); } });
 }
 // Une seule fois : les icônes sont-elles droites, au même endroit, et toujours sensibles au doigt ?
 function essayerRang() {
@@ -84,7 +110,11 @@ function essayerRang() {
 }
 // Sans animation : sinon iOS ferait tourner l'icône sous les yeux
 function orienter(v, droite, modif, force) {
-  if (!droite && !modif && pose && pose.rangee) droite = true;
+  if (!droite && !modif && pose && pose.rangee) {
+    if (proche(v.transform(), QUART)) calme(() => v.setTransform_(PLAT));
+    if (pose.contenu && !exact(v.layer().sublayerTransform(), pose.contenu)) calme(() => v.layer().setSublayerTransform_(pose.contenu));
+    return;
+  }
   if (!droite && !modif && !force && !enModif(v) && enVol(v)) return;
   const c = v.layer(), b = v.bounds(), vue = !droite && !modif && !enModif(v) && Math.abs(b[2] - b[3]) < 1, T = cls("CATransaction");
   const t = vue ? QUART : PLAT, m = droite || vue ? DROIT : REDRESSE;
@@ -95,16 +125,23 @@ function orienter(v, droite, modif, force) {
   T.begin(); T.setDisableActions_(true);
   try { if (bouge) v.setTransform_(t); if (contenu) c.setSublayerTransform_(m); } finally { T.commit(); }
 }
+// Une icône qui quitte le dock reprend la taille de la page où elle arrive
+function quitter(v) {
+  const p = v.superview(), t = connait(p, "iconContentScale") ? p.iconContentScale() : 1;
+  if (pose && pose.taille && regleTaille(v) && Math.abs(v.iconContentScale() - pose.taille) < 0.001) donnerTaille(v, t);
+  const c = v.layer().sublayerTransform(), avant = pose && pose.contenu;
+  if (proche(c, REDRESSE) || avant && exact(c, avant) && !exact(c, agrandi(DROIT, t))) orienter(v, true); else if (proche(v.transform(), QUART)) calme(() => v.setTransform_(PLAT));
+}
 // Une icône vient de changer de place : on la redresse tout de suite, avant qu'elle soit affichée
 function changeDePlace(v) {
   if (!actif || !pose) return;
   const p = v.superview(), i = redressees.findIndex(x => x.isEqual_(v));
   if (p && p.isEqual_(pose.liste)) { vols = vols.filter(x => !x.v.isEqual_(v)); orienter(v, false, false, true); if (i < 0) redressees.push(v); }
-  else if (i >= 0 && p) { orienter(v, true); redressees.splice(i, 1); }
+  else if (i >= 0 && p) { quitter(v); redressees.splice(i, 1); }
 }
 function redresser() {
   const garde = [];
-  for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) orienter(v, true); else garde.push(v); }
+  for (const v of redressees) { const p = v.superview(); if (!p) orienter(v, true); else if (!p.isEqual_(pose.liste)) quitter(v); else garde.push(v); }
   redressees = garde;
   const modif = icones().some(enModif);
   if (rangSur && !modif && !pose.essaye) try { essayerRang(); } catch (e) { rangSur = false; log("DockDuo : rangée impossible :", String(e)); mettreEnRang(false); }
@@ -583,7 +620,10 @@ function grille(vraiment) {
       // l'ancien dock, et Recherche si elle est sous le dock, laissent de la place en bas : les icônes peuvent y descendre
       const jeu = Math.max(0, loupeVoulue() ? i[2] - 70 : Math.min(50, i[2] - 70)), ou = String(pref("grille"));
       const bas = Math.round(/^Bottom/.test(ou) ? jeu : /^Center/.test(ou) ? Math.max(0, Math.min(jeu, m.milieu - (i[0] + H - i[2] + 14) / 2)) : 0);
-      plus = agauche() ? [bas, place - g, -bas, BORD - d] : [bas, BORD - g, -bas, place - d];
+      // Étirer : à 100, la grille prend toute la hauteur, de l'encoche (ou de l'île) au bas de l'écran ; iOS écarte lui-même les lignes
+      const marge = l.window() && connait(l.window(), "safeAreaInsets") ? Number(l.window().safeAreaInsets()[0]) || 0 : 0;
+      const e = nombre("etirer", 0, 100, 0) / 100, dessus = Math.round(bas + (Math.min(0, Math.max(marge, 47) + 9 - i[0]) - bas) * e), dessous = Math.round(-bas + (bas - jeu) * e);
+      plus = agauche() ? [dessus, place - g, dessous, BORD - d] : [dessus, BORD - g, dessous, place - d];
       noter("grille : marges d'iOS " + i.map(x => x.toFixed(1)) + " - ajout " + plus.map(x => x.toFixed(1)) + " - taille " + taille.toFixed(3));
     }
     if (proche(l.additionalLayoutInsets(), plus) && Math.abs(l.iconContentScale() - taille) < 0.001) continue;
