@@ -191,6 +191,18 @@ function creerBloc() {
   bloc.setUserInteractionEnabled_(false);
   return bloc;
 }
+// L'effet de profondeur d'iOS : le bloc glisse un peu quand on incline l'iPhone. Sans effet si « Réduire les animations » est activé
+function profondeur(bloc) {
+  try {
+    const poses = bloc.motionEffects() || [], voulu = !!pref("profondeur");
+    if (voulu === poses.length > 0) return;
+    if (!voulu) { for (const e of poses) bloc.removeMotionEffect_(e); return; }
+    const axe = (cle, sens, n) => { const e = cls("UIInterpolatingMotionEffect").alloc().initWithKeyPath_type_(cle, sens); e.setMinimumRelativeValue_(-n); e.setMaximumRelativeValue_(n); return e; };
+    const g = cls("UIMotionEffectGroup").alloc().init();
+    g.setMotionEffects_([axe("center.x", 0, 14), axe("center.y", 1, 14)]);
+    bloc.addMotionEffect_(g);
+  } catch (e) { noter("profondeur : " + e); }
+}
 const vider = bloc => { for (const v of bloc.subviews()) v.removeFromSuperview(); };
 function teinte(alpha, v) {
   return cls("UIColor").call("colorWithRed:green:blue:alpha:", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, alpha);
@@ -243,14 +255,15 @@ const CHIFFRES = [
   [[30, 15], [40, 15, 44, 21, 44, 28], [44, 36, 38, 42, 30, 43], [20, 44, 13, 50, 13, 59], [13, 69, 20, 75, 30, 75], [40, 75, 47, 69, 47, 59], [47, 50, 40, 44, 30, 43], [22, 42, 16, 36, 16, 28], [16, 21, 20, 15, 30, 15]],
   [[20, 75], [38, 72, 47, 54, 47, 35], [47, 22, 40, 15, 30, 15], [19, 15, 13, 22, 13, 32], [13, 42, 20, 48, 29, 48], [37, 48, 44, 43, 46, 36]]
 ];
-function chiffre(vue, n, x, u, couleur) {
+// coupe : la version plus large et plus épaisse, dont le bas est tranché
+function chiffre(vue, n, x, u, couleur, coupe) {
   const p = cls("UIBezierPath").bezierPath();
   CHIFFRES[n].forEach((q, i) => {
-    const z = q.map((v, j) => v * u);
+    const z = q.map((v, j) => (coupe ? (j % 2 ? v - 3 : v * 1.3) : v) * u);
     if (q.length === 6) p.addCurveToPoint_controlPoint1_controlPoint2_([z[4], z[5]], [z[0], z[1]], [z[2], z[3]]);
     else if (i) p.addLineToPoint_(z); else p.moveToPoint_(z);
   });
-  trait(vue, p, [x, 0, 60 * u, 90 * u], couleur, 22 * u);
+  trait(vue, p, [x, 0, (coupe ? 80 : 60) * u, 90 * u], couleur, (coupe ? 24 : 22) * u);
 }
 function trait(vue, chemin, cadre, couleur, epais, plein) {
   const c = cls("CAShapeLayer").layer();
@@ -289,7 +302,7 @@ function policeLibre(f, taille) {
   return d ? F.fontWithDescriptor_size_(d, taille) : p;
 }
 const EMOJIS = ["☀️", "🌙", "⛅️", "☁️", "🌫️", "🌧️", "❄️", "⛈️"];
-const SIGNES = { ha: "heart", st: "star", sp: "sparkles", fl: "flame", dr: "drop", um: "umbrella", lo: "location", ca: "calendar", cl: "clock", be: "bell", mu: "music.note", le: "leaf" };
+const SIGNES = { ec: "bolt", ha: "heart", st: "star", sp: "sparkles", fl: "flame", dr: "drop", um: "umbrella", lo: "location", ca: "calendar", cl: "clock", be: "bell", mu: "music.note", le: "leaf" };
 const LUNES = ["new.moon", "waxing.crescent", "first.quarter", "waxing.gibbous", "full.moon", "waning.gibbous", "last.quarter", "waning.crescent"];
 // la phase de la lune, comptée depuis la nouvelle lune du 6 janvier 2000
 const age = () => (Date.now() - 947182440000) / 2551442877 % 1;
@@ -386,9 +399,21 @@ function horloge(vue, e, d) {
   a.setTimeOffset_(d.getMilliseconds() / 1000);
   pas.addAnimation_forKey_(a, "trotteuse");
 }
-// t trait, f flèche, r rond plein, a rond vide ; la taille est leur longueur
+// t trait, f flèche, r rond plein, a rond vide, p capsule pleine, o capsule vide, d capsule dégradée ; la taille est leur longueur
 function forme(bloc, e, largeur) {
   const l = e.taille, c = teinte(1, e.c);
+  if (/^[pod]$/.test(e.f)) {
+    const h = l * 0.3, v = vide(bloc, e, l, h, largeur), q = v.layer();
+    q.setCornerRadius_(h / 2);
+    if (e.f === "o") { q.setBorderWidth_(Math.max(1.5, l * 0.009)); q.setBorderColor_(c.CGColor()); return; }
+    v.setBackgroundColor_(c); v.setClipsToBounds_(true);
+    if (e.f === "d") try {
+      const g = cls("SBHGradientView").alloc().init(), k = [16, 8, 0].reduce((a, i) => a | Math.round(((e.c >> i) & 255) * 0.8) << i, 0);
+      g.setFrame_([0, 0, l, h]); g.setStartPoint_([0, 0.5]); g.setEndPoint_([1, 0.5]); g.setColors_([teinte(1, k), c]);
+      v.addSubview_(g);
+    } catch (x) { noter("dégradé : " + x); }
+    return;
+  }
   if (e.f === "r" || e.f === "a") {
     const v = vide(bloc, e, l, l, largeur), q = v.layer();
     q.setCornerRadius_(l / 2);
@@ -410,6 +435,16 @@ function symbole(vue, nom, x, y, cote, couleur, multi) {
   vue.addSubview_(v);
 }
 function ecrire(bloc, e, texte, f, largeur) {
+  if (f === "k" && /^[\d:]+$/.test(texte)) {
+    const u = e.taille / 90, pas = c => (c === ":" ? 36 : 80) * u, v = vide(bloc, e, [...texte].reduce((a, c) => a + pas(c), 0), 73 * u, largeur), c = teinte(1, e.c);
+    v.setClipsToBounds_(true);
+    let x = 0;
+    for (const n of texte) {
+      if (n === ":") for (const y of [0.3, 0.74]) boite(v, x + 3.5 * u, (90 * y - 17.5) * u, 29 * u, 29 * u, c, 14.5 * u); else chiffre(v, Number(n), x, u, c, true);
+      x += pas(n);
+    }
+    return;
+  }
   // la police Gonflée n'a que des chiffres
   if (f === "g" && /^[\d:]+$/.test(texte)) {
     const u = e.taille / 90, pas = c => (c === ":" ? 30 : 60) * u, v = vide(bloc, e, [...texte].reduce((a, c) => a + pas(c), 0), e.taille, largeur), c = teinte(1, e.c);
@@ -439,6 +474,7 @@ function ecrire(bloc, e, texte, f, largeur) {
 }
 function remplir(bloc, t, largeur) {
   vider(bloc);
+  profondeur(bloc);
   const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":"), [auj, eau, bat, charge] = mots();
   const textes = { H: t[4], h, m, D: t[5], S: t[6], J: jour, N: date, M: mois, E: auj, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14], j: DATES[langue()][1].split("|")[d.getDay()], n: dateEcrite(d, true),
     W: t[1] ? t[2] + ", " + t[1] + (t[13] ? "\n" + eau + " " + t[13] : "") : "", Y: t[9] >= 0 ? bat + " " + t[3].replace(/^\S*⚡\S*\s*/, "") + (t[7] >= 0 ? "\n" + charge : "") : "" };
