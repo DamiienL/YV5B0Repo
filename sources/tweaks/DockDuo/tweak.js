@@ -28,10 +28,11 @@ function fondDe(dock) {
 }
 function mesurer() {
   const s = nombre("taille", 70, 100, 85) / 100, f = pose.fond, d = pose.cadre, haut = f[2] * s, large = f[3] * s;
-  const avant = cercleVoulu() ? CERCLE + ECART : 0, apres = loupeVoulue() ? CERCLE + ECART : 0, libre = [62 + avant + haut / 2, H - 44 - haut / 2];
-  // la loupe ne déplace pas le dock, sauf si elle sortait de l'écran
-  const voulu = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2, y = Math.min(voulu, H - 44 - apres - haut / 2);
-  return { s, large, haut, milieu: y + (apres - avant) / 2, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
+  // à 50, l'ensemble cercle, dock et loupe est au milieu exact de l'écran ; 0 le colle sous l'heure, 100 en bas
+  const avant = cercleVoulu() ? CERCLE + ECART : 0, apres = loupeVoulue() ? CERCLE + ECART : 0, tout = avant + haut + apres;
+  const mini = 62 + tout / 2, maxi = H - 44 - tout / 2, centre = maxi > mini ? Math.min(maxi, Math.max(mini, H / 2)) : H / 2, h = nombre("hauteur", 0, 100, 50) / 50;
+  const milieu = maxi <= mini ? centre : h < 1 ? mini + (centre - mini) * h : centre + (maxi - centre) * (h - 1), y = milieu + (avant - apres) / 2;
+  return { s, large, haut, milieu, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
 }
 function placer() {
   const m = mesurer(), t = tourne(m.s), e = m.ecart;
@@ -153,17 +154,52 @@ function capacite(n) {
   }
   return n;
 }
+// Le milieu et l'écart réels des apps du dock, ou null pendant un déplacement
+function mesurerApps() {
+  const C = cls("SBIconView"), x = pose.liste.subviews().filter(v => v.isKindOfClass_(C)).map(v => v.center()[0]).sort((a, b) => a - b);
+  return x.length < 2 || x.length !== nbApps() ? null : { milieu: (x[0] + x[x.length - 1]) / 2, pas: (x[x.length - 1] - x[0]) / (x.length - 1) };
+}
+function marge(a, b) { const l = pose.liste; l.setAdditionalLayoutInsets_([0, a, 0, b]); l.setIconsNeedLayout(); l.layoutIconsNow(); return mesurerApps(); }
+// Étend les apps sur toute la longueur, puis les recentre d'après leur vraie position : dans le dock, iOS compte la marge ajoutée deux fois (vu sur iPhone 14 Plus)
+let reglage = null;                                         // { cle, a, b, bon }
+function etendre(i) {
+  const l = pose.liste, cle = [nbApps(), i, pose.cadre[2]].join(), but = pose.cadre[2] / 2, bien = m => m && Math.abs(m.milieu - but) < 2;
+  if (reglage && reglage.cle === cle) {
+    if (!reglage.bon) return false;
+    if (!proche(l.additionalLayoutInsets(), [0, reglage.a, 0, reglage.b])) marge(reglage.a, reglage.b);
+    return true;
+  }
+  const total = -(i[1] + i[3]);
+  let a = -i[1], m = marge(a, total - a);
+  if (!m) { marge(0, 0); return false; }                   // on réessaiera quand l'app sera posée
+  const suite = [[a, m.milieu]];
+  for (let n = 0; n < 4 && !bien(m); n++) {
+    const e = m.milieu - but, p = suite.length > 1 ? suite[suite.length - 2] : null, gain = p && Math.abs(a - p[0]) > 0.1 ? (m.milieu - p[1]) / (a - p[0]) : 2;
+    if (Math.abs(gain) < 0.2) break;
+    a = Math.max(total, Math.min(0, a - e / gain));
+    m = marge(a, total - a);
+    if (!m) break;
+    suite.push([a, m.milieu]);
+  }
+  reglage = { cle, a, b: total - a, bon: !!bien(m) };
+  noter("dock : réglage des apps " + suite.map(x => x.map(y => y.toFixed(1)).join("->")).join(", ") + (reglage.bon ? "" : " - abandon, dock à sa longueur normale"));
+  if (!reglage.bon) { const z = marge(0, 0); noter("dock : sans allongement, milieu " + (z ? z.milieu.toFixed(1) + ", écart " + z.pas.toFixed(1) : "?")); }
+  return reglage.bon;
+}
 // À cinq, les apps occupent toute la longueur du dock, et le fond les suit ; le cercle et la loupe s'écartent d'autant
 function longueur(places) {
   const l = pose.liste, f = lire(pose.dock, "backgroundView"), b = pose.base, c = reglagesDock()[0], i = c && connait(c, "portraitLayoutInsets") ? c.portraitLayoutInsets() : null;
-  let plus = [0, 0, 0, 0], fond = b;
-  if (places === 5 && f && i && i[1] > 5 && i[1] < 70 && connait(l, "setAdditionalLayoutInsets:")) {
-    const v = l.subviews().find(x => x.isKindOfClass_(cls("SBIconView"))), large = v ? v.bounds()[2] : 0, icone = large > 48 && large < 84 ? large : 64;
-    const pas = (pose.cadre[2] - icone) / 4, w = (Math.max(4, nbApps()) - 1) * pas + icone + 2 * (i[1] - b[0]);
-    plus = [0, -i[1], 0, -i[3]];
-    fond = [b[0] + (b[2] - w) / 2, b[1], w, b[3]];
-  }
-  if (connait(l, "setAdditionalLayoutInsets:") && !proche(l.additionalLayoutInsets(), plus)) { l.setAdditionalLayoutInsets_(plus); l.layoutIconsNow(); }
+  const peut = connait(l, "setAdditionalLayoutInsets:");
+  let fond = b;
+  if (places === 5 && f && peut && i && i[1] > 5 && i[1] < 70) {
+    if (etendre(i)) {
+      const m = mesurerApps();
+      if (!m) return false;                                // une app est en l'air : on ne touche à rien
+      const v = l.subviews().find(x => x.isKindOfClass_(cls("SBIconView"))), large = v ? v.bounds()[2] : 0, icone = large > 48 && large < 84 ? large : 64;
+      const w = Math.max((Math.max(4, nbApps()) - 1) * m.pas + icone + 2 * (i[1] - b[0]), b[2] * 0.9);
+      fond = [m.milieu - w / 2, b[1], w, b[3]];
+    }
+  } else if (peut && !proche(l.additionalLayoutInsets(), [0, 0, 0, 0])) { reglage = null; l.setAdditionalLayoutInsets_([0, 0, 0, 0]); l.layoutIconsNow(); }
   if (f && !proche(f.frame(), fond)) f.setFrame_(fond);
   const avant = pose.fond;
   pose.long = fond === b ? null : fond;
@@ -376,7 +412,7 @@ function guetterDefilement() {
 }
 
 // ======== les icônes d'état du haut ========
-// Sur l'accueil, la moitié droite de la barre d'état est masquée : le cercle donne déjà ces informations. Les apps et l'écran verrouillé gardent la leur.
+// Sur l'accueil, la moitié droite de la barre d'état est masquée, car le cercle donne déjà ces informations ; la moitié gauche, avec l'heure, au choix. Les apps et l'écran verrouillé gardent la leur.
 let masquees = [];
 function surAccueil() {
   const a = cls("UIApplication").sharedApplication(), q = ["sb_frontmostApplication", "_accessibilityFrontMostApplication"].find(x => connait(a, x));
@@ -393,14 +429,19 @@ function barresAccueil() {
     return true;
   });
 }
-function rendreBarres() { for (const f of masquees.splice(0)) try { f.layer().setMask_(null); } catch (e) { noter("barre d'état : " + e); } }
+let cotes = "";
+function rendreBarres() { cotes = ""; for (const f of masquees.splice(0)) try { f.layer().setMask_(null); } catch (e) { noter("barre d'état : " + e); } }
 function barres() {
-  if (!pose || !actif || !cercleVoulu() || !pref("icones") || !surAccueil()) { rendreBarres(); return; }
-  if (masquees.length && masquees.every(f => f.window() && f.layer().mask())) return;
+  // à droite, les icônes, que le cercle remplace ; à gauche, l'heure
+  const droite = !!pref("icones") && cercleVoulu(), gauche = !!pref("heure"), voulus = (gauche ? "g" : "") + (droite ? "d" : "");
+  if (!pose || !actif || !voulus || !surAccueil()) { rendreBarres(); return; }
+  if (voulus === cotes && masquees.length && masquees.every(f => f.window() && f.layer().mask())) return;
   rendreBarres();
+  cotes = voulus;
   for (const f of barresAccueil()) {
-    const b = f.bounds(), m = cls("CALayer").layer();
-    m.setFrame_([0, -60, b[2] / 2, 240]);
+    const m = cls("CALayer").layer(), moitie = f.bounds()[2] / 2;
+    // le masque montre ce qui reste : une moitié, ou rien
+    m.setFrame_(voulus === "gd" ? [0, 0, 0, 0] : [gauche ? moitie : 0, -60, moitie, 240]);
     m.setBackgroundColor_(teinte(0, 1).CGColor());
     f.layer().setMask_(m);
     masquees.push(f);

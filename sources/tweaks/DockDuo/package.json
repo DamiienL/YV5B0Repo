@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.dockduo",
  "name": "DockDuo",
- "version": "0.6",
+ "version": "0.6.1",
  "author": "YV5B0",
  "section": "Dock",
  "description": "Beta. Puts the Dock on the right or left edge, like on the iPhone Duo, with a status ring above it, and makes room for both on the Home Screen.",
@@ -51,6 +51,12 @@
    "title": "Hide the top status icons on Home",
    "kind": "switch",
    "default": true
+  },
+  {
+   "key": "heure",
+   "title": "Hide the top clock on Home",
+   "kind": "switch",
+   "default": false
   },
   {
    "key": "loupe",
