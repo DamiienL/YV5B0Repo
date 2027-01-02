@@ -1,9 +1,87 @@
 {
  "id": "com.yv5b0.colorbattery",
  "name": "ColorBattery",
- "version": "1.0",
+ "version": "1.1",
  "author": "YV5B0",
  "section": "Status Bar",
- "description": "The battery in the status bar turns green, orange or red depending on its level. No settings. Green above 50%, orange from 50%, red from 20%.",
- "prefs": []
+ "description": "The battery in the status bar turns green, orange or red depending on its level, or the colors you choose.",
+ "prefs": [
+  {
+   "key": "haut",
+   "title": "Above 50%",
+   "kind": "choice",
+   "default": "Green",
+   "options": [
+    "Green",
+    "Orange",
+    "Red",
+    "Yellow",
+    "Teal",
+    "Blue",
+    "Purple",
+    "Pink",
+    "White",
+    "Gray",
+    "Black",
+    "iOS color",
+    "Custom"
+   ]
+  },
+  {
+   "key": "milieu",
+   "title": "21% to 50%",
+   "kind": "choice",
+   "default": "Orange",
+   "options": [
+    "Green",
+    "Orange",
+    "Red",
+    "Yellow",
+    "Teal",
+    "Blue",
+    "Purple",
+    "Pink",
+    "White",
+    "Gray",
+    "Black",
+    "iOS color",
+    "Custom"
+   ]
+  },
+  {
+   "key": "bas",
+   "title": "20% and below",
+   "kind": "choice",
+   "default": "Red",
+   "options": [
+    "Green",
+    "Orange",
+    "Red",
+    "Yellow",
+    "Teal",
+    "Blue",
+    "Purple",
+    "Pink",
+    "White",
+    "Gray",
+    "Black",
+    "iOS color",
+    "Custom"
+   ]
+  },
+  {
+   "key": "perso",
+   "title": "Custom colors (high, medium, low)",
+   "kind": "text",
+   "default": "#30D158, #FF9F0A, #FF453A"
+  },
+  {
+   "kind": "note",
+   "title": "Pick “Custom” above to use your own color codes. One code is enough to use it for every level."
+  },
+  {
+   "kind": "note",
+   "title": "By YV5B0 · @YV5B0 on X"
+  }
+ ]
 }

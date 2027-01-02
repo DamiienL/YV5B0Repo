@@ -23,7 +23,7 @@ https://damiienl.github.io/YV5B0Repo/
 | WeatherTime | Heure, date, météo, batterie, lune et textes à placer soi-même sur l'écran verrouillé et l'accueil, avec [l'éditeur](https://damiienl.github.io/YV5B0Repo/weathertime/) | Lunajin |
 | Lunajin (Multi-Language) | Date, heure et batterie sur l'écran verrouillé, en 17 langues | Le Lunajin d'origine |
 | LabelBadge | Remplace les badges par une étiquette de couleur (« 3 messages »), par une petite barre sans aucun nom, ou par un point de couleur à côté du nom de l'app | |
-| ColorBattery | La batterie de la barre d'état en vert, orange ou rouge selon son niveau, sans réglage | |
+| ColorBattery | La batterie de la barre d'état en vert, orange ou rouge selon son niveau, ou dans les couleurs de votre choix | |
 | ColorBadge | Chaque badge de notification prend la couleur de son app, ou une seule couleur pour tous | Les autres tweaks de badges |
 | BatteryBar | La barre du bas reste affichée partout et se remplit selon la batterie | |
 | CloseMultitâche | Un bouton poubelle dans le sélecteur d'apps pour tout fermer d'un coup | CloseAll |

@@ -53,7 +53,7 @@
  },
  "com.yv5b0.colorbattery": {
   "section": "Barre d'état",
-  "description": "La batterie de la barre d'état passe au vert, à l'orange ou au rouge selon son niveau. Aucun réglage."
+  "description": "La batterie de la barre d'état passe au vert, à l'orange ou au rouge selon son niveau, ou aux couleurs que vous choisissez."
  },
  "com.yv5b0.hidewidgy": {
   "section": "Écran d'accueil",
