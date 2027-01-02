@@ -15,10 +15,9 @@ const proche = (a, b) => !!a && a.length === b.length && a.every((x, i) => Math.
 const DROIT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
 // ======== le dock ========
-// Dans les deux cas, la gauche du dock va en haut, et son bas va vers le bord de l'écran : quand iOS le fait glisser dehors, il part du bon côté.
-// À gauche c'est une rotation ; à droite, un échange de x et y.
-const tourne = s => agauche() ? [0, s, -s, 0, 0, 0] : [0, s, s, 0, 0, 0];
-const redresse = () => agauche() ? [0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] : [0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+// Le dock fait un quart de tour : sa gauche va en haut. Chaque icône fait le quart de tour inverse, et reste droite.
+const tourne = s => [0, s, -s, 0, 0, 0];
+const REDRESSE = [0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 // Le fond du dock dans la vue du dock : c'est lui qu'on aligne
 function fondDe(dock) {
   const f = lire(dock, "backgroundView"), r = f ? f.frame() : null, b = dock.bounds();
@@ -26,8 +25,8 @@ function fondDe(dock) {
 }
 function mesurer() {
   const s = nombre("taille", 70, 100, 85) / 100, f = pose.fond, d = pose.cadre, haut = f[2] * s, large = f[3] * s;
-  const libre = [(cercleVoulu() ? HAUT_CERCLE + CERCLE + 12 : 62) + haut / 2, H - 44 - haut / 2], y = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2;
-  return { s, large, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
+  const libre = [(cercleVoulu() ? 62 + CERCLE + ECART : 62) + haut / 2, H - 44 - haut / 2], y = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2;
+  return { s, large, haut, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
 }
 function placer() {
   const m = mesurer(), t = tourne(m.s), e = m.ecart;
@@ -36,7 +35,7 @@ function placer() {
   pose.support.setCenter_([m.x - t[0] * e[0] - t[2] * e[1], m.y - t[1] * e[0] - t[3] * e[1]]);
 }
 function redresser() {
-  const voulu = redresse(), garde = [];
+  const voulu = REDRESSE, garde = [];
   for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) { v.layer().setSublayerTransform_(DROIT); } else garde.push(v); }
   redressees = garde;
   const C = cls("SBIconView");
@@ -61,6 +60,10 @@ function poser() {
   const t = trouver();
   if (!t) { noter("dock introuvable, nouvel essai dans une seconde"); return; }
   const { racine, dock, liste } = t, cadre = dock.frame(), b = racine.bounds(), parent = dock.superview();
+  pose = { parent };
+  const enFace = accueilEnFace();
+  pose = null;
+  if (!enFace) { noter("en attente d'une page d'accueil"); return; }
   if (dock.isHidden()) { noter("le dock d'origine est caché : désactivez iPad Dock, puis faites un respring"); return; }
   // le dock est dans la vue de l'accueil, ou dans une vue plein écran posée dedans (iPhone 14 Plus, iOS 27.0)
   const pb = parent ? parent.bounds() : null;
@@ -69,12 +72,14 @@ function poser() {
   if (b[2] > b[3] || cadre[2] < W * 0.8 || cadre[1] + cadre[3] > H + 2) { noter("dock pas encore en place : " + cadre.map(Math.round)); return; }
   const support = cls("UIView").alloc().init(), rang = parent.subviews().findIndex(v => v.isEqual_(dock));
   pose = { racine, parent, dock, liste, cadre, fond: fondDe(dock), support, rang };
-  log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", parent.subviews().length, "- icônes", liste.subviews().length, "- bord d'iOS", connait(racine, "dockEdge") ? String(racine.dockEdge()) : "absent");
+  log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", parent.subviews().length, "- icônes", liste.subviews().length, "- contenu :", dock.subviews().map(v => genre(v) + (v.isHidden() ? " caché" : "") + " " + v.alpha().toFixed(2)).join(", "));
   log("DockDuo : vues", lignee(dock), "- voisines :", parent.subviews().map(genre).join(", "), "- accueil :", racine.subviews().map(genre).join(", "));
   placer();
   parent.addSubview_(support);                             // au-dessus des pages, pour recevoir les touches
   support.addSubview_(dock);
   redresser();
+  grille(true);
+  essayerCercle();
 }
 function retirer() {
   const p = pose;
@@ -92,7 +97,7 @@ function retirer() {
 }
 
 // ======== le cercle d'état ========
-const CERCLE = 50, HAUT_CERCLE = 60, TAG = 731500;
+const CERCLE = 50, ECART = 14, TAG = 731500;
 let cercleFait = "";
 const cercleVoulu = () => !!pref("cercle");
 const entree = (d, nom) => { const e = lire(d, nom); return e && (!connait(e, "isEnabled") || e.isEnabled()) ? e : null; };
@@ -154,15 +159,15 @@ function cercle() {
   const a = cls("UIDevice").currentDevice();
   a.setBatteryMonitoringEnabled_(true);
   const r = reseau(), charge = Number(a.batteryLevel()), branche = Number(a.batteryState()) >= 2, m = mesurer(), f = pose.fond;
-  const cle = JSON.stringify([r, Math.round(charge * 100), branche, m.s, m.y, agauche()]);
+  const cle = JSON.stringify([r, Math.round(charge * 100), branche, m.s, pose.fond]);
   if (ancien && cle === cercleFait) return;
   cercleFait = cle;
   if (ancien) ancien.removeFromSuperview();
   const v = cls("UIView").alloc().init(), k = 1 / m.s;
   v.setTag_(TAG); v.setUserInteractionEnabled_(false);
   v.setBounds_([0, 0, CERCLE, CERCLE]);
-  v.setCenter_([f[0] + f[2] / 2 + (HAUT_CERCLE + CERCLE / 2 - m.y) * k, f[1] + f[3] / 2]);
-  v.setTransform_(agauche() ? [0, -k, k, 0, 0, 0] : [0, k, k, 0, 0, 0]);
+  v.setCenter_([f[0] + f[2] / 2 + (-m.haut / 2 - ECART - CERCLE / 2) * k, f[1] + f[3] / 2]);
+  v.setTransform_([0, -k, k, 0, 0, 0]);
   const o = v.layer(); o.setShadowColor_(teinte(0, 1).CGColor()); o.setShadowOpacity_(0.25); o.setShadowRadius_(3); o.setShadowOffset_([0, 0]);
   dessiner(v, r, charge, branche);
   pose.dock.addSubview_(v);
@@ -197,6 +202,30 @@ function grille(vraiment) {
 }
 
 // ======== suivi ========
+// iOS pousse le dock sur le côté avec la page Bibliothèque : une fois tourné, il partirait vers le haut ou le bas.
+// Sa place de repos est donc celle qu'il a quand une page d'accueil est bien en face ; ailleurs, il s'efface.
+function accueilEnFace() {
+  for (const l of views("SBIconListView")) {
+    if (!/^SBIconLocationRoot/.test(String(l.iconLocation() || "")) || !l.window()) continue;
+    const r = l.convertRect_toView_(l.bounds(), pose.parent);
+    if (Math.abs(r[0] + r[2] / 2 - W / 2) < 3) return true;
+  }
+  return false;
+}
+function suivreAccueil() {
+  const f = pose.dock.frame();
+  if (proche(f, pose.cadre) || f[1] + f[3] > H + 2 || !accueilEnFace()) return;
+  log("DockDuo : place du dock", pose.cadre.map(Math.round).join(), "->", f.map(Math.round).join());
+  pose.cadre = f; pose.fond = fondDe(pose.dock);
+  placer(); essayerCercle();
+}
+function effacer() {
+  if (!actif || !pose) return;
+  try {
+    const d = Math.abs(pose.dock.frame()[0] - pose.cadre[0]), a = d < 1 ? 1 : Math.max(0, 1 - d / 140);
+    if (Math.abs(pose.support.alpha() - a) > 0.02) pose.support.setAlpha_(a);
+  } catch (e) { noter("effacement : " + e); }
+}
 function suivre() {
   if (!actif) return;
   try {
@@ -205,6 +234,7 @@ function suivre() {
     if (!pose) return;
     const s = pose.dock.superview();
     if (!s || !s.isEqual_(pose.support)) { noter("iOS a repris le dock"); pose.support.addSubview_(pose.dock); }
+    suivreAccueil();
     redresser();
   } catch (e) { noter("suivi : " + e); }
 }
@@ -212,8 +242,8 @@ function demarrer() {
   // iOS n'agrandit ou ne réduit les icônes d'une page que si cette question répond oui ; à la taille 1 cela ne change rien
   if (cls("SBIconListViewLayoutMetrics")) echelles = always("SBIconListViewLayoutMetrics", "adjustedIconContentScaleToFit", 1);
   suivre();
-  if (pose) { grille(true); essayerCercle(); }
   every(0.5, suivre);
+  every(0.15, effacer);
   every(2, () => { if (actif && pose) { grille(true); essayerCercle(); } });
 }
 onPrefs(() => { if (actif && pose) try { placer(); redresser(); grille(true); essayerCercle(); } catch (e) { noter("réglages : " + e); } });
