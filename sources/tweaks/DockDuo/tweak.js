@@ -198,27 +198,25 @@ const essayerCercle = () => { try { cercle(); } catch (e) { noter("cercle : " + 
 
 // ======== la loupe ========
 // Le rond en verre n'est qu'un dessin, rangé dans le dock. Le vrai bouton « Recherche » d'iOS est posé dessus, presque invisible : c'est lui qui reçoit le toucher.
-const TAGL = 731501, PRESQUE = 0.02;
+const TAGL = 731501, PRESQUE = 0.02, DUREE = 1300;
 let porte = null, loupeFaite = "", pages = 1, defile = 0, glisse = null;
 const loupeVoulue = () => !!pref("loupe") && (!pose || !!pose.acces);
-// La pastille elle-même, dans la vue qui la contient : [x, y, largeur, hauteur] dans la vue de l'accueil
+// La pastille elle-même (SBHSearchPillView), et sa place dans la vue de l'accueil : [x, y, largeur, hauteur]
+const vuePastille = a => a.subviews().find(v => /SearchPill/.test(genre(v))) || null;
 function pastille() {
-  const a = pose.acces;
-  let etage = [a], mieux = null;
-  for (let i = 0; i < 4 && etage.length; i++) {
-    const suite = [];
-    for (const v of etage) {
-      const b = v.bounds();
-      if (b[2] >= 50 && b[2] <= 220 && b[3] >= 22 && b[3] <= 64 && !v.isHidden() && !mieux) mieux = v;
-      suite.push(...v.subviews());
-    }
-    if (mieux) break;
-    etage = suite.slice(0, 20);
-  }
-  const f = a.frame();
-  if (!mieux || mieux.isEqual_(a)) return f;
-  const r = mieux.convertRect_toView_(mieux.bounds(), a), b = a.bounds();
-  return [f[0] + r[0] - b[0], f[1] + r[1] - b[1], r[2], r[3]];
+  const a = pose.acces, f = a.frame(), v = vuePastille(a);
+  if (!v) return f;
+  const r = v.convertRect_toView_(v.bounds(), a), b = a.bounds();
+  return r[2] > 30 && r[3] > 15 ? [f[0] + r[0] - b[0], f[1] + r[1] - b[1], r[2], r[3]] : f;
+}
+// Un masque vide : la vue ne se voit plus, verre compris, mais elle reçoit toujours le toucher. Il la suit même quand iOS la reprend pour ouvrir ou fermer la recherche
+function invisible(v, oui) {
+  const c = v.layer(), deja = !!c.mask();
+  if (deja === oui) return;
+  if (!oui) { c.setMask_(null); return; }
+  const m = cls("CALayer").layer();
+  m.setFrame_([0, 0, 0, 0]);
+  c.setMask_(m);
 }
 function dessinerLoupe() {
   const ancien = pose.dock.viewWithTag_(TAGL);
@@ -246,6 +244,9 @@ function ranger() {
   if (!porte) return;
   const p = porte;
   porte = null;
+  invisible(p.acces, false);
+  const v = vuePastille(p.acces);
+  if (v) invisible(v, false);
   p.parent.insertSubview_atIndex_(p.acces, Math.max(0, p.rang));
   p.vue.removeFromSuperview();
 }
@@ -264,8 +265,11 @@ function loupe() {
   const q = porte.acces.superview();
   if (!q || !q.isEqual_(porte.vue)) { noter("iOS a repris le bouton Recherche"); porte.vue.addSubview_(porte.acces); }
   // pendant le défilement entre plusieurs pages, iOS y montre les points : on le laisse à sa place
-  const points = pages > 1 && Date.now() - defile < 1600, r = points ? porte.acces.frame() : pastille();
+  const points = pages > 1 && Date.now() - defile < DUREE, r = points ? porte.acces.frame() : pastille();
   if (!(r[2] > 10 && r[3] > 10)) return;
+  const mot = vuePastille(porte.acces);
+  if (mot) invisible(mot, true);                            // le mot « Recherche » ne doit pas revenir avec les points
+  invisible(porte.acces, !points);
   const m = mesurer(), cle = [points, r.map(x => x.toFixed(1)), m.x, m.y, m.haut].join();
   if (cle === porte.cle) return;
   porte.cle = cle;
@@ -280,7 +284,7 @@ function guetterDefilement() {
   const d = pose.parent.subviews().find(v => connait(v, "contentOffset"));
   if (!d) return;
   const x = d.contentOffset()[0];
-  if (glisse !== null && Math.abs(x - glisse) > 1) { const debut = Date.now() - defile > 1600; defile = Date.now(); if (debut) essayerLoupe(); }
+  if (glisse !== null && Math.abs(x - glisse) > 1) { const debut = Date.now() - defile > DUREE; defile = Date.now(); if (debut) essayerLoupe(); }
   glisse = x;
 }
 
@@ -386,6 +390,7 @@ function suivre() {
     const s = pose.dock.superview();
     if (!s || !s.isEqual_(pose.support)) { noter("iOS a repris le dock"); pose.support.addSubview_(pose.dock); }
     suivreAccueil();
+    if (porte) { const q = porte.acces.superview(); if (!q || !q.isEqual_(porte.vue)) essayerLoupe(); }
     redresser();
   } catch (e) { noter("suivi : " + e); }
 }
