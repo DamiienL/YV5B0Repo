@@ -1,7 +1,7 @@
 {
  "id": "com.yv5b0.labelbadge",
  "name": "LabelBadge",
- "version": "1.4",
+ "version": "1.4.1",
  "author": "YV5B0",
  "section": "Home Screen",
  "description": "Replaces badges with a colored label under the icon, like “3 messages”, a small bar without names, or a colored dot next to the app name. Inspired by CozyBadges (NoisyFlake).",

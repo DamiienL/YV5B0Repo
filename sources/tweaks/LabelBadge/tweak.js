@@ -51,6 +51,13 @@ function badgeDe(vue) {
   noter("aucun badge dans : " + vus.join(", "));
   return null;
 }
+// Badges désactivés dans les réglages d'iOS (ou par un mode de concentration) : l'app garde son nombre, mais iOS ne pose aucun badge.
+// On s'y fie si un badge a déjà été trouvé dans une icône, ou s'il n'y en a aucun à l'écran ; sinon, cette version d'iOS les range ailleurs.
+let badgeVu = false;
+function montre(badge) {
+  if (badge) badgeVu = true;
+  return badge ? !badge.isHidden() : !badgeVu && !(cls(BADGE) && !views(BADGE).length);
+}
 function texteDe(icone) {
   for (const s of ["badgeNumberOrString", "badgeValue"]) if (connait(icone, s)) {
     const t = icone[s]();
@@ -208,11 +215,13 @@ function suite() {
   if (!actif) { file = []; return; }
   for (const [objet, estIcone] of file.splice(0, 10)) try {
     if (!objet.window()) continue;
-    if (!estIcone) { colorer(objet); continue; }
+    if (!estIcone) { badgeVu = true; if (!objet.isHidden()) colorer(objet); continue; }
     nom(objet, listeDe(objet), enBarre());
     const icone = objet.icon();
     if (!icone || !texteDe(icone)) { enlever(objet); continue; }
-    colorer(badgeDe(objet), objet);
+    const badge = badgeDe(objet);
+    if (!montre(badge)) { enlever(objet); continue; }
+    colorer(badge, objet);
   } catch (e) { noter("badge : " + e); }
   if (file.length) prevoir(0.08);
 }
@@ -243,5 +252,5 @@ onSwitch(etat => {
   const classe = cls(ICONE);
   for (const liste of views("SBIconListView")) for (const v of liste.subviews()) try { if (v.isKindOfClass_(classe)) { enlever(v); nom(v, listeDe(v), false); } } catch (e) { noter("retour : " + e); }
 });
-log("LabelBadge 1.4 : départ dans 4 secondes");
+log("LabelBadge 1.4.1 : départ dans 4 secondes");
 after(4, demarrer);                                       // laisse l'injection se terminer
