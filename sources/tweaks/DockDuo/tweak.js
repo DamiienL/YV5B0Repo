@@ -25,7 +25,7 @@ function fondDe(dock) {
 }
 function mesurer() {
   const s = nombre("taille", 70, 100, 85) / 100, f = pose.fond, d = pose.cadre, haut = f[2] * s, large = f[3] * s;
-  const libre = [(cercleVoulu() ? 62 + CERCLE + ECART : 62) + haut / 2, H - 44 - haut / 2], y = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2;
+  const libre = [(cercleVoulu() ? 62 + CERCLE + ECART : 62) + haut / 2, H - 44 - (loupeVoulue() ? CERCLE + ECART : 0) - haut / 2], y = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2;
   return { s, large, haut, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
 }
 function placer() {
@@ -84,7 +84,9 @@ function poser() {
   if (!dock.translatesAutoresizingMaskIntoConstraints()) { noter("le dock est attaché par des contraintes, rien n'a été changé"); return; }
   if (b[2] > b[3] || cadre[2] < W * 0.8 || cadre[1] + cadre[3] > H + 2) { noter("dock pas encore en place : " + cadre.map(Math.round)); return; }
   const support = cls("UIView").alloc().init(), rang = parent.subviews().findIndex(v => v.isEqual_(dock));
-  pose = { racine, parent, dock, liste, cadre, fond: fondDe(dock), support, rang };
+  const acces = parent.subviews().find(v => /ScrollAccessory/.test(genre(v))) || null;
+  if (!acces) noter("bouton Recherche introuvable, laissé en place");
+  pose = { racine, parent, acces, dock, liste, cadre, fond: fondDe(dock), support, rang };
   log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", parent.subviews().length, "- icônes", liste.subviews().length, "- contenu :", dock.subviews().map(v => genre(v) + (v.isHidden() ? " caché" : "") + " " + v.alpha().toFixed(2)).join(", "));
   log("DockDuo : vues", lignee(dock), "- voisines :", parent.subviews().map(genre).join(", "), "- accueil :", racine.subviews().map(genre).join(", "));
   placer();
@@ -93,16 +95,20 @@ function poser() {
   redresser();
   grille(true);
   essayerCercle();
+  essayerLoupe();
 }
 function retirer() {
   const p = pose;
+  try { ranger(); } catch (e) { noter("Recherche : " + e); }
   pose = null;
   for (const v of redressees) try { orienter(v, DROIT); } catch (e) { noter("icône : " + e); }
   redressees = [];
   if (!p) return;
   const c = p.dock.viewWithTag_(TAG);
   if (c) c.removeFromSuperview();
-  cercleFait = "";
+  const g = p.dock.viewWithTag_(TAGL);
+  if (g) g.removeFromSuperview();
+  cercleFait = loupeFaite = "";
   p.parent.insertSubview_atIndex_(p.dock, Math.max(0, p.rang));
   p.dock.setFrame_(p.cadre);
   p.support.removeFromSuperview();
@@ -188,6 +194,94 @@ function cercle() {
 }
 const essayerCercle = () => { try { cercle(); } catch (e) { noter("cercle : " + e); } };
 
+// ======== la loupe ========
+// Le rond en verre n'est qu'un dessin, rangé dans le dock. Le vrai bouton « Recherche » d'iOS est posé dessus, presque invisible : c'est lui qui reçoit le toucher.
+const TAGL = 731501, PRESQUE = 0.02;
+let porte = null, loupeFaite = "", pages = 1, defile = 0, glisse = null;
+const loupeVoulue = () => !!pref("loupe") && (!pose || !!pose.acces);
+// La pastille elle-même, dans la vue qui la contient : [x, y, largeur, hauteur] dans la vue de l'accueil
+function pastille() {
+  const a = pose.acces;
+  let etage = [a], mieux = null;
+  for (let i = 0; i < 4 && etage.length; i++) {
+    const suite = [];
+    for (const v of etage) {
+      const b = v.bounds();
+      if (b[2] >= 50 && b[2] <= 220 && b[3] >= 22 && b[3] <= 64 && !v.isHidden() && !mieux) mieux = v;
+      suite.push(...v.subviews());
+    }
+    if (mieux) break;
+    etage = suite.slice(0, 20);
+  }
+  const f = a.frame();
+  if (!mieux || mieux.isEqual_(a)) return f;
+  const r = mieux.convertRect_toView_(mieux.bounds(), a), b = a.bounds();
+  return [f[0] + r[0] - b[0], f[1] + r[1] - b[1], r[2], r[3]];
+}
+function dessinerLoupe() {
+  const ancien = pose.dock.viewWithTag_(TAGL);
+  if (!loupeVoulue()) { if (ancien) ancien.removeFromSuperview(); loupeFaite = ""; return; }
+  const m = mesurer(), f = pose.fond, cle = [m.s, m.haut, f].join();
+  if (ancien && cle === loupeFaite) return;
+  loupeFaite = cle;
+  if (ancien) ancien.removeFromSuperview();
+  const v = cls("UIView").alloc().init(), k = 1 / m.s;
+  v.setTag_(TAGL); v.setUserInteractionEnabled_(false);
+  v.setBounds_([0, 0, CERCLE, CERCLE]);
+  v.setCenter_([f[0] + f[2] / 2 + (m.haut / 2 + ECART + CERCLE / 2) * k, f[1] + f[3] / 2]);
+  v.setTransform_([0, -k, k, 0, 0, 0]);
+  try {
+    const g = cls("UIVisualEffectView").alloc().initWithEffect_(cls("UIGlassEffect").effectWithStyle_(0));
+    g.setFrame_([0, 0, CERCLE, CERCLE]); g.setCornerConfiguration_(cls("UICornerConfiguration").capsuleConfiguration()); g.setUserInteractionEnabled_(false);
+    v.addSubview_(g);
+  } catch (e) { noter("verre : " + e); v.setBackgroundColor_(teinte(0x808080, 0.35)); v.layer().setCornerRadius_(CERCLE / 2); }
+  const i = cls("UIImageView").alloc().init();
+  i.setContentMode_(1); i.setImage_(cls("UIImage").systemImageNamed_("magnifyingglass")); i.setTintColor_(teinte(0xffffff, 1)); i.setFrame_([CERCLE / 2 - 11, CERCLE / 2 - 11, 22, 22]);
+  v.addSubview_(i);
+  pose.dock.addSubview_(v);
+}
+function ranger() {
+  if (!porte) return;
+  const p = porte;
+  porte = null;
+  p.parent.insertSubview_atIndex_(p.acces, Math.max(0, p.rang));
+  p.vue.removeFromSuperview();
+}
+function loupe() {
+  if (!pose) return;
+  dessinerLoupe();
+  if (!loupeVoulue()) { ranger(); return; }
+  if (!porte) {
+    const vue = cls("UIView").alloc().init(), rang = pose.parent.subviews().findIndex(v => v.isEqual_(pose.acces));
+    if (rang < 0) { noter("bouton Recherche rangé ailleurs, laissé en place"); pose.acces = null; dessinerLoupe(); placer(); return; }
+    porte = { vue, rang, acces: pose.acces, parent: pose.parent, cle: "" };
+    log("DockDuo : bouton Recherche", pose.acces.frame().map(Math.round).join(), "- pastille", pastille().map(Math.round).join(), "- contenu :", pose.acces.subviews().map(genre).join(", "));
+    pose.parent.addSubview_(vue);
+    vue.addSubview_(pose.acces);
+  }
+  const q = porte.acces.superview();
+  if (!q || !q.isEqual_(porte.vue)) { noter("iOS a repris le bouton Recherche"); porte.vue.addSubview_(porte.acces); }
+  // pendant le défilement entre plusieurs pages, iOS y montre les points : on le laisse à sa place
+  const points = pages > 1 && Date.now() - defile < 1600, r = points ? porte.acces.frame() : pastille();
+  if (!(r[2] > 10 && r[3] > 10)) return;
+  const m = mesurer(), cle = [points, r.map(x => x.toFixed(1)), m.x, m.y, m.haut].join();
+  if (cle === porte.cle) return;
+  porte.cle = cle;
+  porte.vue.setTransform_(points ? [1, 0, 0, 1, 0, 0] : [CERCLE / r[2], 0, 0, CERCLE / r[3], 0, 0]);
+  porte.vue.setBounds_(r);
+  porte.vue.setCenter_(points ? [r[0] + r[2] / 2, r[1] + r[3] / 2] : [m.x, m.y + m.haut / 2 + ECART + CERCLE / 2]);
+  porte.vue.setAlpha_(points ? 1 : PRESQUE);
+}
+const essayerLoupe = () => { try { loupe(); } catch (e) { noter("loupe : " + e); } };
+function guetterDefilement() {
+  if (!porte || pages < 2) return;
+  const d = pose.parent.subviews().find(v => connait(v, "contentOffset"));
+  if (!d) return;
+  const x = d.contentOffset()[0];
+  if (glisse !== null && Math.abs(x - glisse) > 1) { const debut = Date.now() - defile > 1600; defile = Date.now(); if (debut) essayerLoupe(); }
+  glisse = x;
+}
+
 // ======== les icônes d'état du haut ========
 // Sur l'accueil, la moitié droite de la barre d'état est masquée : le cercle donne déjà ces informations. Les apps et l'écran verrouillé gardent la leur.
 let masquees = [];
@@ -226,17 +320,21 @@ const essayerBarres = () => { try { barres(); } catch (e) { noter("barre d'état
 const marges = {};                                         // les marges d'iOS, par configuration
 function grille(vraiment) {
   const m = vraiment ? mesurer() : null;
-  let faites = 0;
+  let faites = 0, vues = 0;
   for (const l of views("SBIconListView")) try {
     if (!/^SBIconLocationRoot/.test(String(l.iconLocation() || ""))) continue;
     if (!["setAdditionalLayoutInsets:", "additionalLayoutInsets", "setIconContentScale:", "iconContentScale", "layoutIconsNow"].every(s => connait(l, s))) { noter("la grille ne peut pas être resserrée sur cette version d'iOS"); return; }
+    vues++;
     let plus = [0, 0, 0, 0], taille = 1;
     if (vraiment) {
       const c = lire(lire(l, "layout"), "layoutConfiguration"), i = c && connait(c, "portraitLayoutInsets") ? c.portraitLayoutInsets() : null;
       if (!i) { noter("marges de la grille introuvables"); return; }
       const g = i[1], d = i[3], place = MARGE + m.large + BORD;                                  // la place du dock
       taille = Math.max(0.6, Math.min(1, (W - place - BORD) / (W - g - d)));
-      plus = agauche() ? [0, place - g, 0, BORD - d] : [0, BORD - g, 0, place - d];
+      // l'ancien dock, et Recherche si elle est sous le dock, laissent de la place en bas : les icônes peuvent y descendre
+      const jeu = Math.max(0, loupeVoulue() ? i[2] - 70 : Math.min(50, i[2] - 70)), ou = String(pref("grille"));
+      const bas = Math.round(/^Bottom/.test(ou) ? jeu : /^Center/.test(ou) ? jeu / 2 : 0);
+      plus = agauche() ? [bas, place - g, -bas, BORD - d] : [bas, BORD - g, -bas, place - d];
       noter("grille : marges d'iOS " + i.map(x => x.toFixed(1)) + " - ajout " + plus.map(x => x.toFixed(1)) + " - taille " + taille.toFixed(3));
     }
     if (proche(l.additionalLayoutInsets(), plus) && Math.abs(l.iconContentScale() - taille) < 0.001) continue;
@@ -245,6 +343,7 @@ function grille(vraiment) {
     l.layoutIconsNow();
     faites++;
   } catch (e) { noter("grille : " + e); }
+  if (vues) pages = vues;
   if (faites) noter("pages resserrées : " + faites);
 }
 
@@ -261,22 +360,24 @@ function accueilEnFace() {
 }
 function suivreAccueil() {
   const f = pose.dock.frame();
-  if (proche(f, pose.cadre) || f[1] + f[3] > H + 2 || !accueilEnFace()) return;
+  if (f.every((x, i) => Math.abs(x - pose.cadre[i]) < 1) || f[1] + f[3] > H + 2 || !accueilEnFace()) return;
   log("DockDuo : place du dock", pose.cadre.map(Math.round).join(), "->", f.map(Math.round).join());
   pose.cadre = f; pose.fond = fondDe(pose.dock);
-  placer(); essayerCercle();
+  placer(); essayerCercle(); essayerLoupe();
 }
 function effacer() {
   if (!actif || !pose) return;
   try {
+    guetterDefilement();
     const d = Math.abs(pose.dock.frame()[0] - pose.cadre[0]), a = d < 1 ? 1 : Math.max(0, 1 - d / 140);
     if (Math.abs(pose.support.alpha() - a) > 0.02) pose.support.setAlpha_(a);
+    if (porte && porte.vue.isHidden() !== a < 0.5) porte.vue.setHidden_(a < 0.5);
   } catch (e) { noter("effacement : " + e); }
 }
 function suivre() {
   if (!actif) return;
   try {
-    if (pose && !pose.dock.window()) { noter("l'accueil a été refait"); const p = pose; pose = null; redressees = []; p.support.removeFromSuperview(); }
+    if (pose && !pose.dock.window()) { noter("l'accueil a été refait"); const p = pose; if (porte) { porte.vue.removeFromSuperview(); porte = null; } pose = null; redressees = []; p.support.removeFromSuperview(); }
     if (!pose) poser();
     if (!pose) return;
     const s = pose.dock.superview();
@@ -294,9 +395,9 @@ function demarrer() {
   every(0.3, essayerBarres);
   const h = ["didMoveToSuperview", "didMoveToWindow"].map(m => !!hook("SBIconView", m, (v, orig) => { orig(); try { changeDePlace(v); } catch (e) { noter("déplacement : " + e); } }));
   log("DockDuo : crochets", h.join(" "));
-  every(2, () => { if (actif && pose) { grille(true); essayerCercle(); } });
+  every(2, () => { if (actif && pose) { grille(true); essayerCercle(); essayerLoupe(); } });
 }
-onPrefs(() => { if (actif && pose) try { placer(); redresser(); grille(true); essayerCercle(); essayerBarres(); } catch (e) { noter("réglages : " + e); } });
+onPrefs(() => { if (actif && pose) try { placer(); redresser(); grille(true); essayerCercle(); essayerLoupe(); essayerBarres(); } catch (e) { noter("réglages : " + e); } });
 onSwitch(etat => {
   actif = etat; avertis = {};
   try { if (etat) { suivre(); if (pose) { grille(true); essayerCercle(); } } else { retirer(); rendreBarres(); grille(false); log("DockDuo : dock d'origine remis"); } } catch (e) { noter("interrupteur : " + e); }
