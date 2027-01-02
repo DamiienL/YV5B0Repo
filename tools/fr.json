@@ -21,7 +21,7 @@
  },
  "com.yv5b0.dockduo": {
   "section": "Dock",
-  "description": "Beta. Le dock à la verticale, à droite ou à gauche, comme sur l'iPhone Duo, avec un cercle d'état (batterie, Wi-Fi, réseau) au-dessus."
+  "description": "Le dock à la verticale, à droite ou à gauche, comme sur l'iPhone Duo, avec un cercle d'état (batterie, Wi-Fi, réseau) au-dessus."
  },
  "fr.perso.heuredate": {
   "section": "Barre d'état",
