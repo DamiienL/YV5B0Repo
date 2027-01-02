@@ -170,7 +170,6 @@ function arc(vue, de, a, epais, couleur) {
 const MARQUES = [0x44554F, 26083200, 73812041];             // DuoBar ; DuoBar Ring et Capsule ; Volt Capsule
 const barreDe = f => { const b = f.superview(); return b && /^STUIStatusBar$/.test(genre(b)) ? b : f; };
 function ailleurs() {
-  if (!cls("_UIPortalView")) return null;
   const visible = v => { const b = v.bounds(); return !v.isHidden() && v.alpha() > 0.05 && b[2] >= 18 && b[2] <= 110 && b[3] >= 14 && b[3] <= 60; };
   for (const f of barresAccueil()) {
     const barre = barreDe(f);
@@ -180,21 +179,68 @@ function ailleurs() {
   }
   return null;
 }
-// Son reflet, à la place de notre cercle : il reste dessiné et mis à jour par l'autre tweak
-function refleter(vue, source) {
-  const b = source.bounds(), k = Math.min(CERCLE / b[3], (b[2] > b[3] * 1.5 ? 76 : CERCLE) / b[2]), p = cls("_UIPortalView").alloc().initWithSourceView_(source);
-  for (const s of ["setMatchesPosition:", "setMatchesTransform:", "setMatchesAlpha:", "setHidesSourceView:"]) if (connait(p, s)) p.call(s, false);
-  p.setUserInteractionEnabled_(false);
-  p.setBounds_([0, 0, b[2], b[3]]); p.setCenter_([CERCLE / 2, CERCLE / 2]); p.setTransform_([k, 0, 0, k, 0, 0]);
+// Sa copie, à la place de notre cercle. Un simple reflet (_UIPortalView) reste vide : la barre d'état est masquée, et dans une autre fenêtre.
+// On relit donc ses vues et ses calques, et on les redessine dans le dock ; la copie est refaite dès que l'original change.
+const estUn = (o, nom) => { const C = cls(nom); return !!C && o.isKindOfClass_(C); };
+const reprendre = (de, vers, noms) => { for (const n of noms) if (connait(de, n)) { const x = de.call(n); if (x !== null && x !== undefined) vers.call("set" + n[0].toUpperCase() + n.slice(1) + ":", x); } };
+const ALLURE = ["backgroundColor", "cornerRadius", "masksToBounds", "borderWidth", "borderColor", "opacity"];
+const TRAIT = ["path", "strokeColor", "lineWidth", "lineCap", "lineJoin", "strokeStart", "strokeEnd", "lineDashPattern", "fillRule"];
+function animations(de, vers) { for (const k of de.animationKeys() || []) { const a = de.animationForKey_(k); if (a && Number(lire(a, "repeatCount")) > 50) vers.addAnimation_forKey_(a, k); } }
+function copierCalque(c, suite) {
+  const genreC = ["CAShapeLayer", "CAGradientLayer"].find(n => estUn(c, n)) || "CALayer", n = cls(genreC).layer();
+  reprendre(c, n, ["anchorPoint", "bounds", "position", "affineTransform", "contentsScale"]);
+  reprendre(c, n, ALLURE);
+  if (genreC === "CAShapeLayer") { n.setFillColor_(c.fillColor()); reprendre(c, n, TRAIT); }
+  else if (genreC === "CAGradientLayer") reprendre(c, n, ["colors", "locations", "startPoint", "endPoint"]);
+  else reprendre(c, n, ["contents", "contentsGravity", "contentsRect"]);
+  suite.n++;
+  if (c.mask()) n.setMask_(copierCalque(c.mask(), suite));
+  for (const x of c.sublayers() || []) if (!x.isHidden() && suite.n < 150) n.addSublayer_(copierCalque(x, suite));
+  animations(c, n);
+  return n;
+}
+function copierVue(v, suite) {
+  const genreV = ["UILabel", "UIImageView"].find(n => estUn(v, n)) || "UIView", n = cls(genreV).alloc().init(), c = v.layer(), d = n.layer();
+  n.setUserInteractionEnabled_(false);
+  reprendre(v, n, ["bounds", "center", "transform", "alpha", "contentMode", "tintColor"]);
+  reprendre(c, d, ALLURE.slice(0, 5));
+  suite.n++;
+  if (genreV === "UILabel") reprendre(v, n, ["font", "text", "textColor", "textAlignment", "numberOfLines", "adjustsFontSizeToFitWidth", "minimumScaleFactor"]);
+  else {
+    if (genreV === "UIImageView") { if (v.image()) n.setImage_(v.image()); else reprendre(c, d, ["contents"]); }
+    const filles = v.subviews();
+    for (const x of c.sublayers() || []) {
+      if (x.isHidden() || suite.n >= 150) continue;
+      const f = filles.find(y => y.layer().isEqual_(x));
+      if (f) n.addSubview_(copierVue(f, suite)); else if (genreV === "UIView") d.addSublayer_(copierCalque(x, suite));
+    }
+  }
+  if (c.mask()) d.setMask_(copierCalque(c.mask(), suite));
+  animations(c, d);
+  return n;
+}
+// Ce qui se voit d'une vue, en une phrase : si elle change, la copie est à refaire
+function empreinte(v) {
+  const l = [adresse(v)];
+  const calque = c => { if (l.length > 400) return; l.push(adresse(c), c.isHidden() ? 0 : 1, c.opacity(), c.bounds().map(Math.round), c.position().map(Math.round), estUn(c, "CAShapeLayer") ? [adresse(c.path()), c.strokeEnd(), adresse(c.strokeColor()), adresse(c.fillColor())] : ""); for (const x of c.sublayers() || []) calque(x); };
+  const vue = x => { if (l.length > 600) return; if (estUn(x, "UILabel")) l.push(String(x.text()), String(x.textColor())); else if (estUn(x, "UIImageView")) l.push(adresse(x.image()), String(x.tintColor())); for (const y of x.subviews()) vue(y); };
+  calque(v.layer()); vue(v);
+  return l.join();
+}
+function copier(vue, source) {
+  const b = source.bounds(), k = Math.min(CERCLE / b[3], (b[2] > b[3] * 1.5 ? 76 : CERCLE) / b[2]), suite = { n: 0 }, p = copierVue(source, suite);
+  if (suite.n < 2) throw "rien à copier";
+  p.setTransform_([1, 0, 0, 1, 0, 0]); p.setAlpha_(1);
+  p.setBounds_([b[0], b[1], b[2], b[3]]); p.setCenter_([CERCLE / 2, CERCLE / 2]); p.setTransform_([k, 0, 0, k, 0, 0]);
   vue.addSubview_(p);
-  noter("cercle d'un autre tweak : marque " + source.tag() + ", " + b[2] + " x " + b[3]);
+  noter("cercle d'un autre tweak : marque " + source.tag() + ", " + b[2] + " x " + b[3] + ", " + suite.n + " éléments copiés");
 }
 function dessiner(vue, r, charge, branche, texte, autre) {
   const t = cls("UILabel").alloc().init();
   t.setFrame_([-15, -HEURE, CERCLE + 30, 18]); t.setText_(texte); t.setTextAlignment_(1); t.setTextColor_(teinte(0xffffff, 1));
   t.setFont_(cls("UIFont").call("monospacedDigitSystemFontOfSize:weight:", 15, 0.3));
   vue.addSubview_(t);
-  if (autre) { refleter(vue, autre); return; }
+  if (autre) { copier(vue, autre); return; }
   const DEBUT = -138, TOUR = 276, niveau = Math.max(0, Math.min(1, charge));
   arc(vue, DEBUT, DEBUT + TOUR, 4, teinte(0xffffff, 0.3));
   if (niveau > 0.01) arc(vue, DEBUT, DEBUT + TOUR * niveau, 4, teinte(branche ? 0x30d158 : niveau <= 0.2 ? 0xff453a : 0xffffff, 1));
@@ -226,9 +272,9 @@ function cercle() {
   const a = cls("UIDevice").currentDevice();
   a.setBatteryMonitoringEnabled_(true);
   const r = reseau(), charge = Number(a.batteryLevel()), branche = Number(a.batteryState()) >= 2, m = mesurer(), f = pose.fond, texte = heure();
-  let autre = null;
-  try { autre = ailleurs(); } catch (e) { noter("autre cercle : " + e); }
-  const cle = JSON.stringify(autre ? [texte, adresse(autre), autre.bounds(), m.s, pose.fond] : [texte, r, Math.round(charge * 100), branche, m.s, pose.fond]);
+  let autre = null, aspect = "";
+  try { autre = ailleurs(); if (autre) aspect = empreinte(autre); } catch (e) { autre = null; noter("autre cercle : " + e); }
+  const cle = JSON.stringify(autre ? [texte, aspect, m.s, pose.fond] : [texte, r, Math.round(charge * 100), branche, m.s, pose.fond]);
   if (ancien && cle === cercleFait) return;
   cercleFait = cle;
   if (ancien) ancien.removeFromSuperview();
@@ -239,7 +285,7 @@ function cercle() {
   v.setTransform_([0, -k, k, 0, 0, 0]);
   const o = v.layer(); o.setShadowColor_(teinte(0, 1).CGColor()); o.setShadowOpacity_(0.25); o.setShadowRadius_(3); o.setShadowOffset_([0, 0]);
   try { dessiner(v, r, charge, branche, texte, autre); }
-  catch (e) { if (!autre) throw e; noter("reflet : " + e); for (const x of v.subviews()) x.removeFromSuperview(); dessiner(v, r, charge, branche, texte, null); }
+  catch (e) { if (!autre) throw e; noter("copie : " + e); for (const x of v.subviews()) x.removeFromSuperview(); dessiner(v, r, charge, branche, texte, null); }
   pose.dock.addSubview_(v);
   noter("cercle : " + JSON.stringify(r) + " " + charge);
 }
