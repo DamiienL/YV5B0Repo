@@ -158,12 +158,16 @@ function heure() {
   const d = new Date(), h = d.getHours();
   return (douze ? h % 12 || 12 : String(h).padStart(2, "0")) + ":" + String(d.getMinutes()).padStart(2, "0");
 }
+// Une couleur ou un tracé donné par son adresse (CGColor, CGPath) ne vit pas plus longtemps que son objet : sans cette liste, JavaScript peut le libérer
+// juste avant qu'iOS s'en serve, et SpringBoard plante.
+const TENUS = [];
+const tenir = x => { TENUS.push(x); if (TENUS.length > 400) TENUS.splice(0, 200); return x; };
 const teinte = (h, a) => cls("UIColor").call("colorWithRed:green:blue:alpha:", (h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255, a);
 function arc(vue, de, a, epais, couleur) {
   const c = CERCLE / 2, x = d => (d - 90) * Math.PI / 180, l = cls("CAShapeLayer").layer();
   l.setFrame_([0, 0, CERCLE, CERCLE]); l.setContentsScale_(3);
-  l.setPath_(cls("UIBezierPath").bezierPathWithArcCenter_radius_startAngle_endAngle_clockwise_([c, c], c - 3, x(de), x(a), true).CGPath());
-  l.setFillColor_(null); l.setStrokeColor_(couleur.CGColor()); l.setLineWidth_(epais); l.setLineCap_("round");
+  l.setPath_(tenir(cls("UIBezierPath").bezierPathWithArcCenter_radius_startAngle_endAngle_clockwise_([c, c], c - 3, x(de), x(a), true)).CGPath());
+  l.setFillColor_(null); l.setStrokeColor_(tenir(couleur).CGColor()); l.setLineWidth_(epais); l.setLineCap_("round");
   vue.layer().addSublayer_(l);
 }
 // Un cercle ou une capsule d'un autre tweak (DuoBar de 34306, DuoBar Ring et Capsule de Lober26…) : une vue simple, marquée, ajoutée à droite de la barre d'état
@@ -283,7 +287,7 @@ function cercle() {
   v.setBounds_([0, 0, CERCLE, CERCLE]);
   v.setCenter_([f[0] + f[2] / 2 + (-m.haut / 2 - ECART - CERCLE / 2) * k, f[1] + f[3] / 2]);
   v.setTransform_([0, -k, k, 0, 0, 0]);
-  const o = v.layer(); o.setShadowColor_(teinte(0, 1).CGColor()); o.setShadowOpacity_(0.25); o.setShadowRadius_(3); o.setShadowOffset_([0, 0]);
+  const o = v.layer(); o.setShadowColor_(tenir(teinte(0, 1)).CGColor()); o.setShadowOpacity_(0.25); o.setShadowRadius_(3); o.setShadowOffset_([0, 0]);
   try { dessiner(v, r, charge, branche, texte, autre); }
   catch (e) { if (!autre) throw e; noter("copie : " + e); for (const x of v.subviews()) x.removeFromSuperview(); dessiner(v, r, charge, branche, texte, null); }
   pose.dock.addSubview_(v);

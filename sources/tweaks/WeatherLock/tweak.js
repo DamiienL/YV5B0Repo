@@ -214,6 +214,10 @@ function profondeur(bloc) {
   } catch (e) { noter("profondeur : " + e); }
 }
 const vider = bloc => { for (const v of bloc.subviews()) v.removeFromSuperview(); };
+// Une couleur ou un tracé donné par son adresse (CGColor, CGPath) ne vit pas plus longtemps que son objet : sans cette liste, JavaScript peut le libérer
+// juste avant qu'iOS s'en serve, et SpringBoard plante.
+const TENUS = [];
+const tenir = x => { TENUS.push(x); if (TENUS.length > 400) TENUS.splice(0, 200); return x; };
 function teinte(alpha, v) {
   return cls("UIColor").call("colorWithRed:green:blue:alpha:", ((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255, alpha);
 }
@@ -277,9 +281,9 @@ function chiffre(vue, n, x, u, couleur, coupe) {
 }
 function trait(vue, chemin, cadre, couleur, epais, plein) {
   const c = cls("CAShapeLayer").layer();
-  c.setFrame_(cadre); c.setContentsScale_(3); c.setPath_(chemin.CGPath());
-  c.setFillColor_(plein ? couleur.CGColor() : null);
-  if (!plein) { c.setStrokeColor_(couleur.CGColor()); c.setLineWidth_(epais); c.setLineCap_("round"); c.setLineJoin_("round"); }
+  c.setFrame_(cadre); c.setContentsScale_(3); c.setPath_(tenir(chemin).CGPath());
+  c.setFillColor_(plein ? tenir(couleur).CGColor() : null);
+  if (!plein) { c.setStrokeColor_(tenir(couleur).CGColor()); c.setLineWidth_(epais); c.setLineCap_("round"); c.setLineJoin_("round"); }
   vue.layer().addSublayer_(c);
   return c;
 }
@@ -369,7 +373,7 @@ function pile(vue, e, t) {
     for (let i = 0; i < 10; i++) boite(vue, i * h * 0.42, 0, h * 0.3, h, teinte(i < Math.round(n / 10) ? 1 : 0.28, e.c), h * 0.13);
   } else {
     const c = boite(vue, 0, 0, h * 1.9, h, null, h * 0.3).layer(), b = h * 0.08, l = h * 1.9 - b * 4;
-    c.setBorderWidth_(b); c.setBorderColor_(teinte(0.6, e.c).CGColor());
+    c.setBorderWidth_(b); c.setBorderColor_(tenir(teinte(0.6, e.c)).CGColor());
     boite(vue, h * 1.96, h * 0.32, h * 0.1, h * 0.36, teinte(0.6, e.c), h * 0.05);
     if (n > 0) boite(vue, b * 2, b * 2, Math.max(h * 0.12, l * n / 100), h - b * 4, teinte(1, couleur), h * 0.16);
   }
@@ -415,7 +419,7 @@ function forme(bloc, e, largeur) {
   if (/^[pod]$/.test(e.f)) {
     const h = l * 0.3, v = vide(bloc, e, l, h, largeur), q = v.layer();
     q.setCornerRadius_(h / 2);
-    if (e.f === "o") { q.setBorderWidth_(Math.max(1.5, l * 0.009)); q.setBorderColor_(c.CGColor()); return; }
+    if (e.f === "o") { q.setBorderWidth_(Math.max(1.5, l * 0.009)); q.setBorderColor_(tenir(c).CGColor()); return; }
     v.setBackgroundColor_(c); v.setClipsToBounds_(true);
     if (e.f === "d") try {
       const g = cls("SBHGradientView").alloc().init(), k = [16, 8, 0].reduce((a, i) => a | Math.round(((e.c >> i) & 255) * 0.8) << i, 0);
@@ -427,7 +431,7 @@ function forme(bloc, e, largeur) {
   if (e.f === "r" || e.f === "a") {
     const v = vide(bloc, e, l, l, largeur), q = v.layer();
     q.setCornerRadius_(l / 2);
-    if (e.f === "r") v.setBackgroundColor_(c); else { q.setBorderWidth_(Math.max(1.5, l * 0.045)); q.setBorderColor_(c.CGColor()); }
+    if (e.f === "r") v.setBackgroundColor_(c); else { q.setBorderWidth_(Math.max(1.5, l * 0.045)); q.setBorderColor_(tenir(c).CGColor()); }
     return;
   }
   const v = vide(bloc, e, l, 12, largeur), p = cls("UIBezierPath").bezierPath();
@@ -478,7 +482,7 @@ function ecrire(bloc, e, texte, f, largeur) {
     l = Math.ceil(n[0] + e.taille * 0.83); h = e.taille * (1.47 + 1.3 * (lignes - 1));
     const q = v.layer();
     q.setCornerRadius_(e.taille * 0.46);
-    if (e.cadre === "p") v.setBackgroundColor_(teinte(1, e.c)); else { q.setBorderWidth_(Math.max(1, e.taille * 0.08)); q.setBorderColor_(teinte(1, e.c).CGColor()); }
+    if (e.cadre === "p") v.setBackgroundColor_(teinte(1, e.c)); else { q.setBorderWidth_(Math.max(1, e.taille * 0.08)); q.setBorderColor_(tenir(teinte(1, e.c)).CGColor()); }
     v.setClipsToBounds_(true);
   }
   return poser(bloc, e, v, l, h, largeur);
