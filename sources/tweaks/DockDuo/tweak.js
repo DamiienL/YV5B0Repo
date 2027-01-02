@@ -42,8 +42,49 @@ function placer() {
 // Pendant la modification de l'accueil, le tremblement d'iOS se sert déjà de cette rotation : on tourne alors seulement le contenu.
 const PLAT = [1, 0, 0, 1, 0, 0], QUART = [0, -1, 1, 0, 0, 0];
 const enModif = v => !!lire(v, "isEditing") || (v.layer().animationKeys() || []).some(k => /jit|jiggl|wiggl|rotat/i.test(String(k)));
+// La meilleure façon, hors modification : redresser la rangée entière, par le contenu de la liste du dock, et poser les icônes l'une sous l'autre dedans.
+// Les icônes n'ont alors aucune rotation à elles : iOS peut remettre leur vue à plat autant qu'il veut, et une app qui se ferme vise juste.
+// La place qu'iOS donne à chaque icône est gardée : elle sert à la recalculer, et à la lui rendre.
+let rangSur = true;                                        // faux si l'essai du début a échoué : on revient à une rotation par icône
+const memePoint = (a, b) => Math.abs(a[0] - b[0]) < 0.3 && Math.abs(a[1] - b[1]) < 0.3;
+const icones = () => { const C = cls("SBIconView"); return pose.liste.subviews().filter(v => v.isKindOfClass_(C)); };
+function calme(fn) { const T = cls("CATransaction"); T.begin(); T.setDisableActions_(true); try { fn(); } finally { T.commit(); } }
+function mettreEnRang(oui) {
+  const l = pose.liste, c = l.layer(), m = oui ? REDRESSE : DROIT, b = l.bounds(), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2;
+  if (!oui && !pose.rangee) return;
+  const garde = [];
+  calme(() => {
+    for (const v of icones()) {
+      const k = v.center(), p = (pose.places || []).find(x => x.v.isEqual_(v)), ios = p && memePoint(k, p.nous) ? p.ios : k;
+      const nous = [mx - (ios[1] - my), my + (ios[0] - mx)], but = oui ? nous : ios;
+      if (!memePoint(k, but)) v.setCenter_(but);
+      if (oui) garde.push({ v, ios, nous });
+    }
+    if (!proche(c.sublayerTransform(), m)) c.setSublayerTransform_(m);
+  });
+  pose.places = garde; pose.rangee = oui;
+}
+// Une seule fois : les icônes sont-elles droites, au même endroit, et toujours sensibles au doigt ?
+function essayerRang() {
+  const l = pose.liste, touche = (v, p) => { let q = l.hitTest_withEvent_(p, null); for (let i = 0; q && i < 12; q = q.superview(), i++) if (q.isEqual_(v)) return true; return false; };
+  const avant = icones().filter(v => !v.isHidden()).map(v => { const k = v.center(); return { v, k, doigt: touche(v, k), ou: l.convertRect_toView_([k[0] - 1, k[1] - 1, 2, 2], null) }; });
+  if (!avant.length) return;
+  mettreEnRang(true);
+  for (const v of icones()) orienter(v, false);
+  const faux = [];
+  for (const a of avant) {
+    const b = a.v.bounds(), e = a.v.convertRect_toView_(b, null), t = a.v.convertRect_toView_([b[0], b[1], 20, 4], null), bas = a.v.convertRect_toView_([b[0], b[1] + b[3] - 4, 20, 4], null);
+    if (Math.abs(e[0] + e[2] / 2 - a.ou[0] - a.ou[2] / 2) > 2 || Math.abs(e[1] + e[3] / 2 - a.ou[1] - a.ou[3] / 2) > 2) faux.push("place " + arrondi(e) + " au lieu de " + arrondi(a.ou));
+    else if (t[2] < t[3] || bas[1] < t[1]) faux.push("sens");
+    else if (a.doigt && !touche(a.v, a.k)) faux.push("doigt");
+  }
+  pose.essaye = true;
+  log("DockDuo : rangée redressée,", faux.length ? "refusée : " + faux.join(" ; ") : "bonne pour " + avant.length + " icônes (doigt " + avant.filter(a => a.doigt).length + ")");
+  if (faux.length) { rangSur = false; mettreEnRang(false); }
+}
 // Sans animation : sinon iOS ferait tourner l'icône sous les yeux
 function orienter(v, droite, modif, force) {
+  if (!droite && !modif && pose && pose.rangee) droite = true;
   if (!droite && !modif && !force && !enModif(v) && enVol(v)) return;
   const c = v.layer(), b = v.bounds(), vue = !droite && !modif && !enModif(v) && Math.abs(b[2] - b[3]) < 1, T = cls("CATransaction");
   const t = vue ? QUART : PLAT, m = droite || vue ? DROIT : REDRESSE;
@@ -65,9 +106,10 @@ function redresser() {
   const garde = [];
   for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) orienter(v, true); else garde.push(v); }
   redressees = garde;
-  const C = cls("SBIconView");
-  for (const v of pose.liste.subviews()) {
-    if (!v.isKindOfClass_(C)) continue;
+  const modif = icones().some(enModif);
+  if (rangSur && !modif && !pose.essaye) try { essayerRang(); } catch (e) { rangSur = false; log("DockDuo : rangée impossible :", String(e)); mettreEnRang(false); }
+  else mettreEnRang(rangSur && !modif);
+  for (const v of icones()) {
     orienter(v, false);
     if (!redressees.some(x => x.isEqual_(v))) redressees.push(v);
   }
@@ -75,7 +117,7 @@ function redresser() {
 // Quand une app du dock se ferme, iOS remet la vue de son icône à plat, la cache, et vise sa place. Il ne faut surtout pas la retourner à ce moment :
 // iOS viserait hors de l'écran. On attend qu'il la montre de nouveau, et on la redresse aussitôt.
 const ATTENTE = 1100;
-let vols = [];                                             // { v, debut, cachee } : les icônes rendues à iOS le temps d'une animation
+let vols = [];                                             // { v, debut } : les icônes rendues à iOS le temps d'une animation
 // Cachée par iOS ? null si rien ne le dit
 function cachee(v) {
   let su = false;
@@ -91,40 +133,33 @@ function enVol(v) {
   let f = vols.find(x => x.v.isEqual_(v));
   if (!f) {
     if (proche(v.transform(), QUART) || proche(v.layer().sublayerTransform(), REDRESSE) || !redressees.some(x => x.isEqual_(v))) return false;
-    f = { v, debut: Date.now(), vue: false };
+    f = { v, debut: Date.now() };
     vols.push(f);
-    suivreVol(f);
   }
   const c = cachee(v);
-  if (c) f.vue = true;
-  if ((f.vue && c === false) || Date.now() - f.debut > ATTENTE) { vols = vols.filter(x => x !== f); return false; }
+  if (c === false || Date.now() - f.debut > ATTENTE) { vols = vols.filter(x => x !== f); return false; }
   return true;
 }
 function verifier() {
+  if (pose.rangee) {
+    for (const v of redressees) { const c = mesurees < 4 && cachee(v), i = enAir.findIndex(x => x.isEqual_(v)); if (c && i < 0) { enAir.push(v); suivreVol({ v }); } else if (!c && i >= 0) enAir.splice(i, 1); }
+    return;
+  }
   for (const v of redressees) { const p = v.superview(); if (p && p.isEqual_(pose.liste) && !proche(v.transform(), QUART) && !enModif(v)) orienter(v, false); }
 }
 // Pour comprendre à distance où iOS fait arriver une app qui se ferme : les mesures des premières animations
-let mesurees = 0;
+let mesurees = 0, enAir = [];
 const arrondi = a => (a || []).map(x => +Number(x).toFixed(2)).join();
 function mesures(v, n, quand) {
   const haut = [], m = lire(v, "_iconImageView") || lire(v, "iconImageView");
   for (let q = v, i = 0; q && i < 14; q = q.superview(), i++) { const t = q.transform(), c = q.layer().sublayerTransform(); if (!proche(t, PLAT) || !proche(c, DROIT)) haut.push(genre(q) + " " + arrondi(t) + (proche(c, DROIT) ? "" : " contenu " + arrondi([c[0], c[1], c[4], c[5], c[12], c[13]]))); }
-  const autres = views("SBIconView").concat(cls("SBIconImageView") ? views("SBIconImageView") : []).filter(x => { if (!x.window()) return false; for (let q = x.superview(), i = 0; q && i < 14; q = q.superview(), i++) if (/IconListView|DockView|Library|Folder/.test(genre(q))) return false; return true; });
+  const autres = views("SBIconView").concat(cls("SBIconImageView") ? views("SBIconImageView") : []).filter(x => { if (!x.window()) return false; for (let q = x.superview(), i = 0; q && i < 14; q = q.superview(), i++) if (/IconListView|DockView|Library|Folder|Recycled/.test(genre(q))) return false; return true; });
   log("DockDuo : vol", n, quand, "- icône", arrondi(v.frame()), "à l'écran", arrondi(v.convertRect_toView_(v.bounds(), null)), "cachée", cachee(v), "image", m ? genre(m) + " " + arrondi(m.frame()) + " " + m.alpha() + " " + m.isHidden() + " dans " + genre(m.superview()) : "?", "- tournées", haut.join(" ; ") || "aucune", "- en l'air", autres.slice(0, 3).map(x => lignee(x) + " " + arrondi(x.convertRect_toView_(x.bounds(), null)) + " " + arrondi(x.transform())).join(" | ") || "rien");
 }
 function suivreVol(f) {
   if (mesurees >= 4) return;
   const n = ++mesurees;
   for (const d of [0, 0.1, 0.25, 0.5, 0.8, 1.2]) { const g = () => { if (actif && pose) try { mesures(f.v, n, d + " s"); } catch (e) { noter("mesures : " + e); } }; if (d) after(d, g); else g(); }
-}
-function methodes() {
-  for (const n of ["SBFullScreenToHomeIconZoomSwitcherModifier", "SBHomeGestureToZoomDownSwitcherModifier", "SBFluidSwitcherViewController", "SBFluidSwitcherItemContainer", "SBHomeScreenViewController", "SBIconController", "SBHomeScreenController", "SBIconView", "SBRootFolderView"]) try {
-    const C = cls(n);
-    if (!C) { log("DockDuo : classe absente", n); continue; }
-    const m = [...new Set((String(C.call("_shortMethodDescription")).match(/[-+] \([^)]*\) ?[^;\n]*/g) || []).map(x => x.replace(/\s+/g, " ")).filter(x => /icon.*(frame|center|scale|zoom|rect|position|transform)|homeScreen.*(scale|frame)|(zoom|scale).*icon|iconImage.*(alpha|view)|IconElements.*Hidden/i.test(x)))];
-    for (let i = 0; i < m.length && i < 72; i += 12) log("DockDuo :", n, m.slice(i, i + 12).join(" ; "));
-    if (!m.length) log("DockDuo :", n, "rien");
-  } catch (e) { log("DockDuo : méthodes de", n, String(e)); }
 }
 function trouver() {
   for (const r of views("SBRootFolderView")) {
@@ -169,6 +204,7 @@ function poser() {
 function retirer() {
   const p = pose;
   try { ranger(); } catch (e) { noter("Recherche : " + e); }
+  if (p) try { mettreEnRang(false); } catch (e) { noter("rangée : " + e); }
   pose = null;
   for (const v of redressees) try { orienter(v, true); } catch (e) { noter("icône : " + e); }
   redressees = [];
@@ -612,12 +648,11 @@ function demarrer() {
   // le doigt se lève sur la loupe ; iOS replace les icônes du dock ; l'accueil passe en modification
   h.push(!!hook("UIControl", "sendAction:to:forEvent:", (c, orig, a, b, e) => { if (porte) try { avantRecherche(c); } catch (x) { noter("recherche : " + x); } return orig(a, b, e); }));
   h.push(!!hook("SBIconListView", "layoutIconsNow", (l, orig) => { orig(); if (actif && pose && l.isEqual_(pose.liste)) try { redresser(); } catch (e) { noter("dock replacé : " + e); } }));
-  h.push(!!hook("SBIconView", "setEditing:animated:", (v, orig, oui, anime) => { if (actif && pose && oui) try { const p = v.superview(); if (p && p.isEqual_(pose.liste)) orienter(v, false, true); } catch (e) { noter("modification : " + e); } return orig(oui, anime); }));
+  h.push(!!hook("SBIconView", "setEditing:animated:", (v, orig, oui, anime) => { if (actif && pose && oui) try { const p = v.superview(); if (p && p.isEqual_(pose.liste)) { if (pose.rangee) { mettreEnRang(false); for (const x of icones()) orienter(x, false, true); } orienter(v, false, true); } } catch (e) { noter("modification : " + e); } return orig(oui, anime); }));
   // iOS remontre une icône après une animation : on la redresse dans le même instant, avant qu'elle soit affichée
   const montree = v => { if (actif && pose && vols.length) try { const p = v.superview(); if (p && p.isEqual_(pose.liste)) orienter(v, false); } catch (e) { noter("retour d'une icône : " + e); } };
   for (const m of ["setIconImageAlpha:", "setIconImageAndAccessoryAlpha:", "setAllIconElementsButLabelHidden:"]) try { h.push(!!hook("SBIconView", m, (v, orig, a) => { orig(a); montree(v); })); } catch (e) { h.push(false); }
   every(0.05, () => { if (actif && pose && vols.length) try { verifier(); } catch (e) { noter("vol : " + e); } });
-  after(8, methodes);
   log("DockDuo : crochets", h.join(" "));
   every(2, () => { if (actif && pose) { grille(true); essayerCercle(); essayerLoupe(); } });
 }
