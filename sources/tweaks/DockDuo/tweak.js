@@ -1,0 +1,219 @@
+// DockDuo : le dock à la verticale, sur le bord droit ou gauche, comme sur l'iPhone Duo.
+// Le dock reste celui d'iOS : il est placé dans un support tourné, et chaque icône est redressée.
+// La grille de l'accueil est resserrée avec les réglages prévus par iOS 27 (les mêmes que dans « home_layout » de Cyanide-terminus).
+// Le cercle d'état (batterie, Wi-Fi ou réseau mobile, points de réception) est dessiné ici ; l'idée vient de l'iPhone Duo et de DuoBar (34306), sans reprise de code.
+// Par YV5B0. Licence GPLv3.
+const W = Math.min(device.width, device.height), H = Math.max(device.width, device.height), MARGE = 10, BORD = 14;
+let actif = true, avertis = {}, pose = null, echelles = null;
+let redressees = [];                                       // les icônes tournées par nous, pour les remettre si elles quittent le dock
+function noter(m) { if (!avertis[m]) { avertis[m] = true; log("DockDuo : " + m); } }
+const connait = (o, s) => !!o && !!o.respondsToSelector_(s);
+const lire = (o, s) => connait(o, s) ? o.call(s) : null;
+const nombre = (cle, bas, haut, defaut) => { const n = Number(pref(cle)); return Math.min(haut, Math.max(bas, Number.isFinite(n) ? n : defaut)); };
+const agauche = () => /^Left/.test(pref("cote"));
+const proche = (a, b) => !!a && a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 0.01);
+const DROIT = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+// ======== le dock ========
+// Dans les deux cas, la gauche du dock va en haut, et son bas va vers le bord de l'écran : quand iOS le fait glisser dehors, il part du bon côté.
+// À gauche c'est une rotation ; à droite, un échange de x et y.
+const tourne = s => agauche() ? [0, s, -s, 0, 0, 0] : [0, s, s, 0, 0, 0];
+const redresse = () => agauche() ? [0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] : [0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+// Le fond du dock dans la vue du dock : c'est lui qu'on aligne
+function fondDe(dock) {
+  const f = lire(dock, "backgroundView"), r = f ? f.frame() : null, b = dock.bounds();
+  return r && r[2] > 100 && r[3] > 30 && r[2] <= b[2] + 1 ? r : [0, 0, b[2], b[3]];
+}
+function mesurer() {
+  const s = nombre("taille", 70, 100, 85) / 100, f = pose.fond, d = pose.cadre, haut = f[2] * s, large = f[3] * s;
+  const libre = [(cercleVoulu() ? HAUT_CERCLE + CERCLE + 12 : 62) + haut / 2, H - 44 - haut / 2], y = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2;
+  return { s, large, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
+}
+function placer() {
+  const m = mesurer(), t = tourne(m.s), e = m.ecart;
+  pose.support.setTransform_(t);
+  pose.support.setBounds_(pose.cadre);
+  pose.support.setCenter_([m.x - t[0] * e[0] - t[2] * e[1], m.y - t[1] * e[0] - t[3] * e[1]]);
+}
+function redresser() {
+  const voulu = redresse(), garde = [];
+  for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) { v.layer().setSublayerTransform_(DROIT); } else garde.push(v); }
+  redressees = garde;
+  const C = cls("SBIconView");
+  for (const v of pose.liste.subviews()) {
+    if (!v.isKindOfClass_(C)) continue;
+    const c = v.layer();
+    if (!proche(c.sublayerTransform(), voulu)) c.setSublayerTransform_(voulu);
+    if (!redressees.some(x => x.isEqual_(v))) redressees.push(v);
+  }
+}
+function trouver() {
+  for (const r of views("SBRootFolderView")) {
+    if (!r.window()) continue;
+    const dock = lire(r, "dockView"), liste = lire(r, "dockListView") || lire(dock, "dockListView");
+    if (dock && liste) return { racine: r, dock, liste };
+  }
+  return null;
+}
+function poser() {
+  const t = trouver();
+  if (!t) { noter("dock introuvable, nouvel essai dans une seconde"); return; }
+  const { racine, dock, liste } = t, cadre = dock.frame(), b = racine.bounds(), parent = dock.superview();
+  if (dock.isHidden()) { noter("le dock d'origine est caché : désactivez iPad Dock, puis faites un respring"); return; }
+  if (!parent || !parent.isEqual_(racine)) { noter("le dock est rangé ailleurs (" + String(parent).slice(0, 60) + "), rien n'a été changé"); return; }
+  if (!dock.translatesAutoresizingMaskIntoConstraints()) { noter("le dock est attaché par des contraintes, rien n'a été changé"); return; }
+  if (b[2] > b[3] || cadre[2] < W * 0.8 || cadre[1] + cadre[3] > H + 2) { noter("dock pas encore en place : " + cadre.map(Math.round)); return; }
+  const support = cls("UIView").alloc().init(), rang = racine.subviews().findIndex(v => v.isEqual_(dock));
+  pose = { racine, dock, liste, cadre, fond: fondDe(dock), support, rang };
+  log("DockDuo : dock", cadre.map(Math.round).join(), "- fond", pose.fond.map(Math.round).join(), "- rang", rang, "sur", racine.subviews().length, "- icônes", liste.subviews().length, "- bord d'iOS", connait(racine, "dockEdge") ? String(racine.dockEdge()) : "absent");
+  placer();
+  racine.addSubview_(support);                             // au-dessus des pages, pour recevoir les touches
+  support.addSubview_(dock);
+  redresser();
+}
+function retirer() {
+  const p = pose;
+  pose = null;
+  for (const v of redressees) try { v.layer().setSublayerTransform_(DROIT); } catch (e) { noter("icône : " + e); }
+  redressees = [];
+  if (!p) return;
+  const c = p.dock.viewWithTag_(TAG);
+  if (c) c.removeFromSuperview();
+  cercleFait = "";
+  p.racine.insertSubview_atIndex_(p.dock, Math.max(0, p.rang));
+  p.dock.setFrame_(p.cadre);
+  p.support.removeFromSuperview();
+  p.racine.setNeedsLayout();
+}
+
+// ======== le cercle d'état ========
+const CERCLE = 50, HAUT_CERCLE = 60, TAG = 731500;
+let cercleFait = "";
+const cercleVoulu = () => !!pref("cercle");
+const entree = (d, nom) => { const e = lire(d, nom); return e && (!connait(e, "isEnabled") || e.isEnabled()) ? e : null; };
+// { avion, wifi : 0 à 3 ou -1, barres : 0 à 4 ou -1, texte : 5G, 4G… }
+function reseau() {
+  const r = { avion: false, wifi: -1, barres: -1, texte: "" };
+  for (const nom of ["STUIStatusBar", "_UIStatusBar"]) for (const b of cls(nom) ? views(nom) : []) {
+    const d = lire(b, "currentAggregatedData") || lire(b, "currentData");
+    if (!d) continue;
+    const a = entree(d, "airplaneModeEntry"), w = entree(d, "wifiEntry"), c = entree(d, "cellularEntry");
+    if (a) r.avion = true;
+    if (w && connait(w, "displayValue")) r.wifi = Math.max(r.wifi, Number(w.displayValue()));
+    if (c && connait(c, "displayValue")) r.barres = Math.max(r.barres, Number(c.displayValue()));
+    if (w || c || a) break;
+  }
+  if (r.wifi <= 0 && !r.avion && cls("STUIStatusBarStringView")) for (const v of views("STUIStatusBarStringView")) {
+    const t = String(lire(v, "text") || "").trim();
+    if (/^(5G\+?|5G ?UW|5GE|LTE\+?|4G\+?|3G|H\+?|EDGE|E|GPRS)$/.test(t)) { r.texte = t; break; }
+  }
+  return r;
+}
+const teinte = (h, a) => cls("UIColor").call("colorWithRed:green:blue:alpha:", (h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255, a);
+function arc(vue, de, a, epais, couleur) {
+  const c = CERCLE / 2, x = d => (d - 90) * Math.PI / 180, l = cls("CAShapeLayer").layer();
+  l.setFrame_([0, 0, CERCLE, CERCLE]); l.setContentsScale_(3);
+  l.setPath_(cls("UIBezierPath").bezierPathWithArcCenter_radius_startAngle_endAngle_clockwise_([c, c], c - 3, x(de), x(a), true).CGPath());
+  l.setFillColor_(null); l.setStrokeColor_(couleur.CGColor()); l.setLineWidth_(epais); l.setLineCap_("round");
+  vue.layer().addSublayer_(l);
+}
+function dessiner(vue, r, charge, branche) {
+  const DEBUT = -138, TOUR = 276, niveau = Math.max(0, Math.min(1, charge));
+  arc(vue, DEBUT, DEBUT + TOUR, 4, teinte(0xffffff, 0.3));
+  if (niveau > 0.01) arc(vue, DEBUT, DEBUT + TOUR * niveau, 4, teinte(branche ? 0x30d158 : niveau <= 0.2 ? 0xff453a : 0xffffff, 1));
+  // les quatre points de réception, dans l'ouverture du bas
+  for (let i = 0; i < 4; i++) {
+    const a = (207 - i * 18) * Math.PI / 180, x = CERCLE / 2 + Math.sin(a) * (CERCLE / 2 - 3), y = CERCLE / 2 - Math.cos(a) * (CERCLE / 2 - 3), p = cls("UIView").alloc().init();
+    p.setFrame_([x - 2, y - 2, 4, 4]); p.layer().setCornerRadius_(2); p.setBackgroundColor_(teinte(0xffffff, !r.avion && i < r.barres ? 1 : 0.3));
+    vue.addSubview_(p);
+  }
+  if (r.texte) {
+    const e = cls("UILabel").alloc().init();
+    e.setFrame_([6, CERCLE / 2 - 9, CERCLE - 12, 18]); e.setText_(r.texte); e.setTextAlignment_(1); e.setTextColor_(teinte(0xffffff, 1));
+    e.setFont_(cls("UIFont").call("systemFontOfSize:weight:", r.texte.length > 3 ? 10 : 13, 0.4));
+    vue.addSubview_(e);
+    return;
+  }
+  const nom = r.wifi > 0 ? "wifi" : r.avion ? "airplane" : r.barres >= 0 ? "antenna.radiowaves.left.and.right" : "wifi.slash", U = cls("UIImage");
+  let image = null;
+  if (nom === "wifi") try { image = U.call("systemImageNamed:variableValue:withConfiguration:", nom, Math.min(1, r.wifi / 3), null); } catch (e) { noter("wifi : " + e); }
+  image = image || U.systemImageNamed_(nom);
+  const v = cls("UIImageView").alloc().init();
+  v.setContentMode_(1); v.setImage_(image); v.setTintColor_(teinte(0xffffff, 1)); v.setFrame_([CERCLE / 2 - 10, CERCLE / 2 - 10, 20, 20]);
+  vue.addSubview_(v);
+}
+// Le cercle est rangé dans le dock, pour partir et revenir avec lui ; il est donc redressé et remis à sa taille
+function cercle() {
+  const ancien = pose.dock.viewWithTag_(TAG);
+  if (!cercleVoulu()) { if (ancien) ancien.removeFromSuperview(); cercleFait = ""; return; }
+  const a = cls("UIDevice").currentDevice();
+  a.setBatteryMonitoringEnabled_(true);
+  const r = reseau(), charge = Number(a.batteryLevel()), branche = Number(a.batteryState()) >= 2, m = mesurer(), f = pose.fond;
+  const cle = JSON.stringify([r, Math.round(charge * 100), branche, m.s, m.y, agauche()]);
+  if (ancien && cle === cercleFait) return;
+  cercleFait = cle;
+  if (ancien) ancien.removeFromSuperview();
+  const v = cls("UIView").alloc().init(), k = 1 / m.s;
+  v.setTag_(TAG); v.setUserInteractionEnabled_(false);
+  v.setBounds_([0, 0, CERCLE, CERCLE]);
+  v.setCenter_([f[0] + f[2] / 2 + (HAUT_CERCLE + CERCLE / 2 - m.y) * k, f[1] + f[3] / 2]);
+  v.setTransform_(agauche() ? [0, -k, k, 0, 0, 0] : [0, k, k, 0, 0, 0]);
+  const o = v.layer(); o.setShadowColor_(teinte(0, 1).CGColor()); o.setShadowOpacity_(0.25); o.setShadowRadius_(3); o.setShadowOffset_([0, 0]);
+  dessiner(v, r, charge, branche);
+  pose.dock.addSubview_(v);
+  noter("cercle : " + JSON.stringify(r) + " " + charge);
+}
+const essayerCercle = () => { try { cercle(); } catch (e) { noter("cercle : " + e); } };
+
+// ======== la grille de l'accueil ========
+const marges = {};                                         // les marges d'iOS, par configuration
+function grille(vraiment) {
+  const m = vraiment ? mesurer() : null;
+  let faites = 0;
+  for (const l of views("SBIconListView")) try {
+    if (!/^SBIconLocationRoot/.test(String(l.iconLocation() || ""))) continue;
+    if (!["setAdditionalLayoutInsets:", "additionalLayoutInsets", "setIconContentScale:", "iconContentScale", "layoutIconsNow"].every(s => connait(l, s))) { noter("la grille ne peut pas être resserrée sur cette version d'iOS"); return; }
+    let plus = [0, 0, 0, 0], taille = 1;
+    if (vraiment) {
+      const c = lire(lire(l, "layout"), "layoutConfiguration"), i = c && connait(c, "portraitLayoutInsets") ? c.portraitLayoutInsets() : null;
+      if (!i) { noter("marges de la grille introuvables"); return; }
+      const g = i[1], d = i[3], place = MARGE + m.large + BORD;                                  // la place du dock
+      taille = Math.max(0.6, Math.min(1, (W - place - BORD) / (W - g - d)));
+      plus = agauche() ? [0, place - g, 0, BORD - d] : [0, BORD - g, 0, place - d];
+      noter("grille : marges d'iOS " + i.map(x => x.toFixed(1)) + " - ajout " + plus.map(x => x.toFixed(1)) + " - taille " + taille.toFixed(3));
+    }
+    if (proche(l.additionalLayoutInsets(), plus) && Math.abs(l.iconContentScale() - taille) < 0.001) continue;
+    l.setAdditionalLayoutInsets_(plus);
+    l.setIconContentScale_(taille);
+    l.layoutIconsNow();
+    faites++;
+  } catch (e) { noter("grille : " + e); }
+  if (faites) noter("pages resserrées : " + faites);
+}
+
+// ======== suivi ========
+function suivre() {
+  if (!actif) return;
+  try {
+    if (pose && !pose.dock.window()) { noter("l'accueil a été refait"); const p = pose; pose = null; redressees = []; p.support.removeFromSuperview(); }
+    if (!pose) poser();
+    if (!pose) return;
+    const s = pose.dock.superview();
+    if (!s || !s.isEqual_(pose.support)) { noter("iOS a repris le dock"); pose.support.addSubview_(pose.dock); }
+    redresser();
+  } catch (e) { noter("suivi : " + e); }
+}
+function demarrer() {
+  // iOS n'agrandit ou ne réduit les icônes d'une page que si cette question répond oui ; à la taille 1 cela ne change rien
+  if (cls("SBIconListViewLayoutMetrics")) echelles = always("SBIconListViewLayoutMetrics", "adjustedIconContentScaleToFit", 1);
+  suivre();
+  if (pose) { grille(true); essayerCercle(); }
+  every(0.5, suivre);
+  every(2, () => { if (actif && pose) { grille(true); essayerCercle(); } });
+}
+onPrefs(() => { if (actif && pose) try { placer(); redresser(); grille(true); essayerCercle(); } catch (e) { noter("réglages : " + e); } });
+onSwitch(etat => {
+  actif = etat; avertis = {};
+  try { if (etat) { suivre(); if (pose) { grille(true); essayerCercle(); } } else { retirer(); grille(false); log("DockDuo : dock d'origine remis"); } } catch (e) { noter("interrupteur : " + e); }
+});
+after(4, demarrer);                                       // laisse l'injection se terminer

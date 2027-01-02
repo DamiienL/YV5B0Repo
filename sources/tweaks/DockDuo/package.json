@@ -1,0 +1,52 @@
+{
+ "id": "com.yv5b0.dockduo",
+ "name": "DockDuo",
+ "version": "0.1",
+ "author": "YV5B0",
+ "section": "Dock",
+ "description": "Beta. Puts the Dock on the right or left edge, like on the iPhone Duo, with a status ring above it, and makes room for both on the Home Screen.",
+ "prefs": [
+  {
+   "key": "cote",
+   "title": "Side",
+   "kind": "choice",
+   "default": "Right",
+   "options": [
+    "Right",
+    "Left"
+   ]
+  },
+  {
+   "key": "taille",
+   "title": "Dock size (%)",
+   "kind": "slider",
+   "default": 85,
+   "min": 70,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "key": "hauteur",
+   "title": "Height (0 top, 100 bottom)",
+   "kind": "slider",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "key": "cercle",
+   "title": "Status ring (battery, Wi-Fi, 5G)",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Beta: a respring brings everything back. Do not use with iPad Dock, Dock5, ArcDock, Atria or DuoBar."
+  },
+  {
+   "kind": "note",
+   "title": "By YV5B0 · @YV5B0 on X"
+  }
+ ]
+}

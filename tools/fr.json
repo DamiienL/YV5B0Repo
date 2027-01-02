@@ -19,6 +19,10 @@
   "section": "Dock",
   "description": "Une app du dock sautille quand elle reçoit une notification, jusqu'à ce que vous l'ouvriez."
  },
+ "com.yv5b0.dockduo": {
+  "section": "Dock",
+  "description": "Beta. Le dock à la verticale, à droite ou à gauche, comme sur l'iPhone Duo, avec un cercle d'état (batterie, Wi-Fi, réseau) au-dessus."
+ },
  "fr.perso.heuredate": {
   "section": "Barre d'état",
   "description": "La date sous l'heure, dans la barre d'état, à taille constante d'une app à l'autre. En 17 langues. Inspiré de 2nd (34306) et de 2nd Clock Fix (Lober26), qu'il remplace."
