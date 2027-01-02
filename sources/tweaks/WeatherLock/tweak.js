@@ -55,7 +55,17 @@ function texteDate(d) {
   const t = dateEcrite(d);
   return langue() === "tr" ? t : t.charAt(0).toUpperCase() + t.slice(1);
 }
-const texteHeure = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+const deux = n => String(n).padStart(2, "0");
+// 12 h ou 24 h : le choix des réglages, sinon celui de l'iPhone
+function en12h() {
+  const v = String(pref("heures"));
+  if (/^(12|24)/.test(v)) return /^12/.test(v);
+  try { return /a/.test(String(cls("NSDateFormatter").call("dateFormatFromTemplate:options:locale:", "j", 0, cls("NSLocale").currentLocale()))); }
+  catch (e) { noter("format de l'heure : " + e); return false; }
+}
+// « 9:41 » en 12 h, comme sur l'iPhone ; « 09:41 » en 24 h
+const ecrireHeure = (h, m) => (en12h() ? h % 12 || 12 : deux(h)) + ":" + deux(m);
+const texteHeure = d => ecrireHeure(d.getHours(), d.getMinutes());
 function texteBatterie() {
   const a = cls("UIDevice").currentDevice();
   a.setBatteryMonitoringEnabled_(true);
@@ -148,7 +158,7 @@ function textesMeteo(exemple) {
   const m = meteoValable(), d = m ? m.plus : exemple ? { max: 24, min: 15, pluie: 40, vent: 12, eau: 65, lever: "08:42", coucher: "17:05" } : null;
   if (!d) return ["", "", "", "", ""];
   const f = fahrenheit(), deg = x => (Math.round(f ? x * 9 / 5 + 32 : x) || 0) + "°", pc = /^(fr|es|de|ru|uk)$/.test(langue()) ? " %" : "%";
-  return [d.max === null || d.min === null ? "" : "↑" + deg(d.max) + " ↓" + deg(d.min), d.pluie === null ? "" : Math.round(d.pluie) + pc, d.vent === null ? "" : Math.round(f ? d.vent * 0.6214 : d.vent) + (f ? " mph" : " km/h"), d.eau === null ? "" : Math.round(d.eau) + pc, d.lever && d.coucher ? d.lever + " – " + d.coucher : ""];
+  return [d.max === null || d.min === null ? "" : "↑" + deg(d.max) + " ↓" + deg(d.min), d.pluie === null ? "" : Math.round(d.pluie) + pc, d.vent === null ? "" : Math.round(f ? d.vent * 0.6214 : d.vent) + (f ? " mph" : " km/h"), d.eau === null ? "" : Math.round(d.eau) + pc, d.lever && d.coucher ? ecrireHeure(...d.lever.split(":").map(Number)) + " – " + ecrireHeure(...d.coucher.split(":").map(Number)) : ""];
 }
 const meteoValable = () => meteo && meteo.ville === ville() && Date.now() - meteo.lue < 21600000 ? meteo : null;
 // [symbole, température, ciel], ou des vides quand la météo manque ou date de plus de 6 heures
@@ -287,7 +297,7 @@ function lirePlan() {
   const [tete, ...reste] = brut.split("|");
   if (tete === "WT1") for (const e of reste.slice(0, 40)) {
     const [q, taille, x, y, f, c, cote, mot, rot, esp, maj, cadre] = e.split(","), n = [taille, x, y].map(Number);
-    if (!/^[HhmDJNMITCBPRKLZQXFGVAOSEWYUajn]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
+    if (!/^[HhmDJNMITCBPRKLZQXFGVAOSEWYUajnp]$/.test(q) || !n.every(Number.isFinite) || !/^[0-9a-f]{6}$/i.test(c || "")) continue;
     plan.push({ q, taille: Math.min(400, Math.max(6, n[0])), x: Math.min(120, Math.max(-20, n[1])), y: Math.min(120, Math.max(-20, n[2])), f, c: parseInt(c, 16), cote: cote === "g" ? 0 : cote === "d" ? 2 : 1, mot: decoder(mot), rot: Math.min(180, Math.max(-180, Number(rot) || 0)), esp: Math.min(100, Math.max(0, Number(esp) || 0)), maj: maj === "1", cadre: cadre === "p" || cadre === "o" ? cadre : "" });
   }
   if (!plan.length) noter("code de mise en page illisible : refaites-le avec l'éditeur");
@@ -434,6 +444,7 @@ function symbole(vue, nom, x, y, cote, couleur, multi) {
   v.setFrame_([x, y, cote, cote]);
   vue.addSubview_(v);
 }
+// dessine le texte et rend sa vue
 function ecrire(bloc, e, texte, f, largeur) {
   if (f === "k" && /^[\d:]+$/.test(texte)) {
     const u = e.taille / 90, pas = c => (c === ":" ? 36 : 80) * u, v = vide(bloc, e, [...texte].reduce((a, c) => a + pas(c), 0), 73 * u, largeur), c = teinte(1, e.c);
@@ -443,7 +454,7 @@ function ecrire(bloc, e, texte, f, largeur) {
       if (n === ":") for (const y of [0.3, 0.74]) boite(v, x + 3.5 * u, (90 * y - 17.5) * u, 29 * u, 29 * u, c, 14.5 * u); else chiffre(v, Number(n), x, u, c, true);
       x += pas(n);
     }
-    return;
+    return v;
   }
   // la police Gonflée n'a que des chiffres
   if (f === "g" && /^[\d:]+$/.test(texte)) {
@@ -453,7 +464,7 @@ function ecrire(bloc, e, texte, f, largeur) {
       if (n === ":") for (const y of [0.32, 0.68]) boite(v, x + 4 * u, (90 * y - 11) * u, 22 * u, 22 * u, c, 11 * u); else chiffre(v, Number(n), x, u, c);
       x += pas(n);
     }
-    return;
+    return v;
   }
   const v = cls("UILabel").alloc().init();
   let ecrit = false;
@@ -470,13 +481,22 @@ function ecrire(bloc, e, texte, f, largeur) {
     if (e.cadre === "p") v.setBackgroundColor_(teinte(1, e.c)); else { q.setBorderWidth_(Math.max(1, e.taille * 0.08)); q.setBorderColor_(teinte(1, e.c).CGColor()); }
     v.setClipsToBounds_(true);
   }
-  poser(bloc, e, v, l, h, largeur);
+  return poser(bloc, e, v, l, h, largeur);
+}
+// AM ou PM en petit, à droite de l'heure et sur la même ligne ; l'heure se décale si elle touche le bord de l'écran
+function matinOuSoir(bloc, e, v, mot, largeur) {
+  const s = Math.max(9, e.taille * 0.26), l = v.bounds()[2], a = e.rot * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
+  const loin = l * (1 - e.cote / 2) + e.taille * 0.05, bas = 0.36 * (e.taille - s), x = e.x / 100 * largeur + loin * c - bas * n, y = e.y / 100 * H + loin * n + bas * c;
+  const w = ecrire(bloc, { ...e, taille: s, x: x / largeur * 100, y: y / H * 100, cote: 0, esp: 0, cadre: "" }, mot, /^[gk]$/.test(e.f) ? "r" : e.f, largeur);
+  if (e.rot) return;
+  const f = v.frame(), q = w.frame(), trop = Math.min(q[0] + q[2] - largeur + 10, f[0] - 6);
+  if (trop > 0) for (const [vue, r] of [[v, f], [w, q]]) vue.setFrame_([r[0] - trop, r[1], r[2], r[3]]);
 }
 function remplir(bloc, t, largeur) {
   vider(bloc);
   profondeur(bloc);
   const d = new Date(), [jour, date, mois] = courts(d), [h, m] = t[4].split(":"), [auj, eau, bat, charge] = mots();
-  const textes = { H: t[4], h, m, D: t[5], S: t[6], J: jour, N: date, M: mois, E: auj, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14], j: DATES[langue()][1].split("|")[d.getDay()], n: dateEcrite(d, true),
+  const textes = { H: t[4], h: deux(h), m, p: d.getHours() < 12 ? "AM" : "PM", D: t[5], S: t[6], J: jour, N: date, M: mois, E: auj, T: t[1], C: t[2], B: t[3], F: t[10], G: t[11], V: t[12], A: t[13], O: t[14], j: DATES[langue()][1].split("|")[d.getDay()], n: dateEcrite(d, true),
     W: t[1] ? t[2] + ", " + t[1] + (t[13] ? "\n" + eau + " " + t[13] : "") : "", Y: t[9] >= 0 ? bat + " " + t[3].replace(/^\S*⚡\S*\s*/, "") + (t[7] >= 0 ? "\n" + charge : "") : "" };
   for (const e of lirePlan()) try {
     if (e.q === "P") { if (t[9] >= 0) pile(vide(bloc, e, largeurPile(e), e.taille, largeur), e, t); continue; }
@@ -490,7 +510,9 @@ function remplir(bloc, t, largeur) {
       continue;
     }
     const texte = emoji ? EMOJIS[SYMBOLES.indexOf(t[0])] : e.q === "X" ? e.mot : textes[e.q];
-    if (texte) ecrire(bloc, e, e.maj ? texte.toUpperCase() : texte, emoji ? "s" : e.f, largeur);
+    if (!texte) continue;
+    const v = ecrire(bloc, e, e.maj ? texte.toUpperCase() : texte, emoji ? "s" : e.f, largeur);
+    if (e.q === "H" && /AM/.test(pref("heures")) && !plan.some(z => z.q === "p")) matinOuSoir(bloc, e, v, textes.p, largeur);
   } catch (x) { noter("élément " + e.q + " : " + x); }
 }
 function masquer(hote, oui) {
