@@ -25,8 +25,10 @@ function fondDe(dock) {
 }
 function mesurer() {
   const s = nombre("taille", 70, 100, 85) / 100, f = pose.fond, d = pose.cadre, haut = f[2] * s, large = f[3] * s;
-  const libre = [(cercleVoulu() ? 62 + CERCLE + ECART : 62) + haut / 2, H - 44 - (loupeVoulue() ? CERCLE + ECART : 0) - haut / 2], y = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2;
-  return { s, large, haut, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
+  const avant = cercleVoulu() ? CERCLE + ECART : 0, apres = loupeVoulue() ? CERCLE + ECART : 0, libre = [62 + avant + haut / 2, H - 44 - haut / 2];
+  // la loupe ne déplace pas le dock, sauf si elle sortait de l'écran
+  const voulu = libre[1] > libre[0] ? libre[0] + (libre[1] - libre[0]) * nombre("hauteur", 0, 100, 50) / 100 : H / 2, y = Math.min(voulu, H - 44 - apres - haut / 2);
+  return { s, large, haut, milieu: y + (apres - avant) / 2, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
 }
 function placer() {
   const m = mesurer(), t = tourne(m.s), e = m.ecart;
@@ -331,9 +333,10 @@ function grille(vraiment) {
       if (!i) { noter("marges de la grille introuvables"); return; }
       const g = i[1], d = i[3], place = MARGE + m.large + BORD;                                  // la place du dock
       taille = Math.max(0.6, Math.min(1, (W - place - BORD) / (W - g - d)));
+      // « Center » : au milieu de l'ensemble cercle, dock et loupe ; 14 points de plus en bas pour le nom des apps
       // l'ancien dock, et Recherche si elle est sous le dock, laissent de la place en bas : les icônes peuvent y descendre
       const jeu = Math.max(0, loupeVoulue() ? i[2] - 70 : Math.min(50, i[2] - 70)), ou = String(pref("grille"));
-      const bas = Math.round(/^Bottom/.test(ou) ? jeu : /^Center/.test(ou) ? jeu / 2 : 0);
+      const bas = Math.round(/^Bottom/.test(ou) ? jeu : /^Center/.test(ou) ? Math.max(0, Math.min(jeu, m.milieu - (i[0] + H - i[2] + 14) / 2)) : 0);
       plus = agauche() ? [bas, place - g, -bas, BORD - d] : [bas, BORD - g, -bas, place - d];
       noter("grille : marges d'iOS " + i.map(x => x.toFixed(1)) + " - ajout " + plus.map(x => x.toFixed(1)) + " - taille " + taille.toFixed(3));
     }
