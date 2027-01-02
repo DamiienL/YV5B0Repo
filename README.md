@@ -29,7 +29,7 @@ https://damiienl.github.io/YV5B0Repo/
 | CloseMultitâche | Un bouton poubelle dans le sélecteur d'apps pour tout fermer d'un coup | CloseAll |
 | MiniBar | Réduit la barre d'iOS en bas de l'écran, en longueur et en épaisseur | BatteryBar |
 | DockBounce | Une app du dock sautille quand elle reçoit une notification | |
-| DockDuo (beta) | Le dock à la verticale, à droite ou à gauche, comme sur l'iPhone Duo, avec un cercle d'état (batterie, Wi-Fi, réseau) | iPad Dock, Dock5, ArcDock, Atria, DuoBar |
+| DockDuo (beta) | Le dock à la verticale, à droite ou à gauche, comme sur l'iPhone Duo, avec un cercle d'état (batterie, Wi-Fi, réseau) | iPad Dock, Dock5, ArcDock, Atria |
 | iPad Dock | Le dock de l'iPad sur iPhone, avec les apps récentes. Bibliothèque d'apps désactivée dans le dock, car elle ne fonctionne pas | ArcDock, ClearDock et autres tweaks de dock |
 | HideWidgy | Retire le nom sous les widgets Widgy, et seulement ceux-là, sans réglage | |
 | HideBar | Masque la barre en bas de l'écran | Le HideBar d'origine |
