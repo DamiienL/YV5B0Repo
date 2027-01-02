@@ -29,7 +29,7 @@ function fondDe(dock) {
 function mesurer() {
   const s = nombre("taille", 70, 100, 85) / 100, f = pose.fond, d = pose.cadre, haut = f[2] * s, large = f[3] * s;
   // à 50, l'ensemble cercle, dock et loupe est au milieu exact de l'écran ; 0 le colle sous l'heure, 100 en bas
-  const avant = cercleVoulu() ? CERCLE + ECART : 0, apres = loupeVoulue() ? CERCLE + ECART : 0, tout = avant + haut + apres;
+  const avant = cercleVoulu() ? HEURE + CERCLE + ECART : 0, apres = loupeVoulue() ? CERCLE + ECART : 0, tout = avant + haut + apres;
   const mini = 62 + tout / 2, maxi = H - 44 - tout / 2, centre = maxi > mini ? Math.min(maxi, Math.max(mini, H / 2)) : H / 2, h = nombre("hauteur", 0, 100, 50) / 50;
   const milieu = maxi <= mini ? centre : h < 1 ? mini + (centre - mini) * h : centre + (maxi - centre) * (h - 1), y = milieu + (avant - apres) / 2;
   return { s, large, haut, milieu, x: agauche() ? MARGE + large / 2 : W - MARGE - large / 2, y, ecart: [f[0] + f[2] / 2 - d[2] / 2, f[1] + f[3] / 2 - d[3] / 2] };
@@ -40,28 +40,35 @@ function placer() {
   pose.support.setBounds_(pose.cadre);
   pose.support.setCenter_([m.x - t[0] * e[0] - t[2] * e[1], m.y - t[1] * e[0] - t[3] * e[1]]);
 }
+// Deux façons de redresser une icône. D'ordinaire c'est la vue elle-même qui est tournée : pour iOS elle est alors droite, et l'app qui se ferme revient bien dedans.
+// Pendant la modification de l'accueil, le tremblement d'iOS se sert déjà de cette rotation : on tourne alors seulement le contenu.
+const PLAT = [1, 0, 0, 1, 0, 0], QUART = [0, -1, 1, 0, 0, 0];
+const enModif = v => !!lire(v, "isEditing") || (v.layer().animationKeys() || []).some(k => /jit|jiggl|wiggl|rotat/i.test(String(k)));
 // Sans animation : sinon iOS ferait tourner l'icône sous les yeux
-function orienter(v, m) {
-  const c = v.layer(), T = cls("CATransaction");
-  if (proche(c.sublayerTransform(), m)) return;
+function orienter(v, droite, modif) {
+  const c = v.layer(), b = v.bounds(), vue = !droite && !modif && !enModif(v) && Math.abs(b[2] - b[3]) < 1, T = cls("CATransaction");
+  const t = vue ? QUART : PLAT, m = droite || vue ? DROIT : REDRESSE;
+  // une icône rendue à iOS : on n'enlève que notre quart de tour, pas ses propres effets
+  const bouge = droite ? proche(v.transform(), QUART) : !proche(v.transform(), t) && (vue || proche(v.transform(), QUART)), contenu = !proche(c.sublayerTransform(), m);
+  if (!bouge && !contenu) return;
   T.begin(); T.setDisableActions_(true);
-  try { c.setSublayerTransform_(m); } finally { T.commit(); }
+  try { if (bouge) v.setTransform_(t); if (contenu) c.setSublayerTransform_(m); } finally { T.commit(); }
 }
 // Une icône vient de changer de place : on la redresse tout de suite, avant qu'elle soit affichée
 function changeDePlace(v) {
   if (!actif || !pose) return;
   const p = v.superview(), i = redressees.findIndex(x => x.isEqual_(v));
-  if (p && p.isEqual_(pose.liste)) { orienter(v, REDRESSE); if (i < 0) redressees.push(v); }
-  else if (i >= 0 && p) { orienter(v, DROIT); redressees.splice(i, 1); }
+  if (p && p.isEqual_(pose.liste)) { orienter(v, false); if (i < 0) redressees.push(v); }
+  else if (i >= 0 && p) { orienter(v, true); redressees.splice(i, 1); }
 }
 function redresser() {
   const garde = [];
-  for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) orienter(v, DROIT); else garde.push(v); }
+  for (const v of redressees) { const p = v.superview(); if (!p || !p.isEqual_(pose.liste)) orienter(v, true); else garde.push(v); }
   redressees = garde;
   const C = cls("SBIconView");
   for (const v of pose.liste.subviews()) {
     if (!v.isKindOfClass_(C)) continue;
-    orienter(v, REDRESSE);
+    orienter(v, false);
     if (!redressees.some(x => x.isEqual_(v))) redressees.push(v);
   }
 }
@@ -111,7 +118,7 @@ function retirer() {
   try { ranger(); } catch (e) { noter("Recherche : " + e); }
   if (pose) try { capacite(4); longueur(4); } catch (e) { noter("retour à 4 apps : " + e); }
   pose = null;
-  for (const v of redressees) try { orienter(v, DROIT); } catch (e) { noter("icône : " + e); }
+  for (const v of redressees) try { orienter(v, true); } catch (e) { noter("icône : " + e); }
   redressees = [];
   if (!p) return;
   const c = p.dock.viewWithTag_(TAG);
@@ -212,7 +219,7 @@ function cinqApps() {
 const essayerCinq = () => { if (actif && pose) try { cinqApps(); } catch (e) { noter("cinq apps : " + e); } };
 
 // ======== le cercle d'état ========
-const CERCLE = 50, ECART = 14, TAG = 731500;
+const CERCLE = 50, HEURE = 22, ECART = 14, TAG = 731500;
 let cercleFait = "";
 const cercleVoulu = () => !!pref("cercle");
 const entree = (d, nom) => { const e = lire(d, nom); return e && (!connait(e, "isEnabled") || e.isEnabled()) ? e : null; };
@@ -234,6 +241,13 @@ function reseau() {
   }
   return r;
 }
+// L'heure, au format de l'iPhone : 11:32 ou 1:48
+let douze = null;
+function heure() {
+  if (douze === null) try { douze = /a/.test(String(cls("NSDateFormatter").call("dateFormatFromTemplate:options:locale:", "j", 0, cls("NSLocale").currentLocale()))); } catch (e) { douze = false; noter("format de l'heure : " + e); }
+  const d = new Date(), h = d.getHours();
+  return (douze ? h % 12 || 12 : String(h).padStart(2, "0")) + ":" + String(d.getMinutes()).padStart(2, "0");
+}
 const teinte = (h, a) => cls("UIColor").call("colorWithRed:green:blue:alpha:", (h >> 16) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255, a);
 function arc(vue, de, a, epais, couleur) {
   const c = CERCLE / 2, x = d => (d - 90) * Math.PI / 180, l = cls("CAShapeLayer").layer();
@@ -242,7 +256,11 @@ function arc(vue, de, a, epais, couleur) {
   l.setFillColor_(null); l.setStrokeColor_(couleur.CGColor()); l.setLineWidth_(epais); l.setLineCap_("round");
   vue.layer().addSublayer_(l);
 }
-function dessiner(vue, r, charge, branche) {
+function dessiner(vue, r, charge, branche, texte) {
+  const t = cls("UILabel").alloc().init();
+  t.setFrame_([-15, -HEURE, CERCLE + 30, 18]); t.setText_(texte); t.setTextAlignment_(1); t.setTextColor_(teinte(0xffffff, 1));
+  t.setFont_(cls("UIFont").call("monospacedDigitSystemFontOfSize:weight:", 15, 0.3));
+  vue.addSubview_(t);
   const DEBUT = -138, TOUR = 276, niveau = Math.max(0, Math.min(1, charge));
   arc(vue, DEBUT, DEBUT + TOUR, 4, teinte(0xffffff, 0.3));
   if (niveau > 0.01) arc(vue, DEBUT, DEBUT + TOUR * niveau, 4, teinte(branche ? 0x30d158 : niveau <= 0.2 ? 0xff453a : 0xffffff, 1));
@@ -273,8 +291,8 @@ function cercle() {
   if (!cercleVoulu()) { if (ancien) ancien.removeFromSuperview(); cercleFait = ""; return; }
   const a = cls("UIDevice").currentDevice();
   a.setBatteryMonitoringEnabled_(true);
-  const r = reseau(), charge = Number(a.batteryLevel()), branche = Number(a.batteryState()) >= 2, m = mesurer(), f = pose.fond;
-  const cle = JSON.stringify([r, Math.round(charge * 100), branche, m.s, pose.fond]);
+  const r = reseau(), charge = Number(a.batteryLevel()), branche = Number(a.batteryState()) >= 2, m = mesurer(), f = pose.fond, texte = heure();
+  const cle = JSON.stringify([texte, r, Math.round(charge * 100), branche, m.s, pose.fond]);
   if (ancien && cle === cercleFait) return;
   cercleFait = cle;
   if (ancien) ancien.removeFromSuperview();
@@ -284,7 +302,7 @@ function cercle() {
   v.setCenter_([f[0] + f[2] / 2 + (-m.haut / 2 - ECART - CERCLE / 2) * k, f[1] + f[3] / 2]);
   v.setTransform_([0, -k, k, 0, 0, 0]);
   const o = v.layer(); o.setShadowColor_(teinte(0, 1).CGColor()); o.setShadowOpacity_(0.25); o.setShadowRadius_(3); o.setShadowOffset_([0, 0]);
-  dessiner(v, r, charge, branche);
+  dessiner(v, r, charge, branche, texte);
   pose.dock.addSubview_(v);
   noter("cercle : " + JSON.stringify(r) + " " + charge);
 }
@@ -293,7 +311,7 @@ const essayerCercle = () => { try { cercle(); } catch (e) { noter("cercle : " + 
 // ======== la loupe ========
 // Le rond en verre n'est qu'un dessin, rangé dans le dock. Le vrai bouton « Recherche » d'iOS est posé dessus, presque invisible : c'est lui qui reçoit le toucher.
 const TAGL = 731501, PRESQUE = 0.02, DUREE = 1300;
-let porte = null, loupeFaite = "", pages = 1, defile = 0, glisse = null;
+let porte = null, pause = 0, loupeFaite = "", pages = 1, defile = 0, glisse = null;
 const loupeVoulue = () => !!pref("loupe") && (!pose || !!pose.acces);
 // La pastille elle-même (SBHSearchPillView), et sa place dans la vue de l'accueil : [x, y, largeur, hauteur]
 const vuePastille = a => a.subviews().find(v => /SearchPill/.test(genre(v))) || null;
@@ -380,8 +398,14 @@ function loupe() {
     pose.parent.addSubview_(vue);
     vue.addSubview_(pose.acces);
   }
+  // pendant la recherche, iOS se sert du bouton pour son animation : on ne le reprend qu'une fois rendu à l'accueil
   const q = porte.acces.superview();
-  if (!q || !q.isEqual_(porte.vue)) { noter("iOS a repris le bouton Recherche"); porte.vue.addSubview_(porte.acces); }
+  if (Date.now() < pause) return;
+  if (!q || !q.isEqual_(porte.vue)) {
+    noter("bouton Recherche utilisé par iOS, rangé dans " + lignee(q));
+    if (q && !q.isEqual_(pose.parent)) return;
+    porte.vue.addSubview_(porte.acces);
+  }
   // pendant le défilement entre plusieurs pages, iOS y montre les points : on le laisse à sa place
   const points = pages > 1 && Date.now() - defile < DUREE, r = points ? porte.acces.frame() : pastille();
   if (!(r[2] > 10 && r[3] > 10)) return;
@@ -399,6 +423,17 @@ function loupe() {
   porte.vue.setCenter_(points ? [(agauche() ? W - BORD + cote : W - cote + BORD) / 2, H - 40] : [m.x, m.y + m.haut / 2 + ECART + CERCLE / 2]);
   porte.vue.setAlpha_(points ? 1 : PRESQUE);
 }
+// Juste avant l'ouverture de la recherche : le bouton retourne au milieu de l'écran, pour que la barre en parte comme d'habitude
+function avantRecherche(c) {
+  if (!actif || !pose || !porte || pause > Date.now() || !loupeVoulue() || !c.isDescendantOfView_(porte.acces)) return;
+  const q = porte.acces.superview();
+  if (!q || !q.isEqual_(porte.vue)) return;
+  const r = porte.acces.frame();
+  noter("recherche ouverte par " + genre(c));
+  pause = Date.now() + 1200;
+  porte.cle = "";
+  porte.vue.setTransform_(PLAT); porte.vue.setBounds_(r); porte.vue.setCenter_([r[0] + r[2] / 2, r[1] + r[3] / 2]);
+}
 const essayerLoupe = () => { try { loupe(); } catch (e) { noter("loupe : " + e); } };
 function guetterDefilement() {
   if (!porte || pages < 2) return;
@@ -410,7 +445,7 @@ function guetterDefilement() {
 }
 
 // ======== les icônes d'état du haut ========
-// Sur l'accueil, la moitié droite de la barre d'état est masquée, car le cercle donne déjà ces informations ; la moitié gauche, avec l'heure, au choix. Les apps et l'écran verrouillé gardent la leur.
+// Sur l'accueil, la barre d'état est masquée : le cercle donne déjà l'heure, le réseau et la batterie. Les apps et l'écran verrouillé gardent la leur.
 let masquees = [];
 function surAccueil() {
   const a = cls("UIApplication").sharedApplication(), q = ["sb_frontmostApplication", "_accessibilityFrontMostApplication"].find(x => connait(a, x));
@@ -427,20 +462,14 @@ function barresAccueil() {
     return true;
   });
 }
-let cotes = "";
-function rendreBarres() { cotes = ""; for (const f of masquees.splice(0)) try { f.layer().setMask_(null); } catch (e) { noter("barre d'état : " + e); } }
+function rendreBarres() { for (const f of masquees.splice(0)) try { f.layer().setMask_(null); } catch (e) { noter("barre d'état : " + e); } }
 function barres() {
-  // à droite, les icônes, que le cercle remplace ; à gauche, l'heure
-  const droite = !!pref("icones") && cercleVoulu(), gauche = !!pref("heure"), voulus = (gauche ? "g" : "") + (droite ? "d" : "");
-  if (!pose || !actif || !voulus || !surAccueil()) { rendreBarres(); return; }
-  if (voulus === cotes && masquees.length && masquees.every(f => f.window() && f.layer().mask())) return;
+  if (!pose || !actif || !cercleVoulu() || !pref("icones") || !surAccueil()) { rendreBarres(); return; }
+  if (masquees.length && masquees.every(f => f.window() && f.layer().mask())) return;
   rendreBarres();
-  cotes = voulus;
   for (const f of barresAccueil()) {
-    const m = cls("CALayer").layer(), moitie = f.bounds()[2] / 2;
-    // le masque montre ce qui reste : une moitié, ou rien
-    m.setFrame_(voulus === "gd" ? [0, 0, 0, 0] : [gauche ? moitie : 0, -60, moitie, 240]);
-    m.setBackgroundColor_(teinte(0, 1).CGColor());
+    const m = cls("CALayer").layer();                       // un masque vide : rien ne se voit
+    m.setFrame_([0, 0, 0, 0]);
     f.layer().setMask_(m);
     masquees.push(f);
   }
@@ -524,7 +553,7 @@ function suivre() {
     if (!s || !s.isEqual_(pose.support)) { noter("iOS a repris le dock"); pose.support.addSubview_(pose.dock); }
     suivreAccueil();
     if (porte) eteindreVerre(porte.acces);
-    if (porte) { const q = porte.acces.superview(); if (!q || !q.isEqual_(porte.vue)) essayerLoupe(); }
+    if (porte) { const q = porte.acces.superview(); if (!porte.cle || !q || !q.isEqual_(porte.vue)) essayerLoupe(); }
     redresser();
     essayerCinq();
   } catch (e) { noter("suivi : " + e); }
@@ -544,6 +573,10 @@ function demarrer() {
     if (actif && modele && c) try { if (m.isEqual_(modele)) { const g = c.gridSize(), i = g[0] === 1 ? 1 : 0; if (g[i] === 4 && g[1 - i] === 1) { const k = g.slice(); k[i] = 5; c.setGridSize_(k); } } } catch (e) { noter("copie : " + e); }
     return c;
   }));
+  // le doigt se lève sur la loupe ; iOS replace les icônes du dock ; l'accueil passe en modification
+  h.push(!!hook("UIControl", "sendAction:to:forEvent:", (c, orig, a, b, e) => { if (porte) try { avantRecherche(c); } catch (x) { noter("recherche : " + x); } return orig(a, b, e); }));
+  h.push(!!hook("SBIconListView", "layoutIconsNow", (l, orig) => { orig(); if (actif && pose && l.isEqual_(pose.liste)) try { redresser(); } catch (e) { noter("dock replacé : " + e); } }));
+  h.push(!!hook("SBIconView", "setEditing:animated:", (v, orig, oui, anime) => { if (actif && pose && oui) try { const p = v.superview(); if (p && p.isEqual_(pose.liste)) orienter(v, false, true); } catch (e) { noter("modification : " + e); } return orig(oui, anime); }));
   log("DockDuo : crochets", h.join(" "));
   every(2, () => { if (actif && pose) { grille(true); essayerCercle(); essayerLoupe(); } });
 }
